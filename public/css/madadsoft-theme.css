@@ -1,0 +1,263 @@
+/* 🎨 ثيم مبدع لشركة انتشار سوفت - Intishar Soft */
+
+/* متغيرات الألوان المخصصة (برتقالي/موز) */
+:root {
+  --intishar-primary: #f97316;
+  --intishar-primary-dark: #c2410c;
+  --intishar-primary-light: #fb923c;
+  --intishar-gold: #fbbf24;
+  --intishar-gold-dark: #d97706;
+  --intishar-success: #10b981;
+  --intishar-warning: #f59e0b;
+  --intishar-danger: #ef4444;
+  --intishar-gray: #6b7280;
+  --intishar-gray-light: #f3f4f6;
+  --intishar-gray-dark: #374151;
+}
+
+/* تحسينات عامة */
+.fi-body {
+  @apply bg-gradient-to-br from-orange-50 to-amber-100 dark:from-gray-900 dark:to-gray-800;
+  font-family: 'Noto Kufi Arabic', Inter, system-ui, sans-serif;
+}
+
+/* تحسينات الهيدر */
+.fi-header {
+  @apply bg-white/80 backdrop-blur-sm border-b border-orange-200/50 dark:bg-gray-800/80 dark:border-gray-700/50;
+  box-shadow: 0 4px 20px rgba(249, 115, 22, 0.1);
+}
+
+/* تحسينات الشعار */
+.fi-brand {
+  @apply transition-all duration-300 hover:scale-105;
+}
+
+.fi-brand-logo {
+  @apply transition-all duration-300 hover:drop-shadow-lg;
+  filter: drop-shadow(0 4px 12px rgba(249, 115, 22, 0.3));
+}
+
+/* تحسينات السايدبار */
+.fi-sidebar {
+  @apply bg-white/90 backdrop-blur-sm border-r border-orange-200/50 dark:bg-gray-800/90 dark:border-gray-700/50;
+  box-shadow: 4px 0 20px rgba(249, 115, 22, 0.1);
+}
+
+.fi-sidebar-header {
+  @apply bg-gradient-to-r from-orange-500 to-amber-600 p-4;
+  background: linear-gradient(135deg, #f97316 0%, #c2410c 100%);
+}
+
+.fi-sidebar-nav {
+  @apply bg-transparent px-4 gap-4 pb-8 pt-4;
+}
+
+/* تحسينات عناصر التنقل */
+.fi-sidebar-item {
+  @apply transition-all duration-200 rounded-lg mx-2;
+}
+
+.fi-sidebar-item a {
+  @apply px-4 py-3 hover:bg-orange-50 dark:hover:bg-gray-700/50 rounded-lg transition-all duration-200;
+}
+
+.fi-sidebar-item-active a {
+  @apply bg-gradient-to-r from-orange-500 to-amber-600 text-white shadow-lg;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.fi-sidebar-item-active svg {
+  @apply text-white;
+}
+
+.fi-sidebar-item span {
+  @apply text-gray-700 dark:text-gray-300 font-medium text-sm;
+}
+
+.fi-sidebar-item-active span {
+  @apply text-white font-semibold;
+}
+
+/* تحسينات المجموعات */
+.fi-sidebar-group-label {
+  @apply text-blue-600 dark:text-blue-400 font-bold text-sm uppercase tracking-wider px-4 py-2;
+}
+
+/* تحسينات المحتوى الرئيسي */
+.fi-main-ctn {
+  @apply bg-white/80 backdrop-blur-sm min-h-full ml-4 mr-4 mt-4 mb-4 overflow-hidden border border-blue-200/50 dark:border-gray-700/50 rounded-2xl shadow-xl;
+  box-shadow: 0 8px 32px rgba(59, 130, 246, 0.1);
+}
+
+/* تحسينات الصفحات */
+.fi-page {
+  @apply bg-transparent;
+}
+
+.fi-page-header {
+  @apply bg-gradient-to-r from-blue-500/10 to-indigo-600/10 p-6 rounded-t-2xl border-b border-blue-200/50 dark:border-gray-700/50;
+}
+
+.fi-page-header-heading {
+  @apply text-2xl font-bold text-gray-800 dark:text-white;
+  background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* تحسينات الجداول */
+.fi-ta {
+  @apply bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-blue-200/50 dark:border-gray-700/50;
+}
+
+.fi-ta-header {
+  @apply bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-gray-800 dark:to-gray-700 border-b border-blue-200/50 dark:border-gray-700/50;
+}
+
+.fi-ta-content {
+  @apply scrollbar-thin scrollbar-thumb-blue-300 scrollbar-track-blue-100 dark:scrollbar-thumb-gray-600 dark:scrollbar-track-gray-800;
+}
+
+/* تحسينات الأزرار */
+.fi-btn-primary {
+  @apply bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-semibold px-6 py-3 rounded-lg shadow-lg transition-all duration-200;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.fi-btn-primary:hover {
+  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+  transform: translateY(-1px);
+}
+
+/* تحسينات النماذج */
+.fi-form {
+  @apply bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-blue-200/50 dark:border-gray-700/50;
+}
+
+.fi-form-section {
+  @apply bg-gradient-to-r from-blue-50/50 to-indigo-50/50 dark:from-gray-800/50 dark:to-gray-700/50 p-6 rounded-lg border border-blue-200/30 dark:border-gray-700/30;
+}
+
+/* تحسينات الإشعارات */
+.fi-notification {
+  @apply bg-white/90 backdrop-blur-sm border border-blue-200/50 dark:border-gray-700/50 shadow-xl;
+  box-shadow: 0 8px 32px rgba(59, 130, 246, 0.2);
+}
+
+/* تحسينات المودال */
+.fi-modal {
+  @apply bg-white/90 backdrop-blur-sm border border-blue-200/50 dark:border-gray-700/50 shadow-2xl;
+  box-shadow: 0 20px 60px rgba(59, 130, 246, 0.3);
+}
+
+/* تحسينات الكروت */
+.fi-card {
+  @apply bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-blue-200/50 dark:border-gray-700/50;
+  box-shadow: 0 4px 20px rgba(59, 130, 246, 0.1);
+}
+
+/* تحسينات الأيقونات */
+.fi-icon {
+  @apply transition-all duration-200;
+}
+
+.fi-icon:hover {
+  @apply scale-110;
+}
+
+/* تحسينات النصوص */
+.fi-text-primary {
+  @apply text-blue-600 dark:text-blue-400;
+}
+
+.fi-text-success {
+  @apply text-green-600 dark:text-green-400;
+}
+
+.fi-text-warning {
+  @apply text-yellow-600 dark:text-yellow-400;
+}
+
+.fi-text-danger {
+  @apply text-red-600 dark:text-red-400;
+}
+
+/* تحسينات الخطوط */
+.fi-heading {
+  font-family: 'Noto Kufi Arabic', Inter, system-ui, sans-serif;
+  font-weight: 700;
+}
+
+.fi-body-text {
+  font-family: 'Noto Kufi Arabic', Inter, system-ui, sans-serif;
+  font-weight: 400;
+}
+
+/* تحسينات الاستجابة */
+@media (max-width: 768px) {
+  .fi-main-ctn {
+    @apply ml-2 mr-2 mt-2 mb-2;
+  }
+  
+  .fi-sidebar {
+    @apply w-64;
+  }
+}
+
+/* تحسينات الوضع المظلم */
+.dark .fi-body {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+}
+
+.dark .fi-header {
+  @apply bg-gray-800/80 border-gray-700/50;
+}
+
+.dark .fi-sidebar {
+  @apply bg-gray-800/90 border-gray-700/50;
+}
+
+.dark .fi-main-ctn {
+  @apply bg-gray-800/80 border-gray-700/50;
+}
+
+/* تأثيرات خاصة */
+.fi-glow-effect {
+  box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+}
+
+.fi-hover-lift {
+  @apply transition-all duration-200;
+}
+
+.fi-hover-lift:hover {
+  @apply transform -translate-y-1 shadow-xl;
+}
+
+/* تحسينات الشعار المخصص */
+.intishar-logo {
+  @apply transition-all duration-300 hover:scale-105;
+  filter: drop-shadow(0 4px 12px rgba(59, 130, 246, 0.3));
+}
+
+.intishar-logo:hover {
+  filter: drop-shadow(0 6px 20px rgba(59, 130, 246, 0.5));
+}
+
+/* تحسينات الألوان المخصصة */
+.intishar-primary {
+  color: var(--intishar-primary);
+}
+
+.intishar-gold {
+  color: var(--intishar-gold);
+}
+
+.intishar-bg-primary {
+  background: linear-gradient(135deg, var(--intishar-primary) 0%, var(--intishar-primary-dark) 100%);
+}
+
+.intishar-bg-gold {
+  background: linear-gradient(135deg, var(--intishar-gold) 0%, var(--intishar-gold-dark) 100%);
+}

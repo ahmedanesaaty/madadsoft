@@ -1,0 +1,30 @@
+<div>
+    <?php if(filament()->hasPlugin('filament-saas-accounts') && filament('filament-saas-accounts')->showContactUsButton): ?>
+        <div class="border-t dark:border-gray-700 p-4">
+            <span class="text-gray-400"><?php echo e(trans('filament-accounts::messages.contact-us.footer')); ?></span> <?php echo e($this->getContactUsAction); ?>
+
+        </div>
+
+        <?php if (isset($component)) { $__componentOriginal028e05680f6c5b1e293abd7fbe5f9758 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal028e05680f6c5b1e293abd7fbe5f9758 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'filament-actions::components.modals','data' => []] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('filament-actions::modals'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes([]); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal028e05680f6c5b1e293abd7fbe5f9758)): ?>
+<?php $attributes = $__attributesOriginal028e05680f6c5b1e293abd7fbe5f9758; ?>
+<?php unset($__attributesOriginal028e05680f6c5b1e293abd7fbe5f9758); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal028e05680f6c5b1e293abd7fbe5f9758)): ?>
+<?php $component = $__componentOriginal028e05680f6c5b1e293abd7fbe5f9758; ?>
+<?php unset($__componentOriginal028e05680f6c5b1e293abd7fbe5f9758); ?>
+<?php endif; ?>
+    <?php endif; ?>
+</div>
+<?php /**PATH C:\xampp\htdocs\madadsoft\vendor\tomatophp\filament-saas-panel\resources\views\livewire\contact-us.blade.php ENDPATH**/ ?>
