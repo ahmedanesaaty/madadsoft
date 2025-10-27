@@ -5,6 +5,7 @@ namespace App\Services;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Firebase\JWT\JWT;
+use App\Models\Provider;
 
 class WhatsProvider
 {
@@ -12,7 +13,7 @@ class WhatsProvider
     public string $secret;
     public string $algo;
     public int $timeout;
-    public string $authMode; // bearer | header | none
+    public string $authMode; 
     public bool $debugHeaders;
 
     public function __construct(
@@ -22,15 +23,17 @@ class WhatsProvider
     ) {
         $cfg = (array) config('whats.provider', []);
 
+        $dbBase = $this->activeBaseFromDb();
+
         // Base URL
-        $baseUrl = $base ?? ($cfg['base_url'] ?? (env('WHATS_BASE_URL') ?: env('WA_JS_START_URL') ?: ''));
+        $baseUrl = $dbBase ?? ($base ?? ($cfg['base_url'] ?? (env('WHATS_BASE_URL') ?: env('WA_JS_START_URL') ?: '')));
         $baseUrl = rtrim((string) $baseUrl, '/');
         if ($baseUrl !== '' && !preg_match('#^https?://#i', $baseUrl)) {
             $baseUrl = 'http://' . $baseUrl;
         }
         $this->base = $baseUrl;
 
-        // Secret (نفضّل WA_JS_SHARED_SECRET ثم WHATS_JWT_SECRET ثم JWT_SECRET)
+        // Secret / Auth
         $this->secret = trim((string) (
             $secret
             ?? ($cfg['jwt_secret'] ?? (env('WA_JS_SHARED_SECRET') ?: env('WHATS_JWT_SECRET') ?: env('JWT_SECRET') ?: ''))
@@ -49,6 +52,21 @@ class WhatsProvider
             'auth_mode'   => $this->authMode,
             'app_url'     => (string) config('app.url'),
         ]);
+    }
+
+    // ===== (جديد) قراءة الدومين الفعّال من جدول providers =====
+    private function activeBaseFromDb(): ?string
+    {
+        try {
+            $domain = Provider::where('is_active', true)->orderByDesc('id')->value('domain');
+            if (!$domain) return null;
+            $domain = rtrim((string) $domain, '/');
+            if ($domain === '') return null;
+            if (!preg_match('#^https?://#i', $domain)) $domain = 'http://' . $domain;
+            return $domain;
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     private function log(string $level, string $message, array $context = []): void
@@ -79,12 +97,6 @@ class WhatsProvider
         return JWT::encode($payload, $this->secret !== '' ? $this->secret : 'secret', $this->algo ?: 'HS256');
     }
 
-    /**
-     * يجهّز الـ Http Client حسب وضع التوثيق:
-     * - bearer: Authorization: Bearer <JWT>
-     * - header: X-Shared-Secret و x-shared-secret
-     * - none  : بدون أي توثيق
-     */
     protected function http(?string $bearerToken = null)
     {
         $h = Http::withOptions(['timeout' => $this->timeout])->acceptJson();
@@ -198,7 +210,7 @@ class WhatsProvider
             $raw = strtoupper(str_replace(['-', ' ', '_'], '', (string) ($this->status($sessionName, $bearerToken) ?? '')));
             if ($raw === '') return '';
             if (str_contains($raw, 'QR') || str_contains($raw, 'SCAN')) return 'QR_READY';
-            if ($raw === 'SUCCESSCHAT') return 'LINKED'; // 👈 دعم صريح
+            if ($raw === 'SUCCESSCHAT') return 'LINKED';
             if ($raw === 'READY' || $raw === 'LINKED' || $raw === 'SYNCED'
                 || str_contains($raw, 'SUCCESS') || str_contains($raw, 'CONNECTED')) {
                 return 'LINKED';

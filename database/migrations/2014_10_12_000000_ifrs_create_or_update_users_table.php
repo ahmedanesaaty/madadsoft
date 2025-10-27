@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * Eloquent IFRS Accounting
  *
@@ -80,3 +80,5 @@ class IfrsCreateOrUpdateUsersTable extends Migration
         }
     }
 }
+
+

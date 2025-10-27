@@ -58,7 +58,8 @@ use App\Models\recharge\YouOffers;
 use App\Models\Role;
 use App\Models\Trips\Citys;
 use App\Models\Trips\newTrip;
-use App\Models\Trips\Trip;
+use App\Models\SmsMessage; // تأكد من المسار الصحيح
+
 use App\Models\Trips\TripBooking;
 use App\Models\Trips\TripPrice;
 use App\Models\wallet\Customer_mlti_wallet;
@@ -94,6 +95,14 @@ class Entity  extends JetstreamTeam implements HasAvatar, HasMedia,  Recyclable
     use AssignCompanyReportingCurrencyTrait;
     use TenantRelationTrait;
     use WhatsTenantRelation;
+
+    /**
+     * مفاتيح الهوية (مهم لـ SQL Server حتى لا يعتبر id Dirty)
+     */
+    protected $primaryKey = 'id';
+    public $incrementing = true;
+    protected $keyType = 'int';
+
     /**
      * The attributes that are mass assignable.
      *
@@ -107,6 +116,13 @@ class Entity  extends JetstreamTeam implements HasAvatar, HasMedia,  Recyclable
         'multi_currency',
         'locale',
     ];
+
+
+
+    public function smsMessages()
+{
+    return $this->hasMany(SmsMessage::class, 'entity_id', 'id');
+}
 
 
     public function getFilamentAvatarUrl(): ?string
@@ -133,6 +149,11 @@ class Entity  extends JetstreamTeam implements HasAvatar, HasMedia,  Recyclable
     {
         return [
             'personal_team' => 'boolean',
+            // منع اختلاف النوع بين "1" و 1 الذي قد يجعل id يظهر Dirty
+            'id' => 'integer',
+            'account_id' => 'integer',
+            'currency_id' => 'integer',
+            'parent_id' => 'integer',
         ];
     }
     /**
@@ -146,9 +167,9 @@ class Entity  extends JetstreamTeam implements HasAvatar, HasMedia,  Recyclable
     }
 
     public function tblTargats(): HasMany
-{
-    return $this->hasMany(TblTargat::class, 'entity_id', 'id');
-}
+    {
+        return $this->hasMany(TblTargat::class, 'entity_id', 'id');
+    }
 
     /**
      * Instance Identifier.
@@ -338,7 +359,7 @@ class Entity  extends JetstreamTeam implements HasAvatar, HasMedia,  Recyclable
     {
         return $this->hasMany(Citys::class, 'entity_id');
     }
-// wallets
+    // wallets
     public function customerMltiWallets ()
     {
         return $this->hasMany(Customer_mlti_wallet::class, 'entity_id', 'id');
@@ -562,6 +583,16 @@ class Entity  extends JetstreamTeam implements HasAvatar, HasMedia,  Recyclable
             }
         }
 
-        return parent::save();
+        /**
+         * مهم لـ SQL Server:
+         * - منع تحديث عمود الهوية IDENTITY (id)
+         * - وعدم جعل created_at يظهر كحقل Dirty أثناء التحديث
+         */
+        if ($this->exists) {
+            $this->syncOriginalAttribute('id');
+            $this->syncOriginalAttribute($this->getCreatedAtColumn());
+        }
+
+        return parent::save($options);
     }
 }

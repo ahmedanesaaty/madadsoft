@@ -17,7 +17,10 @@ return new class extends Migration
             Schema::create('types', function (Blueprint $table) {
                 $table->id();
 
-                $table->foreignId('parent_id')->nullable()->references('id')->on('types')->onDelete('cascade');
+                // علاقة ذاتية بدون أي كاسكيد (SQL Server لا يقبل cascade/restrict في السيناريو هذا)
+                $table->unsignedBigInteger('parent_id')->nullable();
+                $table->foreign('parent_id')
+                      ->references('id')->on('types'); // الافتراضي NO ACTION
 
                 // Morph
                 $table->string('model_type')->nullable();

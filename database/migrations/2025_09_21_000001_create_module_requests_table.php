@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -13,10 +13,10 @@ return new class extends Migration
             $table->foreignId('entity_id')->constrained('ifrs_entities')->onDelete('cascade');
             $table->string('module'); // accounting, whatsapp_transfers, etc.
             $table->enum('status', ['pending', 'approved', 'denied'])->default('pending');
-            $table->text('reason')->nullable(); // سبب الطلب
-            $table->text('admin_notes')->nullable(); // ملاحظات الأدمن
-            $table->timestamp('starts_at')->nullable(); // تاريخ بدء الترخيص
-            $table->timestamp('expires_at')->nullable(); // تاريخ انتهاء الترخيص
+            $table->text('reason')->nullable(); // Ø³Ø¨Ø¨ Ø§Ù„Ø·Ù„Ø¨
+            $table->text('admin_notes')->nullable(); // Ù…Ù„Ø§Ø­Ø¸Ø§Øª Ø§Ù„Ø£Ø¯Ù…Ù†
+            $table->timestamp('starts_at')->nullable(); // ØªØ§Ø±ÙŠØ® Ø¨Ø¯Ø¡ Ø§Ù„ØªØ±Ø®ÙŠØµ
+            $table->timestamp('expires_at')->nullable(); // ØªØ§Ø±ÙŠØ® Ø§Ù†ØªÙ‡Ø§Ø¡ Ø§Ù„ØªØ±Ø®ÙŠØµ
             $table->foreignId('approved_by')->nullable()->constrained('users')->onDelete('set null');
             $table->timestamps();
 
@@ -30,3 +30,5 @@ return new class extends Migration
         Schema::dropIfExists('module_requests');
     }
 };
+
+

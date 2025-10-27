@@ -1,6 +1,4 @@
-<?php
-
-declare(strict_types=1);
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -27,3 +25,5 @@ return new class extends Migration
         Schema::dropIfExists(config('laravel-subscriptions.tables.subscription_usage'));
     }
 };
+
+

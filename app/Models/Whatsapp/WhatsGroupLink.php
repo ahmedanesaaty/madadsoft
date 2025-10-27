@@ -24,12 +24,16 @@ class WhatsGroupLink extends BaseEntityModel
         'entity_name',
         'allow_in_group',
         'active',
+        // 👇 إضافات الربط بالموظفين
+        'all_users',     // عند التفعيل يتم تجاهل employee_id
+        'employee_id',   // موظف محدّد مرتبط بالمجموعة
     ];
 
     protected $casts = [
         'allow_in_group' => 'boolean',
         'active'         => 'boolean',
         'transfer_type'  => 'integer',
+        'all_users'      => 'boolean', // 👈 كاست للعمود الجديد
     ];
 
     // لضبط نص العملة (ينظّف المسافات)
@@ -42,5 +46,11 @@ class WhatsGroupLink extends BaseEntityModel
     public function currencyRef(): BelongsTo
     {
         return $this->belongsTo(\App\Models\Currency::class, 'currency_id');
+    }
+
+    // 👇 علاقة الموظف المرتبط بالمجموعة (اختياري)
+    public function employee(): BelongsTo
+    {
+        return $this->belongsTo(\App\Models\EntityEmployee::class, 'employee_id');
     }
 }

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -29,7 +29,7 @@ return new class extends Migration
 
 
             $table->timestamps();
-            $table->foreign('entity_id')->references('id')->on(config('ifrs.table_prefix') . 'entities')->onDelete('restrict');
+            $table->foreign('entity_id')->references('id')->on(config('ifrs.table_prefix') . 'entities');
         });
     }
 
@@ -41,3 +41,5 @@ return new class extends Migration
         Schema::dropIfExists('whats_transfers');
     }
 };
+
+

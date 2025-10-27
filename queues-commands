@@ -1,0 +1,11 @@
+:: تحقق:
+C:\nssm\nssm.exe status laravel-queue
+
+:: بعد أي تعديل:
+php artisan optimize:clear
+php artisan config:cache
+C:\nssm\nssm.exe restart laravel-queue
+
+:: صيانة/توقف:
+C:\nssm\nssm.exe stop laravel-queue
+C:\nssm\nssm.exe start laravel-queue

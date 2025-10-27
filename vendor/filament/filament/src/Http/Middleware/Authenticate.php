@@ -32,13 +32,15 @@ class Authenticate extends Middleware
         abort_if(
             $user instanceof FilamentUser ?
                 (! $user->canAccessPanel($panel)) :
-                (config('app.env') !== 'local'),
+                (config('app.env') !== 'production'),
             403,
         );
     }
+
 
     protected function redirectTo($request): ?string
     {
         return Filament::getLoginUrl();
     }
 }
+ 

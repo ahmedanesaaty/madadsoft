@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
@@ -40,3 +40,5 @@ class CreateItemCategoriesTable extends Migration
         Schema::dropIfExists('item_categories');
     }
 }
+
+

@@ -7,6 +7,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
 use Filament\Pages\Tenancy\RegisterTenant;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
 
 class CreateTeam extends RegisterTenant
 {
@@ -52,7 +53,16 @@ class CreateTeam extends RegisterTenant
     protected function handleRegistration(array $data): Model
     {
         $newTeam = app(\App\Filament\Tenants\Actions\CreateTeam::class)
-            ->create(auth(filament()->getPlugin('filament-saas-panel')->authGuard)->user(), $data);
+            ->create(
+                auth(filament()->getPlugin('filament-saas-panel')->authGuard)->user(),
+                // احصر البيانات لتفادي تمرير أي حقول حساسة كـ id/created_at
+                Arr::only($data, ['name', 'currency_id', 'parent_id', 'year_start', 'multi_currency', 'locale'])
+            );
+
+        // حفظ الشعار بعد الإنشاء بدون التأثير على أي حقول أخرى
+        if (!empty($data['avatar'])) {
+            $newTeam->syncFromMediaLibraryRequest($data['avatar'])->toMediaCollection('avatar');
+        }
 
         return $newTeam;
     }

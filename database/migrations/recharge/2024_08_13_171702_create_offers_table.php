@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -13,7 +13,7 @@ class CreateOffersTable extends Migration
      */
     public function up()
     {
-        // الباقات يمن موبايل
+        // Ø§Ù„Ø¨Ø§Ù‚Ø§Øª ÙŠÙ…Ù† Ù…ÙˆØ¨Ø§ÙŠÙ„
         Schema::create('offers', function (Blueprint $table) {
             $table->id();
             $table->String('offerId');
@@ -36,3 +36,5 @@ class CreateOffersTable extends Migration
         Schema::dropIfExists('offers');
     }
 }
+
+

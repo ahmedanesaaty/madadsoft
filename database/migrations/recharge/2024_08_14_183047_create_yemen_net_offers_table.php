@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -32,3 +32,5 @@ class CreateYemenNetOffersTable extends Migration
         Schema::dropIfExists('yemen_net_offers');
     }
 }
+
+

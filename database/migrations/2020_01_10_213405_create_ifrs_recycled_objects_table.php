@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * Eloquent IFRS Accounting
  *
@@ -72,3 +72,5 @@ class CreateIfrsRecycledObjectsTable extends Migration
         Schema::dropIfExists(config('ifrs.table_prefix').'recycled_objects');
     }
 }
+
+

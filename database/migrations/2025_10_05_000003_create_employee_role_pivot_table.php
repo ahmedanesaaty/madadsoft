@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -12,35 +12,35 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('employee_role_pivot', function (Blueprint $table) {
-            $table->id();
-            $table->unsignedBigInteger('employee_id')->comment('معرف الموظف');
-            $table->unsignedBigInteger('employee_role_id')->comment('معرف الدور');
-            $table->unsignedBigInteger('assigned_by')->nullable()->comment('من قام بتعيين الدور (Account ID)');
-            $table->timestamp('assigned_at')->useCurrent()->comment('تاريخ التعيين');
+            $table->bigIncrements('id');
 
-            // Foreign Keys
-            $table->foreign('employee_id')
-                ->references('id')
-                ->on('employees')
-                ->onDelete('cascade');
+            // أعمدة الربط
+            $table->unsignedBigInteger('employee_id');      // معرّف الموظف
+            $table->unsignedBigInteger('employee_role_id'); // معرّف الدور
+            $table->unsignedBigInteger('assigned_by')->nullable(); // من عيّن الدور (حساب)، تُصبح NULL عند حذف الحساب
+            $table->timestamp('assigned_at')->useCurrent(); // تاريخ التعيين
 
-            $table->foreign('employee_role_id')
-                ->references('id')
-                ->on('employee_roles')
-                ->onDelete('cascade');
-
-            $table->foreign('assigned_by')
-                ->references('id')
-                ->on('accounts')
-                ->onDelete('set null');
-
-            // Unique Constraints
+            // قيود التفرّد: كل موظف لا يأخذ نفس الدور مرتين
             $table->unique(['employee_id', 'employee_role_id'], 'unique_employee_role');
-            
-            // Indexes
+
+            // فهارس لتحسين الاستعلام
             $table->index('employee_id');
             $table->index('employee_role_id');
             $table->index('assigned_by');
+
+            // المفاتيح الأجنبية — بدون CASCADE لتجنّب multiple cascade paths في SQL Server
+            $table->foreign('employee_id')
+                  ->references('id')->on('employees');
+                  // لا تضع onDelete هنا
+
+            $table->foreign('employee_role_id')
+                  ->references('id')->on('employee_roles');
+                  // لا تضع onDelete هنا
+
+            // هذا فقط SET NULL مسموح وآمن
+            $table->foreign('assigned_by')
+                  ->references('id')->on('accounts')
+                  ->onDelete('set null');
         });
     }
 
@@ -52,4 +52,3 @@ return new class extends Migration
         Schema::dropIfExists('employee_role_pivot');
     }
 };
-

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -15,12 +15,12 @@ class CreateOperationBillBallancTable extends Migration
     {
         Schema::create('_operation_bill_ballanc', function (Blueprint $table) {
             $table->id();
-            $table->string('Op_type');//حالة الطلب
-            $table->string('Op_resultCode');//حالة الطلب
+            $table->string('Op_type');//Ø­Ø§Ù„Ø© Ø§Ù„Ø·Ù„Ø¨
+            $table->string('Op_resultCode');//Ø­Ø§Ù„Ø© Ø§Ù„Ø·Ù„Ø¨
             $table->string('Op_resultDesc');
-            $table->string('mobile');//حالة الطلب
+            $table->string('mobile');//Ø­Ø§Ù„Ø© Ø§Ù„Ø·Ù„Ø¨
             $table->decimal('amount', 8, 2)->nullable();
-            $table->decimal('remainAmount', 8, 2)->nullable();//مبلغ المستفيد
+            $table->decimal('remainAmount', 8, 2)->nullable();//Ù…Ø¨Ù„Øº Ø§Ù„Ù…Ø³ØªÙÙŠØ¯
             $table->integer('mobileType')->nullable();
             $table->string('Op_sequenceId')->nullable();
             $table->decimal('price', 8, 2)->nullable();
@@ -40,3 +40,5 @@ class CreateOperationBillBallancTable extends Migration
         Schema::dropIfExists('_operation_bill_ballanc');
     }
 }
+
+

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Spatie\LaravelSettings\Migrations\SettingsMigration;
 
@@ -16,3 +16,5 @@ return new class extends SettingsMigration
         $this->migrator->add('email.mail_from_name', '3x1');
     }
 };
+
+

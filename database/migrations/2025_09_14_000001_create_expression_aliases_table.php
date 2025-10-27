@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -25,7 +25,7 @@ return new class extends Migration {
             $table->foreign('entity_id')
                 ->references('id')
                 ->on(config('ifrs.table_prefix') . 'entities')
-                ->onDelete('restrict');
+                ;
 
             $table->unique(['entity_id','kind','original'], 'expr_alias_unique');
             $table->index(['entity_id','kind'], 'expr_alias_idx');
@@ -37,3 +37,5 @@ return new class extends Migration {
         Schema::dropIfExists('expression_aliases');
     }
 };
+
+

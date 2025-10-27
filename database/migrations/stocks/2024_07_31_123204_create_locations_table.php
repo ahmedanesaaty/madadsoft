@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
@@ -23,7 +23,7 @@ class CreateLocationsTable extends Migration
             $table->unsignedBigInteger('account_id');
             $table->string('name');
             $table->string('discription');
-            $table->foreign('account_id')->references('id')->on(config('ifrs.table_prefix').'accounts')->onDelete('restrict');
+            $table->foreign('account_id')->references('id')->on(config('ifrs.table_prefix').'accounts');
 
             $table->foreign('entity_id')->references('id')->on(config('ifrs.table_prefix').'entities');
 
@@ -44,3 +44,5 @@ class CreateLocationsTable extends Migration
         Schema::dropIfExists('locations');
     }
 }
+
+

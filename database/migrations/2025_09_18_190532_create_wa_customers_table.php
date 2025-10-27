@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -16,18 +16,18 @@ return new class extends Migration
             $table->id();
             $table->foreignId('entity_id');
 
-            // من السيرفر
+            // Ù…Ù† Ø§Ù„Ø³ÙŠØ±ÙØ±
             $table->string('customer_jid', 191);
             $table->string('customer_name');
             $table->string('customer_number', 64)->nullable();
 
-            // ارتباطات/خصائص
+            // Ø§Ø±ØªØ¨Ø§Ø·Ø§Øª/Ø®ØµØ§Ø¦Øµ
             $table->string('account_name', 191)->nullable();
-            $table->unsignedTinyInteger('transfer_type')->nullable(); // 1 قبض - 2 توريد
+            $table->unsignedTinyInteger('transfer_type')->nullable(); // 1 Ù‚Ø¨Ø¶ - 2 ØªÙˆØ±ÙŠØ¯
             $table->string('currency', 12)->nullable();
             $table->string('entity_name', 191)->nullable();
 
-            // تراخيص/حالة
+            // ØªØ±Ø§Ø®ÙŠØµ/Ø­Ø§Ù„Ø©
             $table->boolean('allow_in_private')->nullable()->default(FALSE);
             $table->boolean('active')->nullable()->default(TRUE);
 
@@ -36,7 +36,7 @@ return new class extends Migration
             $table->foreign('entity_id')
                 ->references('id')
                 ->on(config('ifrs.table_prefix') . 'entities')
-                ->onDelete('restrict');
+                ;
 
             $table->unique(['entity_id', 'customer_jid'], 'entity_customer_unique');
         });
@@ -49,3 +49,5 @@ return new class extends Migration
         }
     }
 };
+
+

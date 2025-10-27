@@ -4,6 +4,7 @@ namespace App\Filament\App\Resources;
 
 use App\Filament\App\Resources\WhatsTransferResource\Pages;
 use App\Models\Whatsapp\WhatsTransfer;
+use App\Models\EntityEmployee; // ✅ للفلترة في الـSelect
 use Filament\Forms\Form;
 use Filament\Forms\Components\Grid;
 use Filament\Forms\Components\Section;
@@ -16,8 +17,8 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\SelectFilter;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Validation\Rule; // ✅ للتحقق من انتماء الموظف لنفس الكيان
 
 class WhatsTransferResource extends Resource
 {
@@ -26,13 +27,10 @@ class WhatsTransferResource extends Resource
     protected static ?string $navigationIcon  = 'heroicon-o-banknotes';
     protected static ?int    $navigationSort  = 1;
 
-    public static function shouldRegisterNavigation(): bool
-    {
-        $tenant = filament()->getTenant();
-        return (bool) $tenant?->hasModuleAccess(\App\Enums\SystemModule::WHATSAPP_TRANSFERS);
-    }
+    /** قياس موحّد لكل النوافذ ليتطابق مع نافذة زر الإضافة */
+    private const MODAL_WIDTH = '7xl';
 
-    public static function canViewAny(): bool
+    public static function shouldRegisterNavigation(): bool
     {
         $tenant = filament()->getTenant();
         return (bool) $tenant?->hasModuleAccess(\App\Enums\SystemModule::WHATSAPP_TRANSFERS);
@@ -42,16 +40,35 @@ class WhatsTransferResource extends Resource
     public static function getPluralLabel(): string      { return __('whats.transfer.label') ?: 'حوالات العملاء'; }
     public static function getLabel(): string            { return __('whats.transfer.single') ?: 'حوالة عميل'; }
 
-    public static function form(Form $form): Form
+    /** شارة القائمة: عدد الحوالات مع لون مميز */
+    public static function getNavigationBadge(): ?string
     {
         $tenantId = optional(filament()->getTenant())->id;
+
+        $count = WhatsTransfer::query()
+            ->when($tenantId, fn ($q) => $q->where('entity_id', $tenantId))
+            ->count();
+
+        return (string) $count;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'warning';
+    }
+
+    public static function form(Form $form): Form
+    {
+        $tenantId = optional(filament()->getTenant())->id; // ✅ لاستخدامه بقواعد التحقق
 
         return $form->schema([
             TextInput::make('entity_id')
                 ->hidden()
                 ->dehydrated(true)
                 ->afterStateHydrated(function ($component, $state) {
-                    if (!$state) $component->state(optional(filament()->getTenant())->id);
+                    if (!$state) {
+                        $component->state(optional(filament()->getTenant())->id);
+                    }
                 })
                 ->required(),
 
@@ -79,18 +96,6 @@ class WhatsTransferResource extends Resource
                                 'required' => 'يرجى إدخال العملة.',
                                 'max'      => 'حقل العملة لا يجب أن يتجاوز 50 حرفًا.',
                             ])
-                            ->datalist(function () use ($tenantId) {
-                                // تحسين: تقليل عدد النتائج وتحسين الأداء
-                                return WhatsTransfer::query()
-                                    ->when($tenantId, fn($q) => $q->where('entity_id', $tenantId))
-                                    ->whereNotNull('currency')
-                                    ->where('currency', '!=', '')
-                                    ->distinct()
-                                    ->orderBy('currency')
-                                    ->limit(50) // تقليل من 200 إلى 50
-                                    ->pluck('currency')
-                                    ->toArray();
-                            })
                             ->columnSpan(3),
 
                         FormSelect::make('transfer_type')
@@ -118,18 +123,6 @@ class WhatsTransferResource extends Resource
                             ->maxLength(191)
                             ->required()
                             ->validationMessages(['required' => 'يرجى إدخال اسم المُورِّد/المرسل.'])
-                            ->datalist(function () use ($tenantId) {
-                                // تحسين: تقليل عدد النتائج وتحسين الأداء
-                                return WhatsTransfer::query()
-                                    ->when($tenantId, fn($q) => $q->where('entity_id', $tenantId))
-                                    ->whereNotNull('from_contact')
-                                    ->where('from_contact', '!=', '')
-                                    ->distinct()
-                                    ->orderBy('from_contact')
-                                    ->limit(50) // تقليل من 200 إلى 50
-                                    ->pluck('from_contact')
-                                    ->toArray();
-                            })
                             ->columnSpan(6),
 
                         TextInput::make('whats_account')
@@ -149,18 +142,6 @@ class WhatsTransferResource extends Resource
                             ->maxLength(191)
                             ->required()
                             ->validationMessages(['required' => 'يرجى إدخال الجهة.'])
-                            ->datalist(function () use ($tenantId) {
-                                // تحسين: تقليل عدد النتائج وتحسين الأداء
-                                return WhatsTransfer::query()
-                                    ->when($tenantId, fn($q) => $q->where('entity_id', $tenantId))
-                                    ->whereNotNull('target')
-                                    ->where('target', '!=', '')
-                                    ->distinct()
-                                    ->orderBy('target')
-                                    ->limit(50) // تقليل من 200 إلى 50
-                                    ->pluck('target')
-                                    ->toArray();
-                            })
                             ->columnSpan(6),
 
                         TextInput::make('alt_target')
@@ -168,18 +149,6 @@ class WhatsTransferResource extends Resource
                             ->maxLength(191)
                             ->nullable()
                             ->dehydrated(fn ($state) => filled($state))
-                            ->datalist(function () use ($tenantId) {
-                                // تحسين: تقليل عدد النتائج وتحسين الأداء
-                                return WhatsTransfer::query()
-                                    ->when($tenantId, fn($q) => $q->where('entity_id', $tenantId))
-                                    ->whereNotNull('alt_target')
-                                    ->where('alt_target', '!=', '')
-                                    ->distinct()
-                                    ->orderBy('alt_target')
-                                    ->limit(50) // تقليل من 200 إلى 50
-                                    ->pluck('alt_target')
-                                    ->toArray();
-                            })
                             ->columnSpan(6),
                     ]),
 
@@ -234,18 +203,6 @@ class WhatsTransferResource extends Resource
                             ->maxLength(191)
                             ->nullable()
                             ->dehydrated(fn ($state) => filled($state))
-                            ->datalist(function () use ($tenantId) {
-                                // تحسين: تقليل عدد النتائج وتحسين الأداء
-                                return WhatsTransfer::query()
-                                    ->when($tenantId, fn($q) => $q->where('entity_id', $tenantId))
-                                    ->whereNotNull('city')
-                                    ->where('city', '!=', '')
-                                    ->distinct()
-                                    ->orderBy('city')
-                                    ->limit(50) // تقليل من 200 إلى 50
-                                    ->pluck('city')
-                                    ->toArray();
-                            })
                             ->columnSpan(4),
 
                         TextInput::make('note')
@@ -282,7 +239,6 @@ class WhatsTransferResource extends Resource
                                 WhatsTransfer::MSG_ANDROID  => 'الهاتف SMS',
                                 WhatsTransfer::MSG_WINDOWS  => 'ويندوز',
                             ])
-
                             ->native(false)
                             ->searchable()
                             ->placeholder('اختر المصدر')
@@ -295,6 +251,38 @@ class WhatsTransferResource extends Resource
                             ->maxLength(191)
                             ->placeholder('مثال: 2025-ABC-12345')
                             ->columnSpan(4),
+
+                        // ✅ الكومبو: الموظف المُسجِّل (يحفظ employee_id)
+                        FormSelect::make('employee_id')
+                            ->label('الموظف المُسجِّل')
+                            ->relationship(
+                                name: 'employee',
+                                titleAttribute: 'employee_name',
+                                modifyQueryUsing: function (Builder $query) use ($tenantId) {
+                                    if ($tenantId) {
+                                        $query->where('entity_id', $tenantId)->where('active', true);
+                                    } else {
+                                        $query->whereRaw('1=0');
+                                    }
+                                }
+                            )
+                            ->searchable()
+                            ->preload()
+                            ->native(false)
+                            ->placeholder('اختر الموظف')
+                            ->required()
+                            ->rules([
+                                Rule::exists('entity_employees', 'id')->where(function ($q) use ($tenantId) {
+                                    if ($tenantId) {
+                                        $q->where('entity_id', $tenantId)->where('active', true);
+                                    }
+                                }),
+                            ])
+                            ->validationMessages([
+                                'required' => 'يرجى اختيار الموظف الذي سجّل الحوالة.',
+                                'exists'   => 'الموظف المختار غير تابع للكيان الحالي أو غير مُفعل.',
+                            ])
+                            ->columnSpan(4),
                     ]),
                 ])
                 ->columns(1)
@@ -305,66 +293,20 @@ class WhatsTransferResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->deferLoading()
             ->striped()
-            ->defaultSort('created_at', 'desc') // ترتيب افتراضي محسن
-            ->paginated([10, 25, 50, 100]) // خيارات الصفحات
+            ->defaultSort('created_at', 'desc')   // الأحدث أولاً
+            ->paginated([25, 50, 100])
             ->columns([
-                TextColumn::make('from_contact')
-                    ->label('اسم حساب الواتس')
-                    ->searchable()
-                    ->toggleable()
-                    ->limit(25),
-                    
-                TextColumn::make('whats_account')
-                    ->label('رقم الواتس')
-                    ->searchable()
-                    ->copyable()
-                    ->toggleable()
-                    ->limit(15),
-                    
-                TextColumn::make('amount')
-                    ->label('المبلغ')
-                    ->sortable()
-                    ->alignRight()
-                    ->formatStateUsing(fn ($state) => is_numeric($state) ? number_format((float)$state, 3) : (string) $state),
-                    
-                TextColumn::make('currency')
-                    ->label('العملة')
-                    ->searchable()
-                    ->limit(10),
-                    
-                TextColumn::make('sender_name')
-                    ->label('اسم المرسل')
-                    ->searchable()
-                    ->toggleable()
-                    ->limit(25),
-                    
-                TextColumn::make('sender_mobile')
-                    ->label('رقم المرسل')
-                    ->searchable()
-                    ->copyable()
-                    ->toggleable()
-                    ->limit(15),
-                    
-                TextColumn::make('rec_name')
-                    ->label('اسم المستلم')
-                    ->searchable()
-                    ->toggleable()
-                    ->limit(25),
-                    
-                TextColumn::make('rec_mobile')
-                    ->label('رقم المستلم')
-                    ->searchable()
-                    ->copyable()
-                    ->toggleable()
-                    ->limit(15),
-                    
-                TextColumn::make('target')
-                    ->label('الجهة')
-                    ->searchable()
-                    ->toggleable()
-                    ->limit(25),
+                TextColumn::make('from_contact')->label('اسم حساب الواتس')->searchable()->limit(25),
+                TextColumn::make('whats_account')->label('رقم الواتس')->searchable()->copyable()->limit(15),
+                TextColumn::make('amount')->label('المبلغ')->sortable()->alignRight()
+                    ->formatStateUsing(fn ($state) => is_numeric($state) ? number_format((float) $state, 3) : (string) $state),
+                TextColumn::make('currency')->label('العملة')->searchable()->limit(10),
+                TextColumn::make('sender_name')->label('اسم المرسل')->searchable()->limit(25),
+                TextColumn::make('sender_mobile')->label('رقم المرسل')->searchable()->copyable()->limit(15),
+                TextColumn::make('rec_name')->label('اسم المستلم')->searchable()->limit(25),
+                TextColumn::make('rec_mobile')->label('رقم المستلم')->searchable()->copyable()->limit(15),
+                TextColumn::make('target')->label('الجهة')->searchable()->limit(25),
 
                 BadgeColumn::make('transfer_type')
                     ->label('نوع المستند')
@@ -381,13 +323,11 @@ class WhatsTransferResource extends Resource
 
                 BadgeColumn::make('status')
                     ->label('الحالة')
-                    ->formatStateUsing(function ($state) {
-                        return match ((int) $state) {
-                            0       => 'لم يتم مرجعتها',
-                            1       => 'تم مرجعتها',
-                            2       => 'ملغية',
-                            default => '-',
-                        };
+                    ->formatStateUsing(fn ($state) => match ((int) $state) {
+                        0 => 'لم يتم مرجعتها',
+                        1 => 'تم مرجعتها',
+                        2 => 'ملغية',
+                        default => '-',
                     })
                     ->colors([
                         'warning' => fn ($state) => (int) $state === 0,
@@ -416,99 +356,54 @@ class WhatsTransferResource extends Resource
                     ])
                     ->sortable(),
 
-                TextColumn::make('reference_number')
-                    ->label('الرقم المرجعي')
-                    ->searchable()
-                    ->copyable()
-                    ->toggleable()
-                    ->limit(20),
-
-                TextColumn::make('org_msg')
-                    ->label('الرسالة الأصلية')
-                    ->limit(60)
-                    ->toggleable(),
-                    
-                TextColumn::make('alt_target')
-                    ->label('الجهة البديلة')
-                    ->searchable()
-                    ->toggleable()
-                    ->limit(25),
-
-                // ✅ "النتيجة" — سطر واحد، دون التفاف، مع Tooltip للنص الكامل
+                TextColumn::make('reference_number')->label('الرقم المرجعي')->searchable()->copyable()->limit(20),
+                TextColumn::make('org_msg')->label('الرسالة الأصلية')->limit(60),
+                TextColumn::make('alt_target')->label('الجهة البديلة')->searchable()->limit(25),
                 TextColumn::make('robot_result_message')
                     ->label('النتيجة')
                     ->formatStateUsing(fn ($state) => is_string($state) ? preg_replace('/\s+/', ' ', trim($state)) : $state)
-                    ->wrap(false) // لا يلف على أسطر
-                    ->lineClamp(1) // يظهر سطر واحد فقط مع … عند الطول
-                    ->extraAttributes(['class' => 'whitespace-nowrap'])
-                    ->toggleable()
-                    ->tooltip(fn ($record) => $record?->robot_result_message)
-                    ->limit(50),
+                    ->wrap(false)->lineClamp(1)->extraAttributes(['class' => 'whitespace-nowrap'])
+                    ->tooltip(fn ($record) => $record?->robot_result_message)->limit(50),
 
-                TextColumn::make('created_at')
-                    ->label(__('whats.transfer.created_at'))
-                    ->dateTime('Y-m-d H:i')
-                    ->sortable(),
-                    
-                TextColumn::make('updated_at')
-                    ->label(__('whats.transfer.updated_at'))
-                    ->dateTime('Y-m-d H:i')
+                // ✅ اسم الموظف قبل التاريخ
+                TextColumn::make('employee.employee_name')
+                    ->label('الموظف المُسجِّل')
+                    ->badge()
+                    ->color('primary')
                     ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->searchable()
+                    ->toggleable(),
+
+                TextColumn::make('created_at')->label(__('whats.transfer.created_at'))->dateTime('Y-m-d H:i')->sortable(),
+                TextColumn::make('updated_at')->label(__('whats.transfer.updated_at'))->dateTime('Y-m-d H:i')->sortable(),
             ])
-            ->filters([
-                SelectFilter::make('transfer_type')
-                    ->label(__('whats.transfer.transferType'))
-                    ->options([
-                        WhatsTransfer::TYPE_RECEIPT => __('whats.transfer.docType.receipt'),
-                        WhatsTransfer::TYPE_DEPOSIT => __('whats.transfer.docType.deposit'),
-                    ]),
-                SelectFilter::make('message_type')
-                    ->label('مصدر الإرسال')
-                    ->options([
-                        WhatsTransfer::MSG_WHATSAPP => 'واتساب',
-                        WhatsTransfer::MSG_ANDROID  => 'الهاتف SMS',
-                        WhatsTransfer::MSG_WINDOWS  => 'ويندوز',
-                    ]),
-                SelectFilter::make('status')
-                    ->label('الحالة')
-                    ->options([
-                        0 => 'لم يتم مرجعتها',
-                        1 => 'تم مرجعتها',
-                        2 => 'ملغية',
-                    ]),
-            ])
-            ->headerActions([
-                Tables\Actions\Action::make('export_list_pdf')
-                    ->label('📄 طباعة القائمة')
-                    ->icon('heroicon-o-printer')
-                    ->url(fn () => route('whats.transfer.export', request()->query()))
-                    ->openUrlInNewTab()
-                    ->color('success')
-                    ->tooltip('طباعة قائمة الحوالات بتصميم جميل')
-                    ->visible(true), // إعادة تفعيل زر الطباعة
-            ])
+
+            // لا headerActions هنا نهائيًا — زر الإضافة يبقى زر واحد من صفحة ManageWhatsTransfers.
             ->actions([
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\Action::make('invoice_pdf')
-                    ->label('🧾 طباعة الفاتورة')
-                    ->icon('heroicon-o-document-text')
-                    ->url(fn (WhatsTransfer $record) => route('whats.transfer.invoice', $record))
-                    ->openUrlInNewTab()
-                    ->color('info')
-                    ->tooltip('طباعة فاتورة الحوالة بتصميم احترافي')
-                    ->visible(true), // إعادة تفعيل زر طباعة الفاتورة
+                Tables\Actions\ViewAction::make()
+                    ->modalWidth(self::MODAL_WIDTH)
+                    ->modalHeading('عرض حوالة')
+                    ->modalCancelActionLabel('إغلاق'),
+
+                Tables\Actions\EditAction::make()
+                    ->modalWidth(self::MODAL_WIDTH)
+                    ->modalHeading('تعديل حوالة')
+                    ->modalSubmitActionLabel('حفظ')
+                    ->modalCancelActionLabel('إغلاق'),
+
                 Tables\Actions\DeleteAction::make()
+                    ->modalWidth('md')
                     ->requiresConfirmation()
                     ->modalHeading('تأكيد الحذف')
                     ->modalDescription('هل تريد حذف هذه الحوالة؟')
                     ->modalSubmitActionLabel('حذف')
                     ->modalCancelActionLabel('إلغاء'),
             ])
+
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make()
+                        ->modalWidth('md')
                         ->requiresConfirmation()
                         ->modalHeading('تأكيد الحذف')
                         ->modalDescription('هل تريد حذف الحوالات المحددة؟')
@@ -516,6 +411,7 @@ class WhatsTransferResource extends Resource
                         ->modalCancelActionLabel('إلغاء'),
                 ]),
             ])
+
             ->emptyStateHeading('لا توجد حوالات واتساب')
             ->emptyStateDescription('لم يتم إدخال أي حوالات واتساب بعد.')
             ->emptyStateIcon('heroicon-o-banknotes');
@@ -530,21 +426,7 @@ class WhatsTransferResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        $tenantId = optional(filament()->getTenant())->id;
-        $query = parent::getEloquentQuery()
-            ->select([
-                'id', 'entity_id', 'amount', 'currency', 'transfer_type', 'status',
-                'from_contact', 'whats_account', 'sender_name', 'sender_mobile',
-                'rec_name', 'rec_mobile', 'target', 'alt_target', 'city', 'note',
-                'org_msg', 'robot_result_message', 'message_type', 'reference_number',
-                'created_at', 'updated_at'
-            ])
-            ->latest('created_at'); // ترتيب محسن
-        
-        if ($tenantId) {
-            $query->where('entity_id', $tenantId);
-        }
-        
-        return $query;
+        // ✅ تحميل علاقة employee لتفادي N+1
+        return parent::getEloquentQuery()->with('employee');
     }
 }

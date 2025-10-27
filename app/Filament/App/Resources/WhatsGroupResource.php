@@ -7,6 +7,8 @@ use App\Models\Whatsapp\WhatsGroupLink;
 use App\Models\Whatsapp\WhatsGroupMember;
 use App\Models\Whatsapp\WhatsSession;
 use App\Models\Currency;
+use App\Models\TblTargat; // ✅ فحص الربط قبل الحذف
+use App\Models\EntityEmployee; // ✅ لخيارات الموظفين
 use App\Services\WhatsProvider;
 use Filament\Facades\Filament;
 use Filament\Forms;
@@ -19,9 +21,13 @@ use Filament\Tables\Table;
 use Filament\Notifications\Notification;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\HtmlString;
+use Filament\Forms\Get;
 
 class WhatsGroupResource extends Resource
 {
@@ -30,12 +36,28 @@ class WhatsGroupResource extends Resource
     protected static ?string $navigationIcon  = 'heroicon-o-chat-bubble-left-right';
     protected static ?int    $navigationSort  = 2;
 
-    /** كاش بسيط لحالة الجلسة لتقليل الاتصالات */
+    /** كاش بسيط داخل الطلب لتقليل الاتصالات المتكررة اثناء نفس الرندر */
     private static array $_stateCache = [
         'value' => ['raw' => '', 'norm' => '', 'ok' => false],
         'ts'    => 0,
     ];
     private const STATE_TTL = 3; // ثوانٍ
+
+    /** لوق آمن لا يكسر الرندر حتى لو قناة اللوق غير مضبوطة */
+    private static function safeLog(string $level, string $message, array $context = []): void
+    {
+        try {
+            if (method_exists(Log::class, $level)) {
+                Log::{$level}($message, $context);
+                return;
+            }
+            Log::log($level, $message, $context);
+        } catch (\Throwable) {
+            try {
+                error_log('[WA] '.$level.': '.$message.' '.json_encode($context, JSON_UNESCAPED_UNICODE));
+            } catch (\Throwable) {}
+        }
+    }
 
     public static function shouldRegisterNavigation(): bool
     {
@@ -50,13 +72,16 @@ class WhatsGroupResource extends Resource
     }
 
     public static function getNavigationLabel(): string { return 'ربط واتساب'; }
-    public static function getPluralLabel(): string      { return 'ربط  واتساب'; }
+    public static function getPluralLabel(): string      { return 'ربط واتساب'; }
     public static function getLabel(): string            { return 'ربط واتساب'; }
     public static function canCreate(): bool             { return false; }
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery();
+        $tenantId = optional(filament()->getTenant())->id;
+
+        return parent::getEloquentQuery()
+            ->when($tenantId, fn ($q) => $q->where('entity_id', $tenantId));
     }
 
     public static function canGloballySearch(): bool { return true; }
@@ -73,9 +98,8 @@ class WhatsGroupResource extends Resource
     }
     public static function getGlobalSearchResultDetails(Model $record): array
     {
-        $prefix = ($record->country_dial ? ('+' . $record->country_dial . ' ') : '');
         $msisdn = (string)($record->account_msisdn ?? '');
-        $num    = trim($prefix . $msisdn);
+        $num    = trim($msisdn);
         return ['JID' => (string)$record->group_jid, 'الرقم' => ($num !== '' ? $num : '—')];
     }
 
@@ -96,7 +120,7 @@ class WhatsGroupResource extends Resource
     protected static function purgeEntitySessions(int $entityId): void
     {
         try { WhatsSession::where('entity_id', $entityId)->delete(); } catch (\Throwable $e) {
-            Log::error('purgeEntitySessions failed', ['error' => $e->getMessage()]);
+            static::safeLog('error', 'purgeEntitySessions failed', ['error' => $e->getMessage()]);
         }
     }
 
@@ -110,14 +134,14 @@ class WhatsGroupResource extends Resource
             $row->is_connected = $isConnected;
             $row->save();
         } catch (\Throwable $e) {
-            Log::error('upsertSessionRow failed', ['error' => $e->getMessage()]);
+            static::safeLog('error', 'upsertSessionRow failed', ['error' => $e->getMessage()]);
         }
     }
 
     protected static function deleteSessionRow(string $sessionName): void
     {
         try { WhatsSession::where('session_name', $sessionName)->delete(); } catch (\Throwable $e) {
-            Log::error('deleteSessionRow failed', ['error' => $e->getMessage()]);
+            static::safeLog('error', 'deleteSessionRow failed', ['error' => $e->getMessage()]);
         }
     }
 
@@ -141,7 +165,7 @@ class WhatsGroupResource extends Resource
             $token   = $prov->token($waNum, $entityNum, $session);
             return [$prov, $session, $token, $entityNum, $waNum];
         } catch (\Throwable $e) {
-            Log::error('providerTriple failed', ['error' => $e->getMessage()]);
+            static::safeLog('error', 'providerTriple failed', ['error' => $e->getMessage()]);
             return null;
         }
     }
@@ -167,24 +191,52 @@ class WhatsGroupResource extends Resource
             [$prov, $session, $token] = $t;
 
             $raw = (string) ($prov->status($session, $token) ?? '');
-            Log::info('WA status snapshot', ['raw' => $raw, 'session' => $session]);
+            static::safeLog('info', 'WA status snapshot', ['raw' => $raw, 'session' => $session]);
             return ['raw' => $raw, 'norm' => static::normalizeRaw($raw), 'ok' => true];
         } catch (\Throwable $e) {
-            Log::error('sessionStates failed', ['error' => $e->getMessage()]);
+            static::safeLog('error', 'sessionStates failed', ['error' => $e->getMessage()]);
             return ['raw' => '', 'norm' => '', 'ok' => false];
         }
     }
 
-    /** كاش للحد من اتصالات الحالة داخل نفس الرسم */
+    /** كاش سريع (5 ثواني) يمنع الاتصال الخارجي في كل طلب ويعمل حتى لو تعطّل المزود */
     private static function sessionStatesCached(): array
     {
+        // كاش داخل نفس الطلب أولاً
         $now = time();
         if (($now - static::$_stateCache['ts']) <= self::STATE_TTL) {
             return static::$_stateCache['value'];
         }
-        $val = static::sessionStates();
-        static::$_stateCache = ['value' => $val, 'ts' => $now];
-        return $val;
+
+        try {
+            $t = static::providerTriple();
+            if (!$t) {
+                $val = ['raw' => '', 'norm' => '', 'ok' => false];
+                static::$_stateCache = ['value' => $val, 'ts' => $now];
+                return $val;
+            }
+            [$prov, $session, $token] = $t;
+
+            $key = 'wa:status:' . $session;
+
+            $val = Cache::remember($key, 5, function () use ($prov, $session, $token) {
+                $raw = (string) ($prov->status($session, $token) ?? '');
+                static::safeLog('info', 'WA status snapshot', ['raw' => $raw, 'session' => $session]);
+                return ['raw' => $raw, 'norm' => static::normalizeRaw($raw), 'ok' => true];
+            });
+
+            static::$_stateCache = ['value' => $val, 'ts' => time()];
+            return $val;
+        } catch (\Throwable $e) {
+            static::safeLog('error', 'sessionStatesCached failed', ['error' => $e->getMessage()]);
+            // رجوع للسلوك السابق داخل الطلب
+            if (($now - static::$_stateCache['ts']) <= self::STATE_TTL) {
+                return static::$_stateCache['value'];
+            }
+            $val = static::sessionStates();
+            static::$_stateCache = ['value' => $val, 'ts' => time()];
+            return $val;
+        }
     }
 
     /* ===== أسماء/أرقام الأعضاء ===== */
@@ -240,6 +292,35 @@ class WhatsGroupResource extends Resource
         return $out;
     }
 
+    /** ===== فحوصات ربط تمنع حذف المجموعة لو مستخدمة ===== */
+    protected static function blockingRefsCount(WhatsGroupLink $record): int
+    {
+        try {
+            if (Schema::hasTable((new TblTargat)->getTable())) {
+                return (int) TblTargat::where('wa_group_id', $record->id)->count();
+            }
+        } catch (\Throwable $e) {
+            static::safeLog('error', 'blockingRefsCount failed', ['error' => $e->getMessage()]);
+        }
+        return 0;
+    }
+
+    protected static function deleteGroupCascade(WhatsGroupLink $record): array
+    {
+        $deletedMembers = 0;
+        DB::transaction(function () use ($record, &$deletedMembers) {
+            // حذف الأعضاء المرتبطين بهذه المجموعة
+            $deletedMembers = (int) WhatsGroupMember::where('entity_id', $record->entity_id)
+                ->where('group_id', $record->id)
+                ->delete();
+
+            // حذف المجموعة نفسها
+            $record->delete();
+        });
+
+        return ['deleted_members' => $deletedMembers];
+    }
+
     public static function form(Form $form): Form
     {
         return $form->schema([]);
@@ -263,7 +344,7 @@ class WhatsGroupResource extends Resource
                 Tables\Columns\TextColumn::make('group_jid')->label('JID')->copyable()->searchable()->toggleable(),
                 Tables\Columns\TextColumn::make('account_name')->label('اسم الحساب')->searchable()->toggleable(),
                 Tables\Columns\TextColumn::make('account_msisdn')->label('رقم الحساب')
-                    ->formatStateUsing(fn ($state, $record) => ($record->country_dial ? '+'.$record->country_dial.' ' : '').($state ?? '—'))
+                    ->formatStateUsing(fn ($state) => ($state ?? '—'))
                     ->copyable()->searchable()->toggleable(),
                 Tables\Columns\BadgeColumn::make('transfer_type')->label('نوع المستند')
                     ->formatStateUsing(fn ($state) => match ((int)$state) {1=>'قبض',2=>'توريد',default=>'غير محدد'})
@@ -272,6 +353,18 @@ class WhatsGroupResource extends Resource
                     ->sortable(),
                 Tables\Columns\TextColumn::make('entity_name')->label('الجهة')->searchable()->toggleable(),
                 Tables\Columns\TextColumn::make('currency')->label('العملة')->searchable()->toggleable(),
+
+                // ✅ عمود المستخدم (اسم الموظف أو "كافة المستخدمين")
+                Tables\Columns\TextColumn::make('user_display')->label('المستخدم')
+                    ->state(function (WhatsGroupLink $record) {
+                        if ($record->all_users || empty($record->employee_id)) {
+                            return 'كافة المستخدمين';
+                        }
+                        $emp = EntityEmployee::find($record->employee_id);
+                        return $emp?->employee_name ?? '—';
+                    })
+                    ->toggleable(),
+
                 Tables\Columns\TextColumn::make('created_at')->dateTime('Y-m-d H:i')->label('أُنشئ')->toggleable(isToggledHiddenByDefault: true),
             ])
 
@@ -313,6 +406,7 @@ class WhatsGroupResource extends Resource
 
                             if ($norm === 'LINKED' || stripos($raw, 'successChat') !== false) {
                                 static::upsertSessionRow($entityNum, $session, true);
+                                Cache::forget('wa:status:' . $session);
                                 Notification::make()->title('تم الاتصال وحُفظت الجلسة')->success()->body($raw !== '' ? $raw : 'SUCCESS')->send();
                                 static::$_stateCache = ['value' => ['raw'=>$raw,'norm'=>'LINKED','ok'=>true], 'ts' => time()];
                                 return;
@@ -320,6 +414,7 @@ class WhatsGroupResource extends Resource
 
                             if ($norm === 'ERROR') {
                                 static::deleteSessionRow($session);
+                                Cache::forget('wa:status:' . $session);
                                 Notification::make()->title('حالة خطأ — حُذفت الجلسة من القاعدة')->danger()->body($raw !== '' ? $raw : 'ERROR')->send();
                                 static::$_stateCache = ['value' => ['raw'=>$raw,'norm'=>'ERROR','ok'=>true], 'ts' => time()];
                                 return;
@@ -328,15 +423,17 @@ class WhatsGroupResource extends Resource
                             if ($norm === 'DELETED') {
                                 $prov->deleteSession($session, $token);
                                 static::deleteSessionRow($session);
+                                Cache::forget('wa:status:' . $session);
                                 Notification::make()->title('حُذفت الجلسة')->success()->send();
                                 static::$_stateCache = ['value' => ['raw'=>$raw,'norm'=>'DELETED','ok'=>true], 'ts' => time()];
                                 return;
                             }
 
+                            Cache::forget('wa:status:' . $session);
                             Notification::make()->title('قيد الإطلاق')->info()->body($raw !== '' ? $raw : 'LAUNCHING')->send();
                             static::$_stateCache = ['value' => ['raw'=>$raw,'norm'=>'LAUNCHING','ok'=>true], 'ts' => time()];
                         } catch (\Throwable $e) {
-                            Log::error('WA connect/update failed', ['error' => $e->getMessage()]);
+                            static::safeLog('error', 'WA connect/update failed', ['error' => $e->getMessage()]);
                             Notification::make()->title('فشل الاتصال')->danger()->body($e->getMessage())->send();
                         }
                     }),
@@ -379,7 +476,7 @@ class WhatsGroupResource extends Resource
 
                                     return new HtmlString('<div style="padding:16px;text-align:center">لا يوجد باركود متاح الآن.</div>');
                                 } catch (\Throwable $e) {
-                                    Log::error('WA QR failed', ['error' => $e->getMessage()]);
+                                    static::safeLog('error', 'WA QR failed', ['error' => $e->getMessage()]);
                                     return new HtmlString('<div style="padding:16px;color:#b91c1c;text-align:center">فشل تحميل الباركود.</div>');
                                 }
                             }),
@@ -398,19 +495,17 @@ class WhatsGroupResource extends Resource
                             if (!$t) { Notification::make()->title('الضبط ناقص')->warning()->send(); return; }
                             [$prov,$session,$token,$entityNum] = $t;
 
-                            // حذف من السيرفر
                             $prov->deleteSession($session, $token);
 
-                            // حذف من القاعدة
                             static::deleteSessionRow($session);
                             static::purgeEntitySessions($entityNum);
 
-                            // تحديث الحالة في الكاش لإخفاء الزر مباشرة
+                            Cache::forget('wa:status:' . $session);
                             static::$_stateCache = ['value' => ['raw'=>'DELETED','norm'=>'DELETED','ok'=>true], 'ts' => time()];
 
                             Notification::make()->title('حُذفت الجلسة')->success()->send();
                         } catch (\Throwable $e) {
-                            Log::error('WA delete failed', ['error' => $e->getMessage()]);
+                            static::safeLog('error', 'WA delete failed', ['error' => $e->getMessage()]);
                             Notification::make()->title('فشل حذف الجلسة')->danger()->body($e->getMessage())->send();
                         }
                     }),
@@ -447,12 +542,8 @@ class WhatsGroupResource extends Resource
                                     Forms\Components\TextInput::make('entity_name')->label('اسم الجهة')->maxLength(191)->columnSpan(6),
                                 ]),
                                 Forms\Components\Grid::make(12)->schema([
-                                    Forms\Components\Select::make('country_dial')->label('مفتاح الدولة')->options([
-                                        '967'=>'🇾🇪 اليمن (+967)','966'=>'🇸🇦 السعودية (+966)','971'=>'🇦🇪 الإمارات (+971)',
-                                        '965'=>'🇰🇼 الكويت (+965)','974'=>'🇶🇦 قطر (+974)','968'=>'🇴🇲 عمان (+968)','973'=>'🇧🇭 البحرين (+973)',
-                                    ])->native(false)->columnSpan(4),
-                                    Forms\Components\TextInput::make('account_msisdn')->label('رقم الحساب')->maxLength(32)->columnSpan(4),
-                                    Forms\Components\Select::make('transfer_type')->label('نوع المستند الافتراضي')->options([1=>'قبض',2=>'توريد'])->native(false)->columnSpan(4),
+                                    Forms\Components\TextInput::make('account_msisdn')->label('رقم الحساب')->maxLength(32)->columnSpan(6),
+                                    Forms\Components\Select::make('transfer_type')->label('نوع المستند الافتراضي')->options([1=>'قبض',2=>'توريد'])->native(false)->columnSpan(6),
                                 ]),
 
                                 Forms\Components\Select::make('currency')
@@ -498,6 +589,38 @@ class WhatsGroupResource extends Resource
                                     })
                                     ->columnSpanFull(),
 
+                                // ✅ خيار كافة المستخدمين + اختيار موظف
+                                Forms\Components\Grid::make(12)->schema([
+                                    Forms\Components\Toggle::make('all_users')
+                                        ->label('كافة المستخدمين')
+                                        ->inline(false)
+                                        ->default(false)
+                                        ->live()
+                                        ->afterStateUpdated(function ($state, callable $set) {
+                                            if ($state) $set('employee_id', null);
+                                        })
+                                        ->columnSpan(3),
+
+                                    Forms\Components\Select::make('employee_id')
+                                        ->label('اسم الموظف')
+                                        ->placeholder('— اختر الموظف —')
+                                        ->searchable()
+                                        ->preload()
+                                        ->options(function () {
+                                            $tenantId = optional(filament()->getTenant())->id;
+                                            return EntityEmployee::query()
+                                                ->when($tenantId, fn($q)=>$q->where('entity_id', $tenantId))
+                                                ->where('active', true)
+                                                ->orderBy('employee_name')
+                                                ->pluck('employee_name','id')
+                                                ->toArray();
+                                        })
+                                        // أزلنا required للسماح باعتبار "كافة المستخدمين" تلقائيًا عند عدم الاختيار
+                                        ->disabled(fn (Get $get) => (bool) $get('all_users'))
+                                        ->dehydrated(true)
+                                        ->columnSpan(9),
+                                ]),
+
                                 Forms\Components\Grid::make(12)->schema([
                                     Forms\Components\Toggle::make('allow_in_group')->label('السماح بالحوالات')->columnSpan(6),
                                     Forms\Components\Toggle::make('active')->label('تفعيل المجموعة')->columnSpan(6),
@@ -516,6 +639,10 @@ class WhatsGroupResource extends Resource
                             $found = collect($prov->groups($session,$token))->firstWhere('jid',$jid);
                             $groupLabel = (string)($found['label'] ?? '');
 
+                            // ✅ منطق الحفظ: إن لم يُختر موظف ➜ كافة المستخدمين تلقائيًا
+                            $isAllUsers = !empty($data['all_users']) || empty($data['employee_id']);
+                            $empId      = $isAllUsers ? null : ($data['employee_id'] ?? null);
+
                             WhatsGroupLink::updateOrCreate(
                                 ['entity_id'=>$entityNum,'group_jid'=>$jid],
                                 [
@@ -523,11 +650,12 @@ class WhatsGroupResource extends Resource
                                     'group_name'     => $groupLabel,
                                     'display_name'   => $groupLabel,
                                     'account_name'   => $data['account_name'] ?? null,
-                                    'country_dial'   => $data['country_dial'] ?? null,
                                     'account_msisdn' => $data['account_msisdn'] ?? null,
                                     'transfer_type'  => $data['transfer_type'] ?? null,
                                     'entity_name'    => $data['entity_name'] ?? null,
                                     'currency'       => $data['currency'] ?? null,
+                                    'all_users'      => $isAllUsers,
+                                    'employee_id'    => $empId,
                                     'allow_in_group' => array_key_exists('allow_in_group',$data) ? (bool)$data['allow_in_group'] : null,
                                     'active'         => array_key_exists('active',$data) ? (bool)$data['active'] : null,
                                 ]
@@ -535,7 +663,7 @@ class WhatsGroupResource extends Resource
 
                             Notification::make()->title('تم حفظ بيانات المجموعة')->success()->send();
                         } catch (\Throwable $e) {
-                            Log::error('fetch_groups failed', ['error' => $e->getMessage()]);
+                            static::safeLog('error', 'fetch_groups failed', ['error' => $e->getMessage()]);
                             Notification::make()->title('فشل الحفظ')->danger()->body($e->getMessage())->send();
                         }
                     }),
@@ -575,12 +703,8 @@ class WhatsGroupResource extends Resource
                                         Forms\Components\TextInput::make('entity_name')->label('اسم الجهة')->maxLength(191)->default($record->entity_name)->columnSpan(6),
                                     ]),
                                     Forms\Components\Grid::make(12)->schema([
-                                        Forms\Components\Select::make('country_dial')->label('مفتاح الدولة')->options([
-                                            '967'=>'🇾🇪 اليمن (+967)','966'=>'🇸🇦 السعودية (+966)','971'=>'🇦🇪 الإمارات (+971)',
-                                            '965'=>'🇰🇼 الكويت (+965)','974'=>'🇶🇦 قطر (+974)','968'=>'🇴🇲 عمان (+968)','973'=>'🇧🇭 البحرين (+973)',
-                                        ])->native(false)->default($record->country_dial)->columnSpan(4),
-                                        Forms\Components\TextInput::make('account_msisdn')->label('رقم الحساب')->maxLength(32)->default($record->account_msisdن)->columnSpan(4),
-                                        Forms\Components\Select::make('transfer_type')->label('نوع المستند الافتراضي')->options([1=>'قبض',2=>'توريد'])->native(false)->default($record->transfer_type)->columnSpan(4),
+                                        Forms\Components\TextInput::make('account_msisdn')->label('رقم الحساب')->maxLength(32)->default($record->account_msisdn)->columnSpan(6),
+                                        Forms\Components\Select::make('transfer_type')->label('نوع المستند الافتراضي')->options([1=>'قبض',2=>'توريد'])->native(false)->default($record->transfer_type)->columnSpan(6),
                                     ]),
 
                                     Forms\Components\Select::make('currency')
@@ -626,6 +750,39 @@ class WhatsGroupResource extends Resource
                                         })
                                         ->columnSpanFull(),
 
+                                    // ✅ خيار كافة المستخدمين + اختيار موظف (تعديل)
+                                    Forms\Components\Grid::make(12)->schema([
+                                        Forms\Components\Toggle::make('all_users')
+                                            ->label('كافة المستخدمين')
+                                            ->inline(false)
+                                            ->default((bool)$record->all_users)
+                                            ->live()
+                                            ->afterStateUpdated(function ($state, callable $set) {
+                                                if ($state) $set('employee_id', null);
+                                            })
+                                            ->columnSpan(3),
+
+                                        Forms\Components\Select::make('employee_id')
+                                            ->label('اسم الموظف')
+                                            ->placeholder('— اختر الموظف —')
+                                            ->searchable()
+                                            ->preload()
+                                            ->default($record->employee_id)
+                                            ->options(function () {
+                                                $tenantId = optional(filament()->getTenant())->id;
+                                                return EntityEmployee::query()
+                                                    ->when($tenantId, fn($q)=>$q->where('entity_id', $tenantId))
+                                                    ->where('active', true)
+                                                    ->orderBy('employee_name')
+                                                    ->pluck('employee_name','id')
+                                                    ->toArray();
+                                            })
+                                            // أزلنا required لنفس منطق "كافة المستخدمين" التلقائي عند عدم الاختيار
+                                            ->disabled(fn (Get $get) => (bool) $get('all_users'))
+                                            ->dehydrated(true)
+                                            ->columnSpan(9),
+                                    ]),
+
                                     Forms\Components\Grid::make(12)->schema([
                                         Forms\Components\Toggle::make('allow_in_group')->label('السماح بالحوالات')->default((bool)$record->allow_in_group)->columnSpan(6),
                                         Forms\Components\Toggle::make('active')->label('تفعيل المجموعة')->default((bool)$record->active)->columnSpan(6),
@@ -643,17 +800,22 @@ class WhatsGroupResource extends Resource
                             $found  = collect($prov->groups($session,$token))->firstWhere('jid',$newJid);
                             $groupLabel = (string)($found['label'] ?? $record->group_name);
 
+                            // ✅ منطق التعديل: عند عدم اختيار موظف ➜ يعتبر "كافة المستخدمين"
+                            $isAllUsers = !empty($data['all_users']) || empty($data['employee_id']);
+                            $empId      = $isAllUsers ? null : ($data['employee_id'] ?? null);
+
                             $record->update([
                                 'session_name'   => $session,
                                 'group_jid'      => $newJid,
                                 'group_name'     => $groupLabel,
                                 'display_name'   => $groupLabel,
                                 'account_name'   => $data['account_name'] ?? null,
-                                'country_dial'   => $data['country_dial'] ?? null,
                                 'account_msisdn' => $data['account_msisdn'] ?? null,
                                 'transfer_type'  => $data['transfer_type'] ?? null,
                                 'entity_name'    => $data['entity_name'] ?? null,
                                 'currency'       => $data['currency'] ?? null,
+                                'all_users'      => $isAllUsers,
+                                'employee_id'    => $empId,
                                 'allow_in_group' => array_key_exists('allow_in_group',$data) ? (bool)$data['allow_in_group'] : null,
                                 'active'         => array_key_exists('active',$data) ? (bool)$data['active'] : null,
                             ]);
@@ -812,86 +974,75 @@ class WhatsGroupResource extends Resource
                         }
                     }),
 
-                Tables\Actions\Action::make('manage_members')
-                    ->label('إدارة الأعضاء')
-                    ->icon('heroicon-o-user-group')
-                    ->modalHeading('أعضاء المجموعة (محفوظون)')
-                    ->modalWidth('3xl')
-                    ->form(function (WhatsGroupLink $record) {
-                        $rows = WhatsGroupMember::query()
-                            ->where('entity_id',$record->entity_id)
-                            ->where('group_id',$record->id)
-                            ->orderByRaw("COALESCE(NULLIF(member_name,''), NULLIF(member_id_clean,''), member_jid) ASC")
-                            ->get(['id','member_jid','member_name','member_id_clean']);
-
-                        if ($rows->isEmpty()) {
-                            return [ Placeholder::make('none')->content('لا يوجد أعضاء محفوظون لهذه المجموعة.') ];
-                        }
-
-                        $options = [];
-                        foreach ($rows as $m) {
-                            $label = trim((string)$m->member_name);
-                            if ($label === '') {
-                                $label = trim((string)$m->member_id_clean);
-                                if ($label === '') $label = static::cleanJid((string)$m->member_jid);
-                                if ($label === '') $label = 'عضو #' . (string)$m->id;
-                            }
-                            $options[(string)$m->id] = $label;
-                        }
-
-                        return [
-                            CheckboxList::make('member_ids')
-                                ->label('الأعضاء')
-                                ->searchable()
-                                ->columns(2)
-                                ->options($options),
-                            Forms\Components\Radio::make('operation')
-                                ->label('العملية')
-                                ->options(['activate'=>'تفعيل','deactivate'=>'تعطيل','delete'=>'حذف'])
-                                ->inline()
-                                ->required(),
-                        ];
-                    })
-                    ->action(function (WhatsGroupLink $record, array $data) {
-                        try {
-                            $ids = (array)($data['member_ids'] ?? []);
-                            if (!$ids) { Notification::make()->title('اختر أعضاء')->warning()->send(); return; }
-
-                            $q = WhatsGroupMember::query()
-                                ->where('entity_id',$record->entity_id)
-                                ->where('group_id',$record->id)
-                                ->whereIn('id',$ids);
-
-                            $op = (string)($data['operation'] ?? '');
-                            $count = 0;
-                            if ($op === 'delete') {
-                                $count = (clone $q)->count();
-                                (clone $q)->delete();
-                            } elseif ($op === 'activate') {
-                                $count = (clone $q)->update(['active'=>true]);
-                            } elseif ($op === 'deactivate') {
-                                $count = (clone $q)->update(['active'=>false]);
-                            } else {
-                                Notification::make()->title('عملية غير معروفة')->warning()->send(); return;
-                            }
-
-                            Notification::make()->title('تم التنفيذ')->success()->body("تم تنفيذ العملية على {$count} عضو.")->send();
-                        } catch (\Throwable $e) {
-                            Notification::make()->title('خطأ')->danger()->body($e->getMessage())->send();
-                        }
-                    }),
-
+                /** ==== حذف فردي مع فحص الربط وحذف الأعضاء تباعًا ==== */
                 Tables\Actions\DeleteAction::make()
                     ->label('حذف')->icon('heroicon-o-trash')->color('danger')
                     ->requiresConfirmation()
                     ->modalHeading('تأكيد الحذف')
                     ->modalSubheading('سيتم حذف السجل من النظام فقط.')
-                    ->successNotificationTitle('تم الحذف'),
+                    ->successNotificationTitle('تم الحذف')
+                    ->action(function (WhatsGroupLink $record) {
+                        try {
+                            $blocked = static::blockingRefsCount($record);
+                            if ($blocked > 0) {
+                                Notification::make()
+                                    ->title('لا يمكن حذف المجموعة')
+                                    ->danger()
+                                    ->body("هذه المجموعة مستخدمة في إعدادات الجهات/الأهداف بعدد {$blocked} سجل. يرجى حذف بيانات المجموعات من إدارة الجهات أولًا، ثم أعد المحاولة.")
+                                    ->send();
+                                return;
+                            }
+
+                            $res = static::deleteGroupCascade($record);
+                            Notification::make()
+                                ->title('تم الحذف')
+                                ->success()
+                                ->body("حُذفت المجموعة مع {$res['deleted_members']} عضو.")
+                                ->send();
+                        } catch (\Throwable $e) {
+                            Notification::make()->title('فشل الحذف')->danger()->body($e->getMessage())->send();
+                        }
+                    }),
             ])
 
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make()->label('حذف المحدد')->color('danger')->requiresConfirmation(),
+                    Tables\Actions\BulkAction::make('delete_selected')
+                        ->label('حذف المحدد')
+                        ->icon('heroicon-o-trash')
+                        ->color('danger')
+                        ->requiresConfirmation()
+                        ->action(function (Collection $records) {
+                            $deletedGroups = 0;
+                            $deletedMembersTotal = 0;
+                            $blockedList = [];
+
+                            foreach ($records as $record) {
+                                try {
+                                    /** @var WhatsGroupLink $record */
+                                    $blocked = static::blockingRefsCount($record);
+                                    if ($blocked > 0) {
+                                        $label = $record->display_name ?: ($record->group_name ?: $record->group_jid);
+                                        $blockedList[] = "{$label} ({$blocked})";
+                                        continue;
+                                    }
+
+                                    $res = static::deleteGroupCascade($record);
+                                    $deletedGroups++;
+                                    $deletedMembersTotal += (int)($res['deleted_members'] ?? 0);
+                                } catch (\Throwable $e) {
+                                    // نتجاهل الاستثناءات الفردية ونكمل على بقية السجلات
+                                    static::safeLog('error', 'bulk delete one failed', ['error' => $e->getMessage(), 'id' => $record->id ?? null]);
+                                }
+                            }
+
+                            $msg = "تم حذف {$deletedGroups} مجموعة، مع حذف {$deletedMembersTotal} عضو.";
+                            if (!empty($blockedList)) {
+                                $msg .= " لم تُحذف المجموعات التالية لوجود ربط بإدارة الجهات: " . implode('، ', $blockedList) . ".";
+                            }
+
+                            Notification::make()->title('نتيجة العملية')->success()->body($msg)->send();
+                        }),
                 ]),
             ]);
     }

@@ -11,184 +11,189 @@ use App\Models\Accounts\Account as IfrsAccount;
 use App\Models\DeviceLicense;
 use App\Models\Accounts\Currency;
 use Illuminate\Validation\ValidationException;
+use App\Models\EntityEmployee; // 👈 ضروري للموديل
 
-use Firebase\JWT\JWT;
+
 
 class AuthController extends Controller
 {
 
-    public function issueWhatsJwt(Request $req)
+    protected function entityIdFromAccount($account): int
 {
-    $user = $req->user();                       // المستخدم الحالي
-    $entityNum = (int) ($user->current_team_id ?? $user->id ?? 0);
-    $waNum     = (int) ($user->id ?? 0);
-
-    // استخدام نفس الطريقة التي تستخدمها النافذة بالضبط
-    $prov = new \App\Services\WhatsProvider();
-    if (($prov->base ?? '') === '' || ($prov->secret ?? '') === '') {
-        return response()->json([
-            'success' => false,
-            'error' => ['code' => 'provider_not_configured', 'message' => 'WhatsProvider not configured']
-        ], 500);
-    }
-
-    $session = $prov->sessionName($entityNum, $waNum);
-    $token = $prov->token($waNum, $entityNum, $session);
-    
-    try {
-        \Illuminate\Support\Facades\Log::warning('ISSUE_WHATS_JWT', [
-            'alg' => $prov->algo,
-            'iss' => config('app.url'),
-            'sub' => $waNum,
-            'entity_id' => $entityNum,
-            'session' => $session,
-            'secret_hash' => substr(hash('sha256', (string) $prov->secret), 0, 12),
-            'token_prefix' => substr((string) $token, 0, 28),
-        ]);
-    } catch (\Throwable) {}
-
-    return response()->json([
-        'success' => true,
-        'token'   => $token,
-        'payload' => [
-            'iss'       => config('app.url'),
-            'sub'       => $waNum,
-            'entity_id' => $entityNum,
-            'session'   => $session,
-            'iat'       => time(),
-            'nonce'     => bin2hex(random_bytes(8)),
-        ],
-    ]);
+    return (int) ($account->current_team_id ?? $account->id);
 }
 
-public function deviceLogin(Request $request)
-{
-    $data = $request->validate([
-        'username'         => 'required|string',
-        'password'         => 'required|string',
-        'device_uid'       => 'required|string|max:128',
-        'device_name'      => 'nullable|string|max:255',
-        'hardware_serial'  => 'nullable|string|max:255',
-        'machine_id'       => 'nullable|string|max:255',
-    ], [
-        'username.required'   => 'ادخل اسم المستخدم.',
-        'username.string'     => 'اسم المستخدم غير صالح.',
-        'password.required'   => 'ادخل كلمة المرور.',
-        'password.string'     => 'كلمة المرور غير صالحة.',
-        'device_uid.required' => 'ادخل معرف الجهاز.',
-        'device_uid.string'   => 'معرف الجهاز غير صالح.',
-        'device_uid.max'      => 'معرف الجهاز طويل جداً.',
-        'device_name.max'     => 'اسم الجهاز طويل جداً.',
-        'hardware_serial.max' => 'الرقم التسلسلي طويل جداً.',
-        'machine_id.max'      => 'معرف الجهاز طويل جداً.',
-    ]);
 
-    $user = Account::where('username', $data['username'])->first();
 
-    // اسم المستخدم غير صحيح
-    if (! $user) {
-        throw ValidationException::withMessages([
-            'username' => 'اسم المستخدم غير صحيح.',
+    public function deviceLogin(Request $request)
+    {
+        $data = $request->validate([
+            'username'        => ['required','string'],
+            'password'        => ['required','string'],
+            'name'            => ['required','string','max:150'], // اسم الموظف
+            'device_uid'      => ['required','string','max:128'],
+            'device_name'     => ['nullable','string','max:255'],
+            'hardware_serial' => ['nullable','string','max:255'],
+            'machine_id'      => ['nullable','string','max:255'],
+        ], [
+            'username.required'   => 'ادخل اسم المستخدم.',
+            'password.required'   => 'ادخل كلمة المرور.',
+            'name.required'       => 'ادخل اسم الموظف.',
+            'device_uid.required' => 'ادخل معرف الجهاز.',
         ]);
-    }
 
-    // كلمة المرور غير صحيحة
-    if (! Hash::check($data['password'], $user->password)) {
-        throw ValidationException::withMessages([
-            'password' => 'كلمة المرور غير صحيحة.',
-        ]);
-    }
+        // 1) التحقق من المستخدم
+        $account = Account::where('username', trim($data['username']))->first();
+        if (! $account) {
+            throw ValidationException::withMessages(['username' => 'اسم المستخدم غير صحيح.']);
+        }
+        if (! Hash::check($data['password'], $account->password)) {
+            throw ValidationException::withMessages(['password' => 'كلمة المرور غير صحيحة.']);
+        }
 
-    // إنشاء/تحديث صف الجهاز
-    $license = DeviceLicense::updateOrCreate(
-        [
-            'account_id' => $user->id,
-            'device_uid' => $data['device_uid'],
-        ],
-        [
-            'device_name'     => $data['device_name'] ?? null,
-            'hardware_serial' => $data['hardware_serial'] ?? null,
-            'machine_id'      => $data['machine_id'] ?? null,
-            'ip_address'      => $request->ip(),
-            'user_agent'      => $request->userAgent(),
-        ]
-    );
+        // 2) entity للشركة
+        $entityId = $this->entityIdFromAccount($account);
 
-    $now = now();
-    $isActive = $license->status === 'active'
-        && (is_null($license->starts_at) || $license->starts_at <= $now)
-        && (is_null($license->ends_at)   || $license->ends_at   >= $now);
+        // 3) التحقق من الموظف الحقيقي (Active فقط)
+        $employee = EntityEmployee::query()
+            ->where('entity_id', $entityId)
+            ->where('employee_name', trim($data['name']))
+            ->where('active', true)
+            ->first();
 
-    if (! $isActive) {
+        if (! $employee) {
+            return response()->json([
+                'success' => false,
+                'code'    => 'employee_not_found',
+                'message' => 'الاسم غير مُضاف لدى الشركة، يرجى التواصل مع الإدارة لإضافتك.',
+            ], 404);
+        }
+
+        // 4) إنشاء/تحديث ترخيص الجهاز + ربط employee_id
+        $license = DeviceLicense::updateOrCreate(
+            [
+                'account_id' => $account->id,
+                'device_uid' => trim($data['device_uid']),
+            ],
+            [
+                'employee_id'     => $employee->id,
+                'device_name'     => $data['device_name'] ?? null,
+                'hardware_serial' => $data['hardware_serial'] ?? null,
+                'machine_id'      => $data['machine_id'] ?? null,
+                'ip_address'      => $request->ip(),
+                'user_agent'      => $request->userAgent(),
+            ]
+        );
+
+        // 5) فحص حالة الترخيص
+        $now = now();
+        $isActive = $license->status === 'active'
+            && (is_null($license->starts_at) || $license->starts_at <= $now)
+            && (is_null($license->ends_at)   || $license->ends_at   >= $now);
+
+        if (! $isActive) {
+            return response()->json([
+                'success' => false,
+                'code'    => 'license_inactive',
+                'message' => 'الجهاز غير مرخّص حالياً.',
+                'employee' => [
+                    'id'   => $employee->id,
+                    'name' => $employee->employee_name,
+                ],
+                'license' => [
+                    'status'    => $license->status,
+                    'starts_at' => $license->starts_at,
+                    'ends_at'   => $license->ends_at,
+                ],
+            ], 403);
+        }
+
+        // 6) إصدار توكن (Sanctum)
+        $token = $account->createToken('device:' . $license->device_uid . '|emp:' . $employee->id)->plainTextToken;
+
+        // 7) رد النجاح — بدون بيانات الحساب، فقط الموظف + الترخيص
         return response()->json([
-            'success' => false,
-            'code'    => 'license_inactive',
-            'message' => 'الجهاز غير مرخّص حالياً.',
-            'license' => [
+            'success'  => true,
+            'token'    => $token,
+            'employee' => [
+                'id'   => $employee->id,
+                'name' => $employee->employee_name,
+            ],
+            'license'  => [
                 'status'    => $license->status,
                 'starts_at' => $license->starts_at,
                 'ends_at'   => $license->ends_at,
             ],
-        ], 403);
+        ], 200);
     }
 
-    $token = $user->createToken('auth_token')->plainTextToken;
 
-    return response()->json([
-        'success' => true,
-        'token'   => $token,
-        'license' => [
-            'status'    => $license->status,
-            'starts_at' => $license->starts_at,
-            'ends_at'   => $license->ends_at,
-        ],
-    ], 200);
-}
 
-public function licenseStatus(Request $request)
+
+  public function issueWhatsJwt(Request $req)
 {
-    $user = $request->user();
-    if (! $user) {
+    $user = $req->user();
+    if (!$user) {
         return response()->json([
             'success' => false,
-            'code'    => 'unauthorized',
-            'message' => 'غير مصرح.',
+            'error'   => ['code' => 'unauthorized', 'message' => 'Unauthorized']
         ], 401);
     }
 
-    $validated = $request->validate([
-        'device_uid' => 'required|string|max:128',
-    ], [
-        'device_uid.required' => 'ادخل معرف الجهاز.',
-        'device_uid.string'   => 'معرف الجهاز غير صالح.',
-        'device_uid.max'      => 'معرف الجهاز طويل جداً.',
-    ]);
+    // نفس حساب الأرقام كما كنت تعمل
+    $entityNum = (int) ($user->current_team_id ?? $user->entity_id ?? $user->id ?? 0);
+    $waNum     = (int) ($user->id ?? 0);
 
-    $license = DeviceLicense::where('account_id', $user->id)
-        ->where('device_uid', $validated['device_uid'])
-        ->first();
+    $prov = new \App\Services\WhatsProvider();
 
-    if (! $license) {
+    // ✅ لا نمنع التوكن بسبب base فاضي؛ نتحقق من السر فقط عند bearer
+    if (strtolower((string) $prov->authMode) === 'bearer' && ($prov->secret ?? '') === '') {
         return response()->json([
             'success' => false,
-            'code'    => 'not_found',
-            'message' => 'لا يوجد ترخيص مسجل لهذا الجهاز.',
-        ], 404);
+            'error'   => ['code' => 'secret_not_configured', 'message' => 'JWT secret not configured for bearer auth'],
+        ], 500);
     }
 
-    $isActive = DeviceLicense::activeForDeviceAccount($user->id, $validated['device_uid'])->exists();
+    $session = $prov->sessionName($entityNum, $waNum);
 
-    return response()->json([
-        'success' => true,
-        'active'  => $isActive,
-        'license' => [
-            'status'    => $license->status,
-            'starts_at' => $license->starts_at,
-            'ends_at'   => $license->ends_at,
-        ],
-    ], 200);
+    try {
+        $token = $prov->token($waNum, $entityNum, $session);
+
+        try {
+            \Illuminate\Support\Facades\Log::warning('ISSUE_WHATS_JWT', [
+                'alg'          => $prov->algo,
+                'iss'          => config('app.url'),
+                'sub'          => $waNum,
+                'entity_id'    => $entityNum,
+                'session'      => $session,
+                'base_url'     => $prov->base,
+                'auth_mode'    => $prov->authMode,
+                'has_secret'   => $prov->secret !== '',
+                'secret_hash'  => substr(hash('sha256', (string) $prov->secret), 0, 12),
+                'token_prefix' => substr((string) $token, 0, 28),
+            ]);
+        } catch (\Throwable) {}
+
+        return response()->json([
+            'success' => true,
+            'token'   => $token,
+            'payload' => [
+                'iss'       => (string) config('app.url'),
+                'sub'       => $waNum,
+                'entity_id' => $entityNum,
+                'session'   => $session,
+                'iat'       => time(),
+                'nonce'     => bin2hex(random_bytes(8)),
+            ],
+        ], 200);
+
+    } catch (\Throwable $e) {
+        return response()->json([
+            'success' => false,
+            'error'   => ['code' => 'token_issue_failed', 'message' => $e->getMessage()],
+        ], 500);
+    }
 }
-
 
 
     public function profile(\Illuminate\Http\Request $request)
@@ -201,6 +206,9 @@ public function licenseStatus(Request $request)
     // يرجّع نموذج المستخدم كما هو (يحترم $hidden في الموديل)
     return response()->json($user, 200);
 }
+
+
+
 
 
 public function createTransferDirect(\Illuminate\Http\Request $request)
@@ -220,6 +228,7 @@ public function createTransferDirect(\Illuminate\Http\Request $request)
         'sender_name','sender_mobile','target','alt_target','currency',
         'city','note','org_msg','status','transfer_type','message_type',
         'reference_number','robot_result_message',
+        'employee_id', // ✅ جديد: حفظ الموظف الذي سجّل الحوالة
     ];
 
     // بناء الحمولة المسموحة فقط مع تنعيم بسيط للأنواع بدون فرض قيم افتراضية
@@ -257,6 +266,11 @@ public function createTransferDirect(\Illuminate\Http\Request $request)
         }
     }
 
+    // ✅ جديد: employee_id (نحتفظ به كما أرسل، ونحوّله لعدد صحيح إن كان رقمًا)
+    if (array_key_exists('employee_id', $input)) {
+        $payload['employee_id'] = is_numeric($input['employee_id']) ? (int) $input['employee_id'] : $input['employee_id'];
+    }
+
     $payload['entity_id']  = (int) $entityId;
     $payload['created_at'] = now();
     $payload['updated_at'] = now();
@@ -292,6 +306,8 @@ public function createTransferDirect(\Illuminate\Http\Request $request)
 }
 
 
+
+
 public function myIncomingTransfers(Request $request, $status = null)
 {
     $user = $request->user();
@@ -311,22 +327,25 @@ public function myIncomingTransfers(Request $request, $status = null)
         ], 422);
     }
 
-    // ⚠️ أضفنا after_id + limit (مع قبول "all")
+    // ✅ التحقق — أضفنا employee_id + Rule::exists مقيّدة بالكيان والحالة مفعّل
     $validated = $request->validate([
-        'limit'             => 'nullable',                  // رقم أو "all"؛ سنتحقق يدويًّا
+        'limit'             => 'nullable',
         'offset'            => 'nullable|integer|min:0',
-
-        'after_id'          => 'nullable|integer|min:0',    // لو أرسلته يعني “هات ما بعد هذا المعرف”
-
+        'after_id'          => 'nullable|integer|min:0',
         'date_from'         => 'nullable|date_format:Y-m-d',
         'date_to'           => 'nullable|date_format:Y-m-d',
-
-        // أضفت message_type فقط — لا تغييرات أخرى
         'order_by'          => 'nullable|in:id,created_at,amount,status,transfer_type,message_type',
         'order_dir'         => 'nullable|in:asc,desc',
-
         'transfer_type'     => 'nullable|in:1,2,receipt,deposit',
         'transfer_type_not' => 'nullable|in:1,2,receipt,deposit',
+
+        // 👇 جديد: فلترة بسجلات موظف معيّن
+        'employee_id'       => [
+            'nullable','integer','min:1',
+            \Illuminate\Validation\Rule::exists('entity_employees','id')->where(function($q) use ($entityId) {
+                $q->where('entity_id', $entityId)->where('active', true);
+            }),
+        ],
     ]);
 
     // منع تمرير النوع والنفي معاً
@@ -362,7 +381,7 @@ public function myIncomingTransfers(Request $request, $status = null)
         ], 422);
     }
 
-    // تحويل القيم النصية للنوع إلى أرقام (بدون تغيير على المنطق الأصلي)
+    // تحويل القيم النصية للنوع إلى أرقام
     $mapType = function ($v) {
         if (is_null($v)) return null;
         $v = is_string($v) ? strtolower($v) : $v;
@@ -375,42 +394,55 @@ public function myIncomingTransfers(Request $request, $status = null)
     $filterType    = $mapType($request->input('transfer_type'));
     $filterTypeNot = $mapType($request->input('transfer_type_not'));
 
-    // ✅ أضفت الحقول الجديدة هنا فقط
+    // ✅ SELECT مع اسم الموظف (LEFT JOIN)
     $select = [
-        'id','entity_id','from_contact','whats_account','amount','rec_name','rec_mobile',
-        'sender_name','sender_mobile','target','alt_target','currency','city','note','org_msg','status',
-        'transfer_type','message_type','created_at','updated_at',
-        DB::raw("CASE transfer_type WHEN 1 THEN 'قبض' WHEN 2 THEN 'توريد' ELSE '-' END AS transfer_type_name"),
+        'wt.id','wt.entity_id','wt.from_contact','wt.whats_account','wt.amount','wt.rec_name','wt.rec_mobile',
+        'wt.sender_name','wt.sender_mobile','wt.target','wt.alt_target','wt.currency','wt.city','wt.note','wt.org_msg','wt.status',
+        'wt.transfer_type','wt.message_type','wt.reference_number','wt.employee_id','wt.created_at','wt.updated_at',
+        DB::raw("CASE wt.transfer_type WHEN 1 THEN 'قبض' WHEN 2 THEN 'توريد' ELSE '-' END AS transfer_type_name"),
+        DB::raw("ee.employee_name AS employee_name"),
     ];
 
-    $q = DB::table('whats_transfers')
-        ->where('entity_id', $entityId)
+    // ✅ قاعدة الاستعلام الأساسية مع الفلاتر (بدون ترتيب/تصفح)
+    $base = DB::table('whats_transfers as wt')
+        ->leftJoin('entity_employees as ee', 'ee.id', '=', 'wt.employee_id')
+        ->where('wt.entity_id', $entityId)
         ->select($select);
 
     // الحالة من المسار
     if (!is_null($status)) {
-        $q->where('status', (int) $status);
+        $base->where('wt.status', (int) $status);
     }
 
     // النوع مساواة / نفي
     if (!is_null($filterType)) {
-        $q->where('transfer_type', $filterType);
+        $base->where('wt.transfer_type', $filterType);
     }
     if (!is_null($filterTypeNot)) {
-        $q->where(function($qq) use ($filterTypeNot) {
-            $qq->whereNull('transfer_type')->orWhere('transfer_type', '!=', $filterTypeNot);
+        $base->where(function($qq) use ($filterTypeNot) {
+            $qq->whereNull('wt.transfer_type')->orWhere('wt.transfer_type', '!=', $filterTypeNot);
         });
     }
 
     // التاريخ
     if ($request->filled('date_from')) {
-        $q->whereDate('created_at', '>=', $validated['date_from']);
+        $base->whereDate('wt.created_at', '>=', $validated['date_from']);
     }
     if ($request->filled('date_to')) {
-        $q->whereDate('created_at', '<=', $validated['date_to']);
+        $base->whereDate('wt.created_at', '<=', $validated['date_to']);
     }
 
-    // ---- من هنا منطق after_id + limit (الأساسي المطلوب) ----
+    // 👇 جديد: فلترة بسجلات موظف معيّن
+    if ($request->filled('employee_id')) {
+        $base->where('wt.employee_id', (int) $validated['employee_id']);
+    }
+
+    // إجمالي المطابق "بعد تطبيق الفلاتر" (وقبل limit/offset)
+    $total = (clone $base)->count();
+
+    // ---- من هنا منطق after_id + limit/offset ----
+    $q = clone $base;
+
     $afterId = $request->filled('after_id') ? (int)$validated['after_id'] : null;
 
     // فحص limit: null = لم يُرسل، رقم = حد، أو "all" = الكل
@@ -439,9 +471,9 @@ public function myIncomingTransfers(Request $request, $status = null)
 
     if (!is_null($afterId)) {
         // “هات ما بعد هذا المعرف”
-        $q->where('id', '>', $afterId);
+        $q->where('wt.id', '>', $afterId);
         // ترتيب ثابت لإكمال المؤشر
-        $q->orderBy('id', 'asc');
+        $q->orderBy('wt.id', 'asc');
         // limit لو أُرسل (رقم)
         if (!is_null($limit)) {
             $q->limit($limit);
@@ -449,7 +481,16 @@ public function myIncomingTransfers(Request $request, $status = null)
     } else {
         // السلوك القديم (بدون after_id): ترتيب اختياري + offset/limit التقليدية
         if ($request->filled('order_by')) {
-            $q->orderBy($validated['order_by'], $validated['order_dir']);
+            $orderByCol = match ($validated['order_by']) {
+                'id'            => 'wt.id',
+                'created_at'    => 'wt.created_at',
+                'amount'        => 'wt.amount',
+                'status'        => 'wt.status',
+                'transfer_type' => 'wt.transfer_type',
+                'message_type'  => 'wt.message_type',
+                default         => 'wt.created_at',
+            };
+            $q->orderBy($orderByCol, $validated['order_dir']);
         }
         if ($request->filled('offset')) {
             $q->offset((int)$validated['offset']);
@@ -459,12 +500,8 @@ public function myIncomingTransfers(Request $request, $status = null)
         }
     }
 
-    // إجمالي المطابق "بعد تطبيق الفلاتر" (وقبل limit/offset)
-    $total = (clone $q)->count();
-
     $rows = $q->get();
 
-    // معلومات paging التقليدية فقط لو ما في after_id
     $offsetSent = $request->filled('offset') ? (int)$validated['offset'] : null;
     $limitSent  = ($request->filled('limit') && is_numeric($validated['limit'])) ? (int)$validated['limit'] : null;
 
@@ -475,7 +512,6 @@ public function myIncomingTransfers(Request $request, $status = null)
         $hasMore    = $nextOffset < $total;
     }
 
-    // مؤشرات الـ cursor (after_id)
     $nextAfterId = null;
     $cursorHasMore = null;
     if (!is_null($afterId)) {
@@ -492,26 +528,32 @@ public function myIncomingTransfers(Request $request, $status = null)
     }
 
     return response()->json([
-        'success'       => true,
-        'entity_id'     => $entityId,
-        'status_filter' => is_null($status) ? null : (int)$status,
+        'success'           => true,
+        'entity_id'         => $entityId,
+        'status_filter'     => is_null($status) ? null : (int)$status,
 
-        'total'         => $total,
-        'returned'      => $rows->count(),
+        'total'             => $total,
+        'returned'          => $rows->count(),
 
         // paging التقليدي (بدون after_id)
-        'limit'         => is_null($afterId) ? $limitSent : $limit,  // عند after_id نعيد limit اللي استخدمناه
-        'offset'        => is_null($afterId) ? $offsetSent : null,
-        'has_more'      => is_null($afterId) ? $hasMore    : $cursorHasMore,
-        'next_offset'   => is_null($afterId) ? $nextOffset : null,
+        'limit'             => is_null($afterId) ? $limitSent : $limit,
+        'offset'            => is_null($afterId) ? $offsetSent : null,
+        'has_more'          => is_null($afterId) ? $hasMore    : $cursorHasMore,
+        'next_offset'       => is_null($afterId) ? $nextOffset : null,
 
         // معلومات المؤشر (عند استخدام after_id)
-        'after_id_sent' => $afterId,
-        'next_after_id' => $nextAfterId,
+        'after_id_sent'     => $afterId,
+        'next_after_id'     => $nextAfterId,
 
-        'transfers'     => $rows,
+        // 👇 لو تم تمرير employee_id سنعيده للوضوح
+        'employee_id_sent'  => $request->input('employee_id'),
+
+        // النتائج — تحوي employee_id و employee_name
+        'transfers'         => $rows,
     ], 200);
 }
+
+
 
 
 public function updateTransferStrict(Request $request, int $id)

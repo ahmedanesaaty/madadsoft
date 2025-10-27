@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -9,83 +9,102 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // 0) احذف أي تريجرات موجودة على الجدول (بغض النظر عن أسمائها)
-        $triggers = DB::select("
-            SELECT TRIGGER_NAME
-            FROM information_schema.TRIGGERS
-            WHERE TRIGGER_SCHEMA = DATABASE()
-              AND EVENT_OBJECT_TABLE = 'whats_transfers'
-        ");
-        foreach ($triggers as $t) {
-            $name = str_replace('`','', $t->TRIGGER_NAME);
-            DB::unprepared("DROP TRIGGER IF EXISTS `{$name}`;");
-        }
-
-        // 1) إعادة تسمية العمود مباشرة لتجنب أي UPDATE (التريجرات لا تُنفّذ على ALTER TABLE)
-        if (Schema::hasColumn('whats_transfers', 'alt_entity_name') && !Schema::hasColumn('whats_transfers', 'alt_target')) {
-            DB::statement("ALTER TABLE `whats_transfers` CHANGE `alt_entity_name` `alt_target` VARCHAR(191) NULL");
-        } elseif (!Schema::hasColumn('whats_transfers', 'alt_target')) {
-            // لو ما في العمودين، أنشئ الجديد
-            Schema::table('whats_transfers', function (Blueprint $table) {
-                $table->string('alt_target', 191)->nullable()->after('target');
-            });
-        }
-
-        // 2) أنشئ تريجرات جديدة خفيفة — بدون إلزام alt_target إطلاقًا
-        $body = <<<SQL
+        // 0) حذف أي تريغرات موجودة على الجدول (بغض النظر عن الأسماء) — SQL Server
+        DB::unprepared(<<<'SQL'
+        DECLARE @trg SYSNAME, @schema SYSNAME, @full NVARCHAR(400);
+        DECLARE cur CURSOR FOR
+            SELECT o.name AS trigger_name, SCHEMA_NAME(o.schema_id) AS schema_name
+            FROM sys.triggers t
+            JOIN sys.objects o ON o.object_id = t.object_id
+            WHERE t.parent_id = OBJECT_ID(N'dbo.whats_transfers');
+        OPEN cur;
+        FETCH NEXT FROM cur INTO @trg, @schema;
+        WHILE @@FETCH_STATUS = 0
         BEGIN
-            -- تنظيف نصوص قبل الفحص
-            SET NEW.from_contact  = NULLIF(TRIM(NEW.from_contact), '');
-            SET NEW.whats_account = NULLIF(TRIM(NEW.whats_account), '');
-            SET NEW.currency      = NULLIF(TRIM(NEW.currency), '');
-            SET NEW.rec_mobile    = NULLIF(TRIM(NEW.rec_mobile), '');
-            SET NEW.alt_target    = NULLIF(TRIM(NEW.alt_target), '');
-
-            -- المبلغ > 0
-            IF NEW.amount IS NULL OR NEW.amount <= 0 THEN
-                SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='المبلغ إجباري ويجب أن يكون أكبر من صفر';
-            END IF;
-
-            -- العملة إجبارية
-            IF NEW.currency IS NULL THEN
-                SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='العملة إجبارية';
-            END IF;
-
-            -- بيانات الحساب إجبارية
-            IF NEW.from_contact IS NULL OR NEW.whats_account IS NULL THEN
-                SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='بيانات الحساب (اسم حساب الواتس ورقم الواتس) إجبارية';
-            END IF;
-
-            -- رقم المستلم إجباري
-            IF NEW.rec_mobile IS NULL THEN
-                SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='رقم المستلم إجباري';
-            END IF;
-
-            -- ملاحظة: alt_target اختياري تمامًا
+            SET @full = QUOTENAME(@schema) + N'.' + QUOTENAME(@trg);
+            EXEC (N'DROP TRIGGER ' + @full + N';');
+            FETCH NEXT FROM cur INTO @trg, @schema;
         END
-        SQL;
+        CLOSE cur;
+        DEALLOCATE cur;
+        SQL);
 
-        DB::unprepared("CREATE TRIGGER `bi_whats_transfers_validate` BEFORE INSERT ON `whats_transfers` FOR EACH ROW {$body}");
-        DB::unprepared("CREATE TRIGGER `bu_whats_transfers_validate` BEFORE UPDATE ON `whats_transfers` FOR EACH ROW {$body}");
+        // 1) إعادة التسمية أو الإضافة للعمود alt_target
+        DB::unprepared(<<<'SQL'
+        IF COL_LENGTH('dbo.whats_transfers','alt_entity_name') IS NOT NULL
+           AND COL_LENGTH('dbo.whats_transfers','alt_target') IS NULL
+        BEGIN
+            EXEC sp_rename 'dbo.whats_transfers.alt_entity_name', 'alt_target', 'COLUMN';
+        END
+        ELSE IF COL_LENGTH('dbo.whats_transfers','alt_target') IS NULL
+        BEGIN
+            ALTER TABLE dbo.whats_transfers ADD alt_target NVARCHAR(191) NULL;
+        END
+        SQL);
+
+        // 2) إنشاء تريغرات تحقق AFTER (تفشل وتُلغي العملية لو القيم غير صحيحة)
+        DB::unprepared(<<<'SQL'
+        CREATE TRIGGER dbo.trg_whats_transfers_val_ins
+        ON dbo.whats_transfers
+        AFTER INSERT
+        AS
+        BEGIN
+            SET NOCOUNT ON;
+            IF EXISTS (
+                SELECT 1
+                FROM inserted i
+                WHERE (i.amount IS NULL OR i.amount <= 0)
+                   OR (i.currency IS NULL OR LTRIM(RTRIM(i.currency)) = '')
+                   OR (i.from_contact IS NULL OR LTRIM(RTRIM(i.from_contact)) = '')
+                   OR (i.whats_account IS NULL OR LTRIM(RTRIM(i.whats_account)) = '')
+                   OR (i.rec_mobile IS NULL OR LTRIM(RTRIM(i.rec_mobile)) = '')
+            )
+            BEGIN
+                THROW 50000, N'Validation failed: amount>0, currency, from_contact, whats_account, rec_mobile are required.', 1;
+            END
+        END;
+        SQL);
+
+        DB::unprepared(<<<'SQL'
+        CREATE TRIGGER dbo.trg_whats_transfers_val_upd
+        ON dbo.whats_transfers
+        AFTER UPDATE
+        AS
+        BEGIN
+            SET NOCOUNT ON;
+            IF EXISTS (
+                SELECT 1
+                FROM inserted i
+                WHERE (i.amount IS NULL OR i.amount <= 0)
+                   OR (i.currency IS NULL OR LTRIM(RTRIM(i.currency)) = '')
+                   OR (i.from_contact IS NULL OR LTRIM(RTRIM(i.from_contact)) = '')
+                   OR (i.whats_account IS NULL OR LTRIM(RTRIM(i.whats_account)) = '')
+                   OR (i.rec_mobile IS NULL OR LTRIM(RTRIM(i.rec_mobile)) = '')
+            )
+            BEGIN
+                THROW 50001, N'Validation failed on update: amount>0, currency, from_contact, whats_account, rec_mobile are required.', 1;
+            END
+        END;
+        SQL);
     }
 
     public function down(): void
     {
-        // احذف التريجرات الحالية
-        $triggers = DB::select("
-            SELECT TRIGGER_NAME
-            FROM information_schema.TRIGGERS
-            WHERE TRIGGER_SCHEMA = DATABASE()
-              AND EVENT_OBJECT_TABLE = 'whats_transfers'
-        ");
-        foreach ($triggers as $t) {
-            $name = str_replace('`','', $t->TRIGGER_NAME);
-            DB::unprepared("DROP TRIGGER IF EXISTS `{$name}`;");
-        }
+        // حذف التريغرات التي أنشأناها
+        DB::unprepared(<<<'SQL'
+        IF OBJECT_ID(N'dbo.trg_whats_transfers_val_ins', N'TR') IS NOT NULL
+            DROP TRIGGER dbo.trg_whats_transfers_val_ins;
+        IF OBJECT_ID(N'dbo.trg_whats_transfers_val_upd', N'TR') IS NOT NULL
+            DROP TRIGGER dbo.trg_whats_transfers_val_upd;
+        SQL);
 
-        // رجع اسم العمود القديم (اختياري)
-        if (Schema::hasColumn('whats_transfers', 'alt_target') && !Schema::hasColumn('whats_transfers', 'alt_entity_name')) {
-            DB::statement("ALTER TABLE `whats_transfers` CHANGE `alt_target` `alt_entity_name` VARCHAR(191) NULL");
-        }
+        // إعادة الاسم إلى alt_entity_name إن كان alt_target موجودًا والقديم غير موجود
+        DB::unprepared(<<<'SQL'
+        IF COL_LENGTH('dbo.whats_transfers','alt_target') IS NOT NULL
+           AND COL_LENGTH('dbo.whats_transfers','alt_entity_name') IS NULL
+        BEGIN
+            EXEC sp_rename 'dbo.whats_transfers.alt_target', 'alt_entity_name', 'COLUMN';
+        END
+        SQL);
     }
 };

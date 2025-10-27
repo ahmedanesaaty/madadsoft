@@ -9,6 +9,7 @@ use Filament\Support\Enums\MaxWidth;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
+use Illuminate\Support\Facades\Auth;
 
 class SystemSelector extends Page
 {
@@ -49,11 +50,22 @@ class SystemSelector extends Page
                     return redirect()->route('lang.switch', ['locale' => $newLocale]);
                 }),
 
+            // ✅ تسجيل الخروج بدون راوت GET (لا 405)
             Action::make('logout')
                 ->label('تسجيل الخروج')
                 ->icon('heroicon-o-arrow-right-on-rectangle')
                 ->color('danger')
-                ->url(route('app.logout')),
+                ->requiresConfirmation()
+                ->modalHeading('تأكيد الخروج')
+                ->modalDescription('هل تود الخروج من النظام؟')
+                ->modalSubmitActionLabel('نعم، تسجيل الخروج')
+                ->modalCancelActionLabel('إلغاء')
+                ->action(function () {
+                    Auth::guard('accounts')->logout();
+                    request()->session()->invalidate();
+                    request()->session()->regenerateToken();
+                    return redirect()->route('login'); // أو redirect('/');
+                }),
         ];
     }
 

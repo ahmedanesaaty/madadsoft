@@ -5,9 +5,12 @@ namespace App\Http\Controllers\Whatsapp;
 use App\Http\Controllers\Controller;
 use App\Models\Whatsapp\WhatsGroupLink;
 use App\Models\Whatsapp\WhatsGroupMember;
+use App\Models\TblTargat;                 // ✅ فحص الارتباط قبل الحذف
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;     // ✅ للتأكد من وجود الجدول بأمان
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class WhatsCrudController extends Controller
 {
@@ -59,7 +62,8 @@ class WhatsCrudController extends Controller
         $per  = (int) $r->input('per_page', 50);
         $all  = $r->boolean('all', false);
 
-        $q = WhatsGroupLink::where('entity_id', $eid);
+        $q = WhatsGroupLink::where('entity_id', $eid)
+            ->with(['employee:id,employee_name']); // 👈 نُرجع اسم الموظف
 
         if ($s = trim((string) $r->input('q', ''))) {
             $q->where(function ($x) use ($s) {
@@ -75,8 +79,18 @@ class WhatsCrudController extends Controller
         if ($r->filled('allow_in_group')) $q->where('allow_in_group', (bool) $r->boolean('allow_in_group'));
         if ($r->filled('transfer_type'))  $q->where('transfer_type', (int) $r->input('transfer_type'));
         if ($r->filled('currency'))       $q->where('currency', $r->input('currency'));
+        if ($r->filled('currency_id'))    $q->where('currency_id', (int) $r->input('currency_id'));
         if ($r->filled('session_name'))   $q->where('session_name', $r->input('session_name'));
-        if ($r->filled('account_name'))   $q->where('account_name', $r->input('account_name'));
+
+        // 👇 فلاتر الموظفين
+        if ($r->filled('all_users'))      $q->where('all_users', (bool) $r->boolean('all_users'));
+        if ($r->filled('employee_id'))    $q->where('employee_id', (int) $r->input('employee_id'));
+        if ($r->filled('employee_name')) {
+            $name = trim((string) $r->input('employee_name'));
+            $q->whereHas('employee', function ($w) use ($name) {
+                $w->where('employee_name', 'like', "%{$name}%");
+            });
+        }
 
         $q->orderBy($sort, $dir);
 
@@ -88,7 +102,10 @@ class WhatsCrudController extends Controller
     public function groupsShow(Request $r, int $id)
     {
         $eid = $this->entityIdForUser($r->user());
-        $row = WhatsGroupLink::where('entity_id', $eid)->find($id);
+        $row = WhatsGroupLink::where('entity_id', $eid)
+            ->with(['employee:id,employee_name'])  // 👈
+            ->find($id);
+
         if (! $row) return $this->fail('لم يتم العثور على المجموعة', 404);
 
         // توحيد الإخراج حتى في show
@@ -111,30 +128,47 @@ class WhatsCrudController extends Controller
             'account_msisdn' => ['nullable','string','max:32'],
             'transfer_type'  => ['nullable','integer','in:1,2'],
 
-            // 👇 إضافة: ربط العملة عبر ID (بدون أي تغييرات أخرى)
+            // العملة
             'currency_id'    => ['sometimes','nullable','integer',
                 Rule::exists('currencies','id')->where(fn($q)=>$q->where('entity_id',$eid))
             ],
-            // التوافق القديم (نفسه): نص العملة
             'currency'       => ['sometimes','nullable','string','max:12'],
 
             'entity_name'    => ['nullable','string','max:191'],
             'allow_in_group' => ['boolean'],
             'active'         => ['boolean'],
+
+            // 👇 حقول الموظفين
+            'all_users'      => ['sometimes','boolean'],
+            'employee_id'    => ['sometimes','nullable','integer',
+                Rule::exists('entity_employees','id')->where(fn($q)=>$q->where('entity_id',$eid))
+            ],
         ]);
 
         $data['entity_id']      = $eid;
         $data['allow_in_group'] = array_key_exists('allow_in_group', $data) ? (bool)$data['allow_in_group'] : false;
         $data['active']         = array_key_exists('active', $data) ? (bool)$data['active'] : true;
 
-        // فضّ التعارض بين currency_id و currency فقط — بلا تغيير لأي شيء آخر
+        // فضّ التعارض بين currency_id و currency
         if (array_key_exists('currency_id', $data) && !is_null($data['currency_id'])) {
             $data['currency'] = null;
         } elseif (array_key_exists('currency', $data) && !is_null($data['currency'])) {
             $data['currency_id'] = null;
         }
 
-        $row = WhatsGroupLink::create($data);
+        // 👇 منطق الموظفين
+        $allUsers = (bool)($data['all_users'] ?? false);
+        if ($allUsers) {
+            $data['employee_id'] = null; // تجاهل الموظف
+        } else {
+            if (! array_key_exists('employee_id', $data) || is_null($data['employee_id'])) {
+                throw ValidationException::withMessages([
+                    'employee_id' => 'حقل الموظف مطلوب عند إيقاف خيار "كافة المستخدمين".',
+                ]);
+            }
+        }
+
+        $row = WhatsGroupLink::create($data)->load(['employee:id,employee_name']);
 
         return $this->ok($this->pagePayload(collect([$row])), 'تم إنشاء المجموعة', 201);
     }
@@ -159,7 +193,6 @@ class WhatsCrudController extends Controller
             'account_msisdn' => ['sometimes','nullable','string','max:32'],
             'transfer_type'  => ['sometimes','nullable','integer','in:1,2'],
 
-            // 👇 نفس إضافة store
             'currency_id'    => ['sometimes','nullable','integer',
                 Rule::exists('currencies','id')->where(fn($q)=>$q->where('entity_id',$eid))
             ],
@@ -168,16 +201,41 @@ class WhatsCrudController extends Controller
             'entity_name'    => ['sometimes','nullable','string','max:191'],
             'allow_in_group' => ['sometimes','boolean'],
             'active'         => ['sometimes','boolean'],
+
+            // 👇 حقول الموظفين
+            'all_users'      => ['sometimes','boolean'],
+            'employee_id'    => ['sometimes','nullable','integer',
+                Rule::exists('entity_employees','id')->where(fn($q)=>$q->where('entity_id',$eid))
+            ],
         ]);
 
-        // فضّ التعارض فقط — دون أي تعديل آخر
+        // فضّ التعارض للعملة
         if (array_key_exists('currency_id', $data) && !is_null($data['currency_id'])) {
             $data['currency'] = null;
         } elseif (array_key_exists('currency', $data) && !is_null($data['currency'])) {
             $data['currency_id'] = null;
         }
 
+        // 👇 منطق الموظفين عند التحديث
+        $allUsers = array_key_exists('all_users', $data) ? (bool)$data['all_users'] : (bool)$row->all_users;
+
+        if ($allUsers) {
+            $data['employee_id'] = null; // تجاهل الموظف عند كافة المستخدمين
+        } else {
+            // إذا تحوّلنا إلى وضع "مستخدم محدد" ولا يوجد employee_id جديد ولا قديم => خطأ
+            $newEmployeeProvided = array_key_exists('employee_id', $data) && !is_null($data['employee_id']);
+            $hasExistingEmployee = !is_null($row->employee_id);
+
+            if (! $newEmployeeProvided && ! $hasExistingEmployee) {
+                throw ValidationException::withMessages([
+                    'employee_id' => 'حقل الموظف مطلوب عند إيقاف خيار "كافة المستخدمين".',
+                ]);
+            }
+        }
+
         $row->fill($data)->save();
+
+        $row->load(['employee:id,employee_name']);
 
         return $this->ok($this->pagePayload(collect([$row])), 'تم تحديث المجموعة');
     }
@@ -188,8 +246,28 @@ class WhatsCrudController extends Controller
         $row = WhatsGroupLink::where('entity_id', $eid)->find($id);
         if (! $row) return $this->fail('لم يتم العثور على المجموعة', 404);
 
+        // ✅ فحص الارتباط: لو المجموعة مستخدمة في tbltargat نرجّع رسالة فقط ولا نحذف
+        try {
+            if (Schema::hasTable((new TblTargat)->getTable())) {
+                $blocked = (int) TblTargat::where('wa_group_id', $row->id)->count();
+                if ($blocked > 0) {
+                    return $this->fail(
+                        'لا يمكن حذف المجموعة لأنها مرتبطة ببيانات الجهات. يرجى حذف بيانات المجموعات من إدارة الجهات أولًا.',
+                        409,
+                        ['refs' => $blocked]
+                    );
+                }
+            }
+        } catch (\Throwable $e) {
+            return $this->fail('تعذر التحقق من الارتباطات، يرجى المحاولة لاحقًا.', 500, $e->getMessage());
+        }
+
+        // ✅ غير مرتبطة ➜ نحذف الأعضاء ثم المجموعة داخل Transaction
         DB::transaction(function () use ($row) {
-            WhatsGroupMember::where('group_id', $row->id)->delete();
+            WhatsGroupMember::where('entity_id', $row->entity_id)
+                ->where('group_id', $row->id)
+                ->delete();
+
             $row->delete();
         });
 

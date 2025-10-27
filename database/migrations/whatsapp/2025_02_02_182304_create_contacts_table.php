@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('name');
             $table->boolean('active')->nullable()->default(TRUE);
             $table->timestamps();
-            $table->foreign('entity_id')->references('id')->on(config('ifrs.table_prefix') . 'entities')->onDelete('restrict');
+            $table->foreign('entity_id')->references('id')->on(config('ifrs.table_prefix') . 'entities');
             $table->unique(['entity_id', 'mobile'],'entity_mobile_contact_unique');
         });
     }
@@ -30,3 +30,5 @@ return new class extends Migration
         Schema::dropIfExists('contacts');
     }
 };
+
+

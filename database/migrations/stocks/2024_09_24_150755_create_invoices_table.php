@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -14,8 +14,9 @@ return new class extends Migration
         Schema::create('invoices', function (Blueprint $table) {
             $table->id();
 
-            $table->tinyInteger('invoice_type')->default(1); //1 in sales,2 out purchase
-            $table->tinyInteger('payment_type')->default(1); //1 in cash ,2 out credit
+            $table->tinyInteger('invoice_type')->default(1); // 1 sales, 2 purchase
+            $table->tinyInteger('payment_type')->default(1); // 1 cash, 2 credit
+
             $table->unsignedBigInteger('location_id');
             $table->unsignedBigInteger('party_id');
             $table->unsignedBigInteger('currency_id');
@@ -24,28 +25,38 @@ return new class extends Migration
             $table->unsignedBigInteger('transaction_id')->nullable();
             $table->unsignedBigInteger('stock_doc_id')->nullable();
 
-
             $table->string('note')->nullable();
 
+            $table->decimal('invoice_amount', 12, 2)->default(0);
+            $table->decimal('tax_amount', 12, 2)->default(0)->nullable();
+            $table->date('invoice_date');
 
-            $table->decimal('invoice_amount',12,2)->default(0);
-            $table->decimal('tax_amount',12,2)->default(0)->nullable();
-            $table->date("invoice_date");
+            // مبدئيًا نخلي location_id بدون FK لتفادي تعارضات ترتيب الهجرات (أرجع نضيفه لاحقًا إذا احتجت)
+            // $table->foreign('location_id')->references('id')->on('locations');
 
-            // $table->foreign('location_id')->references('id')->on('locations')
-            // ->onUpdate('restrict')
-            // ->onDelete('cascade');
-            $table->foreign('party_id')->references('id')->on('parties')
-            ->onUpdate('restrict')
-            ->onDelete('cascade');
-            $table->foreign('stock_doc_id')->references('id')->on('stock_docs')
-            ->onUpdate('restrict')
-            ->onDelete('cascade');
+            // لا كاسكيد على parties (NO ACTION افتراضيًا) لتجنّب مسارات كاسكيد إضافية
+            $table->foreign('party_id')
+                  ->references('id')
+                  ->on('parties');
 
-            $table->foreign('transaction_id')->nullable()->references('id')->on(config('ifrs.table_prefix') . 'transactions')->onDelete('restrict');
-            $table->foreign('currency_id')->references('id')->on(config('ifrs.table_prefix').'currencies')->onDelete('restrict');
+            // هنا نستبدل الكاسكيد بـ nullOnDelete() لأن العمود nullable
+            $table->foreign('stock_doc_id')
+                  ->references('id')
+                  ->on('stock_docs')
+                  ->nullOnDelete();
 
-            $table->foreign('entity_id')->references('id')->on(config('ifrs.table_prefix').'entities');
+            // انتبه: لا تضع ->nullable() على الـ foreign نفسه — الـ nullable يكون على العمود (وهو كذلك)
+            $table->foreign('transaction_id')
+                  ->references('id')
+                  ->on(config('ifrs.table_prefix').'transactions');
+
+            $table->foreign('currency_id')
+                  ->references('id')
+                  ->on(config('ifrs.table_prefix').'currencies');
+
+            $table->foreign('entity_id')
+                  ->references('id')
+                  ->on(config('ifrs.table_prefix').'entities');
 
             $table->timestamps();
         });

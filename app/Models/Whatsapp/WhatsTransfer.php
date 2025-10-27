@@ -3,6 +3,7 @@
 namespace App\Models\Whatsapp;
 
 use App\Models\BaseEntityModel;
+use App\Models\EntityEmployee; // ✅ للربط مع الموظف
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class WhatsTransfer extends BaseEntityModel
@@ -31,26 +32,43 @@ class WhatsTransfer extends BaseEntityModel
         'city',
         'note',
         'org_msg',
-        'robot_result_message', // ✅ جديد: سبب الرفض (نص مفتوح)
+        'robot_result_message', // ✅ سبب الرفض (نص مفتوح)
         'status',
         'transfer_type',
         'reference_number',
         'message_type',
+        'employee_id', // ✅ جديد: يحفظ ID الموظف الذي سجّل الحوالة
     ];
 
     protected $casts = [
-        'amount'        => 'decimal:3',
+        'amount'        => 'integer',
         'status'        => 'integer', // ← مهم جداً: لقبول 0/1/2
         'transfer_type' => 'integer',
         'message_type'  => 'integer',
+        'employee_id'   => 'integer', // ✅ جديد
         'created_at'    => 'datetime',
         'updated_at'    => 'datetime',
     ];
+
+    /**
+     * يضمن حفظ المبلغ كعدد صحيح حتى لو وصلت كسور أو نص فيه نقاط/فواصل
+     */
+    public function setAmountAttribute($value): void
+    {
+        $num = preg_replace('/[^\d\-]/', '', (string) $value);
+        $this->attributes['amount'] = (int) $num;
+    }
 
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Contact::class, 'from_contact', 'mobile')
             ->where('entity_id', $this->entity_id);
+    }
+
+    /** الموظف الذي سجّل الحوالة */
+    public function employee(): BelongsTo
+    {
+        return $this->belongsTo(EntityEmployee::class, 'employee_id');
     }
 
     public function getTransferTypeNameAttribute(): string

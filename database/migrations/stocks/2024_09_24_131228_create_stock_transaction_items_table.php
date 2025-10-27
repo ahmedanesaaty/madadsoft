@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -26,22 +26,22 @@ return new class extends Migration
             $table->tinyInteger('status')->default(0)->nullable(); //0 not commit, committed
             $table->foreign('stock_id')->references('id')->on('stocks')
 
-            ->onUpdate('restrict')
+            
            // ->onDelete('set null')
             ;
             // $table->foreign('item_id')->references('id')->on('items')
-            // ->onUpdate('restrict')
+            // 
             // // ->onDelete('set null')
             //  ;
             $table->foreign('stock_doc_id')->references('id')->on('stock_docs')
-            ->onUpdate('restrict')
+            
            // ->onDelete('set null')
             ;
 
 
             $table->unique('stock_doc_id', 'stock_id');
             // $table->foreign('metric_id')->references('id')->on('metrics')
-            //     ->onUpdate('restrict')
+            //     
             //     ->onDelete('cascade');
         });
     }
@@ -54,3 +54,5 @@ return new class extends Migration
         Schema::dropIfExists('stock_doc_items');
     }
 };
+
+

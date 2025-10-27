@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -15,7 +15,7 @@ class AlterYMBillBallancTable extends Migration
     {
         // Schema::table('y_m_bill_ballance_tables', function (Blueprint $table) {
         //     $table->decimal('amount', 8, 2)->nullable()->change();
-        //     $table->decimal('remainAmount', 8, 2)->nullable()->change();//مبلغ المستفيد
+        //     $table->decimal('remainAmount', 8, 2)->nullable()->change();//Ù…Ø¨Ù„Øº Ø§Ù„Ù…Ø³ØªÙÙŠØ¯
         //     $table->integer('mobileType')->nullable()->change();
         //     $table->string('Op_sequenceId')->nullable()->change();
         //     $table->decimal('price', 8, 2)->nullable()->change();
@@ -35,3 +35,5 @@ class AlterYMBillBallancTable extends Migration
 
     }
 }
+
+

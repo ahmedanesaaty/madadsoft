@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -22,11 +22,11 @@ return new class extends Migration {
 
             $table->timestamps();
 
-            // لاحظ اسم جدول الكيان — عدّله لو عندك Prefix مختلف
+            // Ù„Ø§Ø­Ø¸ Ø§Ø³Ù… Ø¬Ø¯ÙˆÙ„ Ø§Ù„ÙƒÙŠØ§Ù† â€” Ø¹Ø¯Ù‘Ù„Ù‡ Ù„Ùˆ Ø¹Ù†Ø¯Ùƒ Prefix Ù…Ø®ØªÙ„Ù
             $table->foreign('entity_id')
                 ->references('id')
                 ->on('ifrs_entities')
-                ->onDelete('restrict');
+                ;
 
             $table->unique(['entity_id','kind','original'], 'expr_alias_unique');
             $table->index(['entity_id','kind'], 'expr_alias_idx');
@@ -38,3 +38,5 @@ return new class extends Migration {
         Schema::dropIfExists('expression_aliases');
     }
 };
+
+

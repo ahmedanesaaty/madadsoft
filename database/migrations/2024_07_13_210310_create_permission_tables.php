@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
@@ -138,3 +138,5 @@ return new class extends Migration
         Schema::drop($tableNames['permissions']);
     }
 };
+
+

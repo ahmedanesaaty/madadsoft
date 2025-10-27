@@ -3,6 +3,7 @@
 namespace App\Filament\App\Resources\Licensing;
 
 use App\Models\DeviceLicense;
+use App\Models\EntityEmployee;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Forms\Components\Grid;
@@ -24,7 +25,6 @@ class DeviceLicenseResource extends Resource
 {
     protected static ?string $model = DeviceLicense::class;
 
-    // لا تينانت
     protected static bool $isScopedToTenant = false;
     protected static ?string $tenantOwnershipRelationshipName = null;
 
@@ -57,7 +57,6 @@ class DeviceLicenseResource extends Resource
     public static function form(Form $form): Form
     {
         return $form->schema([
-            // نحقن account_id من مستخدم لوحة التحكم
             TextInput::make('account_id')
                 ->hidden()
                 ->dehydrated(true)
@@ -75,6 +74,24 @@ class DeviceLicenseResource extends Resource
                 TextInput::make('hardware_serial')->label('الرقم التسلسلي'),
                 TextInput::make('machine_id')->label('معرّف اللوحة'),
 
+                // 👇 اختيار الموظف المرتبط بالترخيص (اختياري)
+                Select::make('employee_id')
+                    ->label('الموظف')
+                    ->placeholder('— اختر الموظف —')
+                    ->searchable()
+                    ->preload()
+                    ->options(function () {
+                        $user = filament()->auth()->user();
+                        $entityId = (int) ($user->current_team_id ?? $user->id);
+                        return EntityEmployee::query()
+                            ->where('entity_id', $entityId)
+                            ->where('active', true)
+                            ->orderBy('employee_name')
+                            ->pluck('employee_name', 'id')
+                            ->toArray();
+                    })
+                    ->native(false),
+
                 Select::make('status')->label('الحالة')
                     ->options([
                         'active'   => 'مرخّص',
@@ -83,7 +100,6 @@ class DeviceLicenseResource extends Resource
                     ->required()
                     ->native(false),
 
-                // واجهة فقط: يبدأ اليوم. القاعدة لا تملك قيم افتراضية.
                 DateTimePicker::make('starts_at')
                     ->label('تاريخ البدء')
                     ->seconds(false)
@@ -109,6 +125,12 @@ class DeviceLicenseResource extends Resource
                 TextColumn::make('device_name')->label('اسم الجهاز')->searchable()->toggleable(),
                 TextColumn::make('hardware_serial')->label('الرقم التسلسلي')->searchable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('machine_id')->label('معرّف اللوحة')->searchable()->toggleable(isToggledHiddenByDefault: true),
+
+                // 👇 إظهار اسم الموظف
+                TextColumn::make('employee.employee_name')
+                    ->label('الموظف')
+                    ->searchable()
+                    ->toggleable(),
 
                 BadgeColumn::make('status')
                     ->label('الحالة')
@@ -155,7 +177,6 @@ class DeviceLicenseResource extends Resource
             ->actions([
                 Tables\Actions\ViewAction::make(),
 
-                // زر ترخيص
                 Action::make('license')
                     ->label('ترخيص')
                     ->icon('heroicon-o-check-circle')
@@ -169,7 +190,6 @@ class DeviceLicenseResource extends Resource
                     })
                     ->successNotificationTitle('تم الترخيص'),
 
-                // زر إلغاء الترخيص
                 Action::make('revoke')
                     ->label('إلغاء الترخيص')
                     ->icon('heroicon-o-x-circle')
@@ -193,6 +213,24 @@ class DeviceLicenseResource extends Resource
                                     'inactive' => 'غير مرخّص',
                                 ])
                                 ->required()
+                                ->native(false),
+
+                            // 👇 اختيار/تغيير الموظف
+                            Select::make('employee_id')
+                                ->label('الموظف')
+                                ->placeholder('— اختر الموظف —')
+                                ->searchable()
+                                ->preload()
+                                ->options(function () {
+                                    $user = filament()->auth()->user();
+                                    $entityId = (int) ($user->current_team_id ?? $user->id);
+                                    return EntityEmployee::query()
+                                        ->where('entity_id', $entityId)
+                                        ->where('active', true)
+                                        ->orderBy('employee_name')
+                                        ->pluck('employee_name', 'id')
+                                        ->toArray();
+                                })
                                 ->native(false),
 
                             TextInput::make('device_name')->label('اسم الجهاز'),
@@ -241,11 +279,10 @@ class DeviceLicenseResource extends Resource
         ];
     }
 
-    // فلترة بحسب مستخدم لوحة التحكم الحالي فقط
     public static function getEloquentQuery(): Builder
     {
         $accountId = optional(filament()->auth()->user())->id;
-        $q = parent::getEloquentQuery()->latest();
+        $q = parent::getEloquentQuery()->latest()->with(['employee']); // 👈 لتحميل اسم الموظف بدون N+1
 
         return $accountId
             ? $q->where('account_id', $accountId)

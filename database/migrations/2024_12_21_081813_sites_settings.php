@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Spatie\LaravelSettings\Migrations\SettingsMigration;
 
@@ -17,3 +17,5 @@ return new class extends SettingsMigration
         $this->migrator->add('sites.site_social', []);
     }
 };
+
+

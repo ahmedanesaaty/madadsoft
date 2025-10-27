@@ -11,11 +11,12 @@ class DeviceLicense extends Model
 
     protected $fillable = [
         'account_id',
+        'employee_id',    // 👈 جديد: ربط الترخيص بموظف
         'device_uid',
         'device_name',
         'hardware_serial',
         'machine_id',
-        'status',       // active | inactive
+        'status',         // active | inactive
         'starts_at',
         'ends_at',
         'notes',
@@ -31,6 +32,11 @@ class DeviceLicense extends Model
     public function account()
     {
         return $this->belongsTo(\App\Models\Account::class, 'account_id');
+    }
+
+    public function employee()
+    {
+        return $this->belongsTo(\App\Models\EntityEmployee::class, 'employee_id');
     }
 
     // Scopes

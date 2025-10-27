@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
@@ -18,7 +18,7 @@ class CreateItemSkuTable extends Migration
             $table->string('code');
 
             $table->foreign('item_id')->references('id')->on('items')
-                ->onUpdate('restrict')
+                
                 ->onDelete('cascade');
 
             /*
@@ -36,3 +36,5 @@ class CreateItemSkuTable extends Migration
         Schema::dropIfExists('item_skus');
     }
 }
+
+

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -24,7 +24,7 @@ return new class extends Migration
             // $table->unsignedInteger('insurance_type');
             $table->unsignedInteger('clinic_id');
             $table->foreign('clinic_id')->references('id')->on('clinic_tbl')
-            ->onDelete('restrict')
+            
             ->onUpdate('cascade');
             $table->unsignedBigInteger('entity_id')->nullable();
             $table->foreign('entity_id')->references('id')->on(config('ifrs.table_prefix').'entities');
@@ -40,3 +40,5 @@ return new class extends Migration
         Schema::dropIfExists('booking_user_tbl');
     }
 };
+
+

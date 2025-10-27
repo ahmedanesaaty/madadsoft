@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -13,14 +13,14 @@ return new class extends Migration
     {
         Schema::create('employees', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('entity_id')->comment('الكيان/الشركة المالكة');
-            $table->string('name')->comment('اسم الموظف');
-            $table->string('username')->comment('اسم المستخدم');
-            $table->string('email')->nullable()->comment('البريد الإلكتروني');
-            $table->string('password')->comment('كلمة المرور المشفرة');
-            $table->boolean('is_active')->default(true)->comment('هل الموظف نشط؟');
-            $table->text('notes')->nullable()->comment('ملاحظات');
-            $table->timestamp('last_login_at')->nullable()->comment('آخر تسجيل دخول');
+            $table->unsignedBigInteger('entity_id')->comment('Ø§Ù„ÙƒÙŠØ§Ù†/Ø§Ù„Ø´Ø±ÙƒØ© Ø§Ù„Ù…Ø§Ù„ÙƒØ©');
+            $table->string('name')->comment('Ø§Ø³Ù… Ø§Ù„Ù…ÙˆØ¸Ù');
+            $table->string('username')->comment('Ø§Ø³Ù… Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù…');
+            $table->string('email')->nullable()->comment('Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ');
+            $table->string('password')->comment('ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ± Ø§Ù„Ù…Ø´ÙØ±Ø©');
+            $table->boolean('is_active')->default(true)->comment('Ù‡Ù„ Ø§Ù„Ù…ÙˆØ¸Ù Ù†Ø´Ø·ØŸ');
+            $table->text('notes')->nullable()->comment('Ù…Ù„Ø§Ø­Ø¸Ø§Øª');
+            $table->timestamp('last_login_at')->nullable()->comment('Ø¢Ø®Ø± ØªØ³Ø¬ÙŠÙ„ Ø¯Ø®ÙˆÙ„');
             $table->timestamps();
             $table->softDeletes();
 
@@ -48,4 +48,6 @@ return new class extends Migration
         Schema::dropIfExists('employees');
     }
 };
+
+
 

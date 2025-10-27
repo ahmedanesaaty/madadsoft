@@ -1,7 +1,7 @@
 <?php
 
 
-use App\Http\Controllers\AuthController as SiteAuthController;           // كنترولر الموقع (username/password)
+use App\Http\Controllers\AuthController as SiteAuthController;         
 use App\Http\Controllers\Whatsapp\WhatsCrudController;
 use App\Http\Controllers\Api\PasswordChangeController;
 
@@ -18,8 +18,55 @@ use App\Http\Controllers\TblTargatApiController;
 use App\Http\Controllers\Whatsapp\WhatsSessionApiController;
 
 use App\Http\Controllers\CurrencyApiController;
+use App\Http\Controllers\Inbound\VnomeIngestController;
+use App\Http\Controllers\Inbound\WPPConnectIngestController;
+use App\Http\Middleware\Inbound\MaxBodySize;
+use App\Http\Middleware\Inbound\RequireJsonContentType;
+use App\Http\Middleware\Inbound\ParseJsonBody;
+use App\Http\Middleware\Inbound\CheckTimestampSkew;
+use App\Http\Middleware\Inbound\VerifySignature;
+use App\Http\Middleware\Inbound\ValidateSchema;
+use App\Http\Middleware\Inbound\IdempotencyGate;
+// --------Inbound
 
-// ... (باقي use كما هو)
+
+use App\Http\Controllers\Whatsapp\WaRelayController;
+
+
+
+use App\Http\Controllers\Whatsapp\SmsMessageApiController;
+
+
+
+use App\Http\Controllers\HR\EmployeeCrudController;
+
+Route::middleware(['auth:sanctum'])->prefix('hr')->group(function () {
+    Route::get   ('/employees',        [EmployeeCrudController::class, 'index']);
+    Route::get   ('/employees/{id}',   [EmployeeCrudController::class, 'show']);
+    Route::post  ('/employees',        [EmployeeCrudController::class, 'store']);
+    Route::put   ('/employees/{id}',   [EmployeeCrudController::class, 'update']);
+    Route::patch ('/employees/{id}',   [EmployeeCrudController::class, 'update']);
+    Route::delete('/employees/{id}',   [EmployeeCrudController::class, 'destroy']);
+});
+
+
+Route::middleware('auth:sanctum')->prefix('auth/wa')->group(function () {
+    Route::get(   '/sms',        [SmsMessageApiController::class, 'index']);
+    Route::get(   '/sms/{id}',   [SmsMessageApiController::class, 'show']);
+    Route::post(  '/sms',        [SmsMessageApiController::class, 'store']);
+    Route::match(['put','patch'], '/sms/{id}', [SmsMessageApiController::class, 'update']);
+    Route::delete('/sms/{id}',   [SmsMessageApiController::class, 'destroy']);
+});
+
+
+
+// بدون حماية؛ لو تبغى Sanctum اضف ->middleware('auth:sanctum')
+Route::post   ('sessions',                         [WaRelayController::class, 'store']);
+Route::get    ('sessions/{session}/status',        [WaRelayController::class, 'status']);
+Route::get    ('sessions/{session}/qr',            [WaRelayController::class, 'qr']);
+Route::get    ('sessions/{session}/groups',        [WaRelayController::class, 'groups']);
+Route::get    ('sessions/{session}/group-members', [WaRelayController::class, 'groupMembers']);
+Route::delete ('sessions/{session}',               [WaRelayController::class, 'destroy']);
 
 Route::middleware('auth:sanctum')->prefix('auth')->group(function () {
     // Currencies CRUD
@@ -172,4 +219,22 @@ Route::get('/transfers/{status?}', [SiteAuthController::class, 'myIncomingTransf
         ->whereNumber('id')
         ->middleware('auth:sanctum');
     // app/org/{entity_id}
+});
+
+
+
+
+$ingestMiddlewares = [
+    MaxBodySize::class,
+    RequireJsonContentType::class,
+    ParseJsonBody::class,
+    CheckTimestampSkew::class,
+    VerifySignature::class,   
+    ValidateSchema::class,
+    IdempotencyGate::class,
+];
+
+Route::middleware($ingestMiddlewares)->group(function () {
+    Route::post('/venom/ingest/messages', [VnomeIngestController::class, 'ingest']);
+    Route::post('/wpp-connect/ingest/messages', [WPPConnectIngestController::class, 'ingest']);
 });

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::table('stock_doc_items', function (Blueprint $table) {
             $table->dropForeign(['stock_id']);
-            $table->foreign('stock_id')->references('id')->on('stocks')->onUpdate('restrict')->onDelete('restrict');
+            $table->foreign('stock_id')->references('id')->on('stocks');
         });
     }
 
@@ -23,8 +23,10 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('stock_doc_items', function (Blueprint $table) {
-            $table->foreign('stock_id')->references('id')->on('stocks')->onUpdate('restrict')->onDelete('restrict');
+            $table->foreign('stock_id')->references('id')->on('stocks');
             $table->dropForeign(['stock_id']);
         });
     }
 };
+
+

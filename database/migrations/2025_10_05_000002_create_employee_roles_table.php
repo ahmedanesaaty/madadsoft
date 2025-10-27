@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -13,13 +13,13 @@ return new class extends Migration
     {
         Schema::create('employee_roles', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('entity_id')->comment('الكيان/الشركة المالكة');
-            $table->string('name')->comment('اسم الدور (slug)');
-            $table->string('display_name')->comment('الاسم المعروض');
-            $table->text('description')->nullable()->comment('وصف الدور');
-            $table->string('module', 50)->comment('النظام المرتبط (من SystemModule enum)');
-            $table->json('permissions')->comment('الصلاحيات: view, create, edit, delete');
-            $table->boolean('is_active')->default(true)->comment('هل الدور نشط؟');
+            $table->unsignedBigInteger('entity_id')->comment('Ø§Ù„ÙƒÙŠØ§Ù†/Ø§Ù„Ø´Ø±ÙƒØ© Ø§Ù„Ù…Ø§Ù„ÙƒØ©');
+            $table->string('name')->comment('Ø§Ø³Ù… Ø§Ù„Ø¯ÙˆØ± (slug)');
+            $table->string('display_name')->comment('Ø§Ù„Ø§Ø³Ù… Ø§Ù„Ù…Ø¹Ø±ÙˆØ¶');
+            $table->text('description')->nullable()->comment('ÙˆØµÙ Ø§Ù„Ø¯ÙˆØ±');
+            $table->string('module', 50)->comment('Ø§Ù„Ù†Ø¸Ø§Ù… Ø§Ù„Ù…Ø±ØªØ¨Ø· (Ù…Ù† SystemModule enum)');
+            $table->json('permissions')->comment('Ø§Ù„ØµÙ„Ø§Ø­ÙŠØ§Øª: view, create, edit, delete');
+            $table->boolean('is_active')->default(true)->comment('Ù‡Ù„ Ø§Ù„Ø¯ÙˆØ± Ù†Ø´Ø·ØŸ');
             $table->timestamps();
 
             // Foreign Keys
@@ -47,4 +47,6 @@ return new class extends Migration
         Schema::dropIfExists('employee_roles');
     }
 };
+
+
 

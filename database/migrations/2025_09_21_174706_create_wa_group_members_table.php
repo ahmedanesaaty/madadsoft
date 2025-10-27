@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -19,7 +19,7 @@ return new class extends Migration {
                 $table->string('notes', 255)->nullable();
                 $table->timestamps();
                 
-                // منع التكرار داخل نفس المجموعة/الكيان
+                // Ù…Ù†Ø¹ Ø§Ù„ØªÙƒØ±Ø§Ø± Ø¯Ø§Ø®Ù„ Ù†ÙØ³ Ø§Ù„Ù…Ø¬Ù…ÙˆØ¹Ø©/Ø§Ù„ÙƒÙŠØ§Ù†
                 $table->unique(['entity_id', 'group_id', 'member_jid'], 'uq_entity_group_member');
             });
         }
@@ -27,7 +27,9 @@ return new class extends Migration {
 
     public function down(): void
     {
-        // لا إسقاط (أو يمكنك إسقاط الجدول عند الحاجة)
+        // Ù„Ø§ Ø¥Ø³Ù‚Ø§Ø· (Ø£Ùˆ ÙŠÙ…ÙƒÙ†Ùƒ Ø¥Ø³Ù‚Ø§Ø· Ø§Ù„Ø¬Ø¯ÙˆÙ„ Ø¹Ù†Ø¯ Ø§Ù„Ø­Ø§Ø¬Ø©)
         // Schema::dropIfExists('wa_group_members');
     }
 };
+
+

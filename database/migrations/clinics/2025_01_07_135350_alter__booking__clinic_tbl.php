@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::table('cln_Booking_tbl', function(Blueprint $table) {
 			$table->unsignedInteger('clinic_id')->after('id');
             $table->foreign('clinic_id')->references('id')->on('clinic_tbl')
-            ->onDelete('restrict')
+            
             ->onUpdate('cascade');
 
 		});
@@ -28,3 +28,5 @@ return new class extends Migration
         Schema::drop('cln_Booking_tbl');
     }
 };
+
+

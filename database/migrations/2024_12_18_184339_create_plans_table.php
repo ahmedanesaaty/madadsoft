@@ -1,6 +1,4 @@
-<?php
-
-declare(strict_types=1);
+﻿<?php
 
 // use Composer\Semver\Intervals;
 use Illuminate\Database\Migrations\Migration;
@@ -43,3 +41,5 @@ return new class extends Migration
         Schema::dropIfExists(config('laravel-subscriptions.tables.plans'));
     }
 };
+
+

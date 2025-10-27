@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
@@ -28,13 +28,13 @@ class CreateInventoryTables extends Migration
             $table->unsignedBigInteger('tax_id')->nullable();
 
             $table->foreign('category_id')->references('id')->on('item_categories')
-                ->onUpdate('restrict')
+                
                 ->onDelete('set null');
             $table->foreign('user_id')->references('id')->on(config('ifrs.table_prefix').'accounts')
-                ->onUpdate('restrict')
+                
                 ->onDelete('set null');
             $table->foreign('metric_id')->references('id')->on('metrics')
-                ->onUpdate('restrict')
+                
                 ->onDelete('cascade');
                 $table->foreign('entity_id')->references('id')->on(config('ifrs.table_prefix').'entities');
 
@@ -62,15 +62,15 @@ class CreateInventoryTables extends Migration
             $table->unique(['item_id', 'location_id']);
 
             $table->foreign('user_id')->references('id')->on(config('ifrs.table_prefix').'accounts')
-                ->onUpdate('restrict')
+                
                 ->onDelete('set null');
 
             $table->foreign('item_id')->references('id')->on('items')
-                ->onUpdate('restrict')
+                
                 ->onDelete('cascade');
 
             $table->foreign('location_id')->references('id')->on('stock_locations')
-                ->onUpdate('restrict')
+                
                 ->onDelete('cascade');
             $table->foreign('entity_id')->references('id')->on(config('ifrs.table_prefix').'entities');
 
@@ -89,11 +89,11 @@ class CreateInventoryTables extends Migration
         //     $table->string('reason')->nullable();
 
         //     $table->foreign('stock_id')->references('id')->on('inventory_stocks')
-        //         ->onUpdate('restrict')
+        //         
         //         ->onDelete('cascade');
 
         //     $table->foreign('user_id')->references('id')->on(config('ifrs.table_prefix').'accounts')
-        //         ->onUpdate('restrict')
+        //         
         //         ->onDelete('set null');
         // });
     }
@@ -108,4 +108,6 @@ class CreateInventoryTables extends Migration
         Schema::dropIfExists('items');
     }
 }
-// لاتحاول أنك تكسب رضاها أبرار يشتي لها رجال حازق
+// Ù„Ø§ØªØ­Ø§ÙˆÙ„ Ø£Ù†Ùƒ ØªÙƒØ³Ø¨ Ø±Ø¶Ø§Ù‡Ø§ Ø£Ø¨Ø±Ø§Ø± ÙŠØ´ØªÙŠ Ù„Ù‡Ø§ Ø±Ø¬Ø§Ù„ Ø­Ø§Ø²Ù‚
+
+

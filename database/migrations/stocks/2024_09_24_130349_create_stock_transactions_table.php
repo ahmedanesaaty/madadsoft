@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -29,15 +29,15 @@ return new class extends Migration
 
 
             $table->foreign('user_id')->references('id')->on(config('ifrs.table_prefix').'accounts')
-           ->onUpdate('restrict')
+           
             ->onDelete('cascade')
             ;
 
             // $table->foreign('location_id')->references('id')->on('locations')
-            // ->onUpdate('restrict')
+            // 
             // ->onDelete('cascade');
             $table->foreign('party_id')->references('id')->on('parties')
-            ->onUpdate('restrict')
+            
             ->onDelete('cascade');
             $table->foreign('entity_id')->references('id')->on(config('ifrs.table_prefix').'entities');
 
@@ -55,3 +55,5 @@ return new class extends Migration
         Schema::dropIfExists('stock_docs');
     }
 };
+
+

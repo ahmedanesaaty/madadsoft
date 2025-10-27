@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // 👈 لو الجدول موجود أصلاً، اعتبر المايغريشن ناجح وتجاوز الإنشاء
+        // ðŸ‘ˆ Ù„Ùˆ Ø§Ù„Ø¬Ø¯ÙˆÙ„ Ù…ÙˆØ¬ÙˆØ¯ Ø£ØµÙ„Ø§Ù‹ØŒ Ø§Ø¹ØªØ¨Ø± Ø§Ù„Ù…Ø§ÙŠØºØ±ÙŠØ´Ù† Ù†Ø§Ø¬Ø­ ÙˆØªØ¬Ø§ÙˆØ² Ø§Ù„Ø¥Ù†Ø´Ø§Ø¡
         if (Schema::hasTable('wa_groups')) {
             return;
         }
@@ -32,7 +32,7 @@ return new class extends Migration
             $table->foreign('entity_id')
                 ->references('id')
                 ->on(config('ifrs.table_prefix') . 'entities')
-                ->onDelete('restrict');
+                ;
 
             $table->unique(['entity_id', 'group_jid'], 'entity_group_unique');
         });
@@ -40,9 +40,11 @@ return new class extends Migration
 
     public function down(): void
     {
-        // 👈 احذف فقط إذا موجود
+        // ðŸ‘ˆ Ø§Ø­Ø°Ù ÙÙ‚Ø· Ø¥Ø°Ø§ Ù…ÙˆØ¬ÙˆØ¯
         if (Schema::hasTable('wa_groups')) {
             Schema::drop('wa_groups');
         }
     }
 };
+
+

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -7,7 +7,7 @@ return new class extends \Illuminate\Database\Migrations\Migration {
     public function up(): void
     {
         Schema::table('whats_transfers', function (Blueprint $table) {
-            // اجعل الحقل يقبل 0/1/2
+            // Ø§Ø¬Ø¹Ù„ Ø§Ù„Ø­Ù‚Ù„ ÙŠÙ‚Ø¨Ù„ 0/1/2
             $table->unsignedTinyInteger('status')->default(1)->change();
         });
     }
@@ -19,3 +19,5 @@ return new class extends \Illuminate\Database\Migrations\Migration {
         });
     }
 };
+
+

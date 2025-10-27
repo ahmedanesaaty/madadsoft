@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::table('stock_doc_items', function (Blueprint $table) {
             $table->unsignedBigInteger('item_id')->nullable();
-            $table->foreign('item_id')->references('id')->on('items')->onUpdate('restrict')->onDelete('restrict');
+            $table->foreign('item_id')->references('id')->on('items');
         });
     }
 
@@ -28,3 +28,5 @@ return new class extends Migration
         });
     }
 };
+
+
