@@ -6,7 +6,7 @@ namespace App\Services\Whatsapp;
 
 class TemplateResponder
 {
-    /* ======================= Triggers (بدون أي فلترة ذكية) ======================= */
+    
     public static function isHawalaHelpTrigger(?string $txt): bool
     {
         $t = trim((string)$txt);
