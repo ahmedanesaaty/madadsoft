@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 120" role="img" aria-label="انتشار سوفت | Intishar Soft">
+  <defs>
+    <!-- تدرجات برتقالية متقدمة -->
+    <radialGradient id="mainGlow" cx="50%" cy="40%" r="80%">
+      <stop offset="0%" stop-color="#fb923c"/>
+      <stop offset="30%" stop-color="#ff750f"/>
+      <stop offset="70%" stop-color="#ea580c"/>
+      <stop offset="100%" stop-color="#c2410c"/>
+    </radialGradient>
+    
+    <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    
+    <linearGradient id="textGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ea580c"/>
+      <stop offset="50%" stop-color="#ff750f"/>
+      <stop offset="100%" stop-color="#fb923c"/>
+    </linearGradient>
+    
+    <linearGradient id="shadowGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#c2410c" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#c2410c" stop-opacity="0.1"/>
+    </linearGradient>
+    
+    <!-- تأثيرات الظل البرتقالية -->
+    <filter id="mainShadow" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#ff750f" flood-opacity="0.4"/>
+    </filter>
+    
+    <filter id="glowEffect" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+      <feMerge> 
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    
+    <!-- تأثير الإشعاع البرتقالي -->
+    <filter id="radiantGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="8" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    
+    <!-- تأثير الانعكاس -->
+    <filter id="reflectionEffect" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2" result="blur"/>
+      <feOffset in="blur" dx="0" dy="2" result="offset"/>
+      <feFlood flood-color="#ffffff" flood-opacity="0.3"/>
+      <feComposite in2="offset" operator="in"/>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- الخلفية الرئيسية مع تأثير الانعكاس -->
+  <rect width="400" height="120" rx="20" fill="url(#shadowGradient)" filter="url(#mainShadow)"/>
+  <rect x="2" y="2" width="396" height="116" rx="18" fill="#ffffff" stroke="url(#textGradient)" stroke-width="2" filter="url(#reflectionEffect)"/>
+
+  <!-- الشعار الرئيسي - دائرة متقدمة مع انعكاس -->
+  <g transform="translate(30,20)" filter="url(#radiantGlow)">
+    <!-- الدائرة الخارجية -->
+    <circle cx="40" cy="40" r="40" fill="url(#mainGlow)" stroke="url(#goldGradient)" stroke-width="3"/>
+    
+    <!-- الدائرة الداخلية -->
+    <circle cx="40" cy="40" r="32" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.9"/>
+    
+    <!-- النص الرئيسي مع تأثير الانعكاس -->
+    <text x="40" y="48" text-anchor="middle" font-family="'Noto Kufi Arabic',Inter,system-ui" font-size="28" font-weight="900" fill="#ffffff" style="letter-spacing:2px; text-shadow: 0 2px 4px rgba(0,0,0,0.3);">انتشار</text>
+    
+    <!-- النص الفرعي -->
+    <text x="40" y="65" text-anchor="middle" font-family="Inter,system-ui" font-size="12" font-weight="700" fill="#fbbf24" style="letter-spacing:1px;">INTISHAR</text>
+    
+    <!-- تأثير الانعكاس للدائرة -->
+    <ellipse cx="40" cy="75" rx="35" ry="8" fill="url(#mainGlow)" opacity="0.2" transform="scale(1,-0.3)"/>
+  </g>
+
+  <!-- النص الرئيسي للشركة مع تأثيرات متقدمة -->
+  <g transform="translate(120,25)">
+    <!-- العنوان الرئيسي مع تأثير الانعكاس -->
+    <text x="0" y="25" font-family="'Noto Kufi Arabic',Inter,system-ui" font-size="32" font-weight="900" fill="url(#textGradient)" style="text-shadow: 0 2px 8px rgba(255,117,15,0.3);">انتشار سوفت</text>
+    
+    <!-- العنوان الفرعي -->
+    <text x="0" y="50" font-family="Inter,system-ui" font-size="18" font-weight="700" fill="#ff750f" style="letter-spacing:1px;">Intishar Soft</text>
+    
+    <!-- الشعار الفرعي -->
+    <text x="0" y="70" font-family="Inter,system-ui" font-size="12" font-weight="600" fill="#6b7280" style="letter-spacing:0.5px;">نظام إدارة متكامل | Integrated Management System</text>
+    
+    <!-- تأثير الانعكاس للنص -->
+    <text x="0" y="25" font-family="'Noto Kufi Arabic',Inter,system-ui" font-size="32" font-weight="900" fill="url(#textGradient)" opacity="0.1" transform="scale(1,-0.3) translate(0,-80)">انتشار سوفت</text>
+  </g>
+
+  <!-- عناصر زخرفية برتقالية -->
+  <g transform="translate(350,30)" opacity="0.7">
+    <!-- نجمة برتقالية -->
+    <path d="M20,5 L24,15 L34,15 L26,22 L30,32 L20,25 L10,32 L14,22 L6,15 L16,15 Z" fill="url(#goldGradient)" filter="url(#glowEffect)"/>
+    
+    <!-- دوائر صغيرة متحركة -->
+    <circle cx="15" cy="10" r="2" fill="#ff750f" opacity="0.6">
+      <animate attributeName="opacity" values="0.6;1;0.6" dur="2s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="25" cy="8" r="1.5" fill="#ea580c" opacity="0.8">
+      <animate attributeName="opacity" values="0.8;0.4;0.8" dur="1.5s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+
+  <!-- خطوط زخرفية برتقالية -->
+  <g transform="translate(120,85)" opacity="0.5">
+    <line x1="0" y1="0" x2="200" y2="0" stroke="url(#textGradient)" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="0" cy="0" r="3" fill="url(#goldGradient)"/>
+    <circle cx="200" cy="0" r="3" fill="url(#goldGradient)"/>
+    
+    <!-- نقاط متحركة -->
+    <circle cx="50" cy="0" r="2" fill="#ff750f">
+      <animate attributeName="cx" values="50;150;50" dur="3s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+  
+  <!-- تأثيرات إضافية للعمق -->
+  <g opacity="0.3">
+    <!-- خلفية متدرجة للعمق -->
+    <rect x="0" y="0" width="400" height="120" rx="20" fill="url(#mainGlow)" opacity="0.05"/>
+    
+    <!-- خطوط متوازية للعمق -->
+    <line x1="0" y1="10" x2="400" y2="10" stroke="url(#textGradient)" stroke-width="1" opacity="0.2"/>
+    <line x1="0" y1="110" x2="400" y2="110" stroke="url(#textGradient)" stroke-width="1" opacity="0.2"/>
+  </g>
+</svg>

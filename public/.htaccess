@@ -1,0 +1,46 @@
+﻿<IfModule mod_rewrite.c>
+  <IfModule mod_negotiation.c>
+    Options -MultiViews -Indexes
+  </IfModule>
+
+  RewriteEngine On
+
+  # Ù„Ø§ ØªÙ…Ø±Ø± /server-status Ø¥Ù„Ù‰ Laravel (ØªÙØ®Ø¯Ù… Ù…Ù† Apache ÙÙ‚Ø·)
+  RewriteCond %{REQUEST_URI} ^/server-status$ [NC]
+  RewriteRule ^ - [L]
+
+  # Ø§Ø±ÙØ¶ Ù…Ø¨ÙƒØ±Ø§Ù‹ Ù…Ø³Ø§Ø±Ø§Øª Ù…Ø²Ø¹Ø¬Ø©/ØºÙŠØ± Ù…ÙˆØ¬ÙˆØ¯Ø© (404 Ø³Ø±ÙŠØ¹ Ø¨Ø¯ÙˆÙ† Ø¯Ø®ÙˆÙ„ Laravel)
+  RewriteCond %{REQUEST_URI} ^/(kmp|wp-admin|wp-login|wp-includes|phpmyadmin|autodiscover|\.env) [NC]
+  RewriteRule ^ - [R=404,L]
+
+  # Ø­Ù…Ø§ÙŠØ© Ù…Ù„ÙØ§Øª Ø­Ø³Ø§Ø³Ø©
+  <FilesMatch "^(composer\.(json|lock)|package\.json|yarn\.lock|artisan|\.env)$">
+    Require all denied
+  </FilesMatch>
+
+  # ØªÙ…Ø±ÙŠØ± Authorization
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+  # ØªØ¹Ø·ÙŠÙ„ Echo (Broadcasting) Ù…Ù† Ù…Ù„Ù Ø«Ø§Ø¨Øª ÙØ§Ø±Øº
+  RewriteRule ^js/filament/filament/echo\.js$ /echo.blank.js [L]
+
+  # ======== Ø¥ØµÙ„Ø§Ø­ Ù…Ø³Ø§Ø± Filament CSS (ÙƒØ§Ù† ÙŠÙØ·Ù„Ø¨ Ù…Ù† /filament/... ÙˆÙ‡Ùˆ Ù…Ù†Ø´ÙˆØ± ØªØ­Øª /css/filament/...) ========
+  # Ù…Ø«Ø§Ù„: /filament/forms/forms.css  ->  /css/filament/forms/forms.css
+  # Ù†ØªØ­Ù‚Ù‚ Ø£Ù† Ø§Ù„Ù‡Ø¯Ù Ù…ÙˆØ¬ÙˆØ¯ Ù‚Ø¨Ù„ Ø¥Ø¹Ø§Ø¯Ø© Ø§Ù„ÙƒØªØ§Ø¨Ø© Ù„ØªÙØ§Ø¯ÙŠ 404
+  RewriteCond %{REQUEST_URI} ^/filament/(.+)\.css$ [NC]
+  RewriteCond %{DOCUMENT_ROOT}/css/filament/%1.css -f
+  RewriteRule ^filament/(.+)\.css$ css/filament/%1.css [L]
+  # =====================================================================================================
+
+  # Ø¥Ø²Ø§Ù„Ø© Ø§Ù„Ø³Ù„Ø§Ø´ Ø§Ù„Ø£Ø®ÙŠØ± Ø¥Ù† Ù„Ù… ÙŠÙƒÙ† Ù…Ø¬Ù„Ø¯
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_URI} .+/$
+  RewriteRule ^(.+?)\/$ $1 [L,R=301]
+
+  # ØªÙˆØ¬ÙŠÙ‡ Ø¨Ø§Ù‚ÙŠ Ø§Ù„Ø·Ù„Ø¨Ø§Øª Ø¥Ù„Ù‰ index.php
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^ index.php [L]
+</IfModule>
+

@@ -1,0 +1,263 @@
+/* Custom theme for MadaSoft (برتقالي/موز) */
+:root {
+    --primary-50: #fff7ed;
+    --primary-100: #ffedd5;
+    --primary-200: #fed7aa;
+    --primary-300: #fdba74;
+    --primary-400: #fb923c;
+    --primary-500: #f97316;
+    --primary-600: #ea580c;
+    --primary-700: #c2410c;
+    --primary-800: #9a3412;
+    --primary-900: #7c2d12;
+    --primary-950: #431407;
+}
+
+/* Custom login page styles */
+.bg-gray-50 {
+    background-color: #f9fafb;
+}
+
+.dark .bg-gray-900 {
+    background-color: #111827;
+}
+
+/* Custom button styles */
+.filament-button {
+    border-radius: 0.5rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+    transition: all 0.2s ease-in-out;
+}
+
+.filament-button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+/* Custom input styles */
+.filament-forms-text-input-component, 
+.filament-forms-textarea-component,
+.filament-forms-select-component select {
+    border-radius: 0.5rem;
+    border: 1px solid #e5e7eb;
+    transition: all 0.2s ease-in-out;
+}
+
+.filament-forms-text-input-component:focus, 
+.filament-forms-textarea-component:focus,
+.filament-forms-select-component select:focus {
+    border-color: var(--primary-500);
+    box-shadow: 0 0 0 1px var(--primary-500);
+}
+
+/* Custom sidebar styles */
+.filament-sidebar {
+    background: linear-gradient(180deg, #431407 0%, #7c2d12 100%);
+}
+
+.filament-sidebar-header {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.filament-sidebar-nav {
+    padding: 1rem 0;
+}
+
+.filament-sidebar-item {
+    border-radius: 0.5rem;
+    margin: 0.25rem 0.75rem;
+    transition: all 0.2s ease-in-out;
+}
+
+.filament-sidebar-item:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.filament-sidebar-item .filament-sidebar-item-button {
+    padding: 0.75rem 1rem;
+    font-weight: 500;
+}
+
+/* Custom topbar styles */
+.filament-topbar {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+.dark .filament-topbar {
+    background-color: #1f2937;
+    border-bottom: 1px solid #374151;
+}
+
+/* Custom card styles */
+.filament-card {
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    transition: all 0.2s ease-in-out;
+}
+
+.filament-card:hover {
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* Custom table styles */
+.filament-tables-header {
+    background-color: #f9fafb;
+    border-radius: 0.5rem 0.5rem 0 0;
+}
+
+.dark .filament-tables-header {
+    background-color: #1f2937;
+}
+
+.filament-tables-table th {
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    color: #6b7280;
+}
+
+.dark .filament-tables-table th {
+    color: #9ca3af;
+}
+
+/* Custom pagination styles */
+.filament-tables-pagination {
+    border-top: 1px solid #e5e7eb;
+    padding: 1rem 0;
+}
+
+.dark .filament-tables-pagination {
+    border-top-color: #374151;
+}
+
+/* Custom form section styles */
+.filament-forms-section {
+    border-radius: 0.5rem;
+    background-color: #ffffff;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+}
+
+.dark .filament-forms-section {
+    background-color: #1f2937;
+}
+
+.filament-forms-section-header {
+    background-color: #f9fafb;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.dark .filament-forms-section-header {
+    background-color: #111827;
+    border-bottom-color: #374151;
+}
+
+.filament-forms-section-content {
+    padding: 1.5rem;
+}
+
+/* Custom notification styles */
+.filament-notifications-notification {
+    border-radius: 0.5rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* Custom modal styles */
+.filament-modal {
+    border-radius: 0.75rem;
+    overflow: hidden;
+}
+
+.filament-modal-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.dark .filament-modal-header {
+    border-bottom-color: #374151;
+}
+
+.filament-modal-content {
+    padding: 1.5rem;
+}
+
+/* Custom badge styles */
+.filament-badge {
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Custom tooltip styles */
+.filament-tooltip {
+    border-radius: 0.375rem;
+    background-color: #1f2937;
+    color: #ffffff;
+    font-size: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+/* Custom alert styles */
+.filament-alert {
+    border-radius: 0.5rem;
+    border: 1px solid transparent;
+}
+
+.filament-alert-danger {
+    background-color: #fef2f2;
+    border-color: #fecaca;
+    color: #b91c1c;
+}
+
+.filament-alert-success {
+    background-color: #f0fdf4;
+    border-color: #bbf7d0;
+    color: #15803d;
+}
+
+.filament-alert-warning {
+    background-color: #fffbeb;
+    border-color: #fde68a;
+    color: #b45309;
+}
+
+.filament-alert-info {
+    background-color: #eff6ff;
+    border-color: #bfdbfe;
+    color: #1e40af;
+}
+
+/* Dark mode overrides */
+.dark .filament-alert-danger {
+    background-color: #7f1d1d;
+    border-color: #fecaca;
+    color: #fecaca;
+}
+
+.dark .filament-alert-success {
+    background-color: #14532d;
+    border-color: #bbf7d0;
+    color: #bbf7d0;
+}
+
+.dark .filament-alert-warning {
+    background-color: #713f12;
+    border-color: #fde68a;
+    color: #fde68a;
+}
+
+.dark .filament-alert-info {
+    background-color: #1e3a8a;
+    border-color: #bfdbfe;
+    color: #bfdbfe;
+}

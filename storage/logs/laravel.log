@@ -1,0 +1,2872 @@
+[2025-11-03 19:02:28] production.ERROR: The model [App\Models\Accounts\Entity] does not have a relationship named [whatsTransferErrors]. You can change the relationship being used by setting it as the [$tenantRelationshipName] static property on the [App\Filament\App\Resources\WhatsTransferErrorResource] resource class. {"userId":1,"exception":"[object] (Exception(code: 0): The model [App\\Models\\Accounts\\Entity] does not have a relationship named [whatsTransferErrors]. You can change the relationship being used by setting it as the [$tenantRelationshipName] static property on the [App\\Filament\\App\\Resources\\WhatsTransferErrorResource] resource class. at C:\\xampp\\htdocs\\madadsoft\\vendor\\filament\\filament\\src\\Resources\\Resource.php:918)
+[stacktrace]
+#0 C:\\xampp\\htdocs\\madadsoft\\vendor\\filament\\filament\\src\\Resources\\Pages\\ListRecords.php(118): Filament\\Resources\\Resource::getTenantRelationship(Object(App\\Models\\Accounts\\Entity))
+#1 C:\\xampp\\htdocs\\madadsoft\\vendor\\filament\\support\\src\\Concerns\\EvaluatesClosures.php(35): Filament\\Resources\\Pages\\ListRecords->Filament\\Resources\\Pages\\{closure}()
+#2 C:\\xampp\\htdocs\\madadsoft\\vendor\\filament\\actions\\src\\CreateAction.php(132): Filament\\Support\\Components\\Component->evaluate(Object(Closure))
+#3 C:\\xampp\\htdocs\\madadsoft\\vendor\\filament\\actions\\src\\CreateAction.php(61): Filament\\Actions\\CreateAction->getRelationship()
+#4 C:\\xampp\\htdocs\\madadsoft\\vendor\\filament\\support\\src\\Concerns\\EvaluatesClosures.php(35): Filament\\Actions\\CreateAction->Filament\\Actions\\{closure}(Array, Object(App\\Filament\\App\\Resources\\WhatsTransferErrorResource\\Pages\\ManageWhatsTransferErrors))
+#5 C:\\xampp\\htdocs\\madadsoft\\vendor\\filament\\actions\\src\\Concerns\\CanCustomizeProcess.php(23): Filament\\Support\\Components\\Component->evaluate(Object(Closure), Array)
+#6 C:\\xampp\\htdocs\\madadsoft\\vendor\\filament\\actions\\src\\CreateAction.php(53): Filament\\Actions\\CreateAction->process(Object(Closure))
+#7 C:\\xampp\\htdocs\\madadsoft\\vendor\\filament\\support\\src\\Concerns\\EvaluatesClosures.php(35): Filament\\Actions\\CreateAction->Filament\\Actions\\{closure}(Array, Object(Filament\\Forms\\Form))
+#8 C:\\xampp\\htdocs\\madadsoft\\vendor\\filament\\actions\\src\\MountableAction.php(41): Filament\\Support\\Components\\Component->evaluate(Object(Closure), Array)
+#9 C:\\xampp\\htdocs\\madadsoft\\vendor\\filament\\actions\\src\\Concerns\\InteractsWithActions.php(98): Filament\\Actions\\MountableAction->call(Array)
+#10 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Container\\BoundMethod.php(36): Filament\\Pages\\BasePage->callMountedAction(Array)
+#11 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Container\\Util.php(43): Illuminate\\Container\\BoundMethod::Illuminate\\Container\\{closure}()
+#12 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Container\\BoundMethod.php(95): Illuminate\\Container\\Util::unwrapIfClosure(Object(Closure))
+#13 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Container\\BoundMethod.php(35): Illuminate\\Container\\BoundMethod::callBoundMethod(Object(Illuminate\\Foundation\\Application), Array, Object(Closure))
+#14 C:\\xampp\\htdocs\\madadsoft\\vendor\\livewire\\livewire\\src\\Wrapped.php(23): Illuminate\\Container\\BoundMethod::call(Object(Illuminate\\Foundation\\Application), Array, Array)
+#15 C:\\xampp\\htdocs\\madadsoft\\vendor\\livewire\\livewire\\src\\Mechanisms\\HandleComponents\\HandleComponents.php(474): Livewire\\Wrapped->__call('callMountedActi...', Array)
+#16 C:\\xampp\\htdocs\\madadsoft\\vendor\\livewire\\livewire\\src\\Mechanisms\\HandleComponents\\HandleComponents.php(101): Livewire\\Mechanisms\\HandleComponents\\HandleComponents->callMethods(Object(App\\Filament\\App\\Resources\\WhatsTransferErrorResource\\Pages\\ManageWhatsTransferErrors), Array, Object(Livewire\\Mechanisms\\HandleComponents\\ComponentContext))
+#17 C:\\xampp\\htdocs\\madadsoft\\vendor\\livewire\\livewire\\src\\LivewireManager.php(102): Livewire\\Mechanisms\\HandleComponents\\HandleComponents->update(Array, Array, Array)
+#18 C:\\xampp\\htdocs\\madadsoft\\vendor\\livewire\\livewire\\src\\Mechanisms\\HandleRequests\\HandleRequests.php(94): Livewire\\LivewireManager->update(Array, Array, Array)
+#19 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Routing\\ControllerDispatcher.php(47): Livewire\\Mechanisms\\HandleRequests\\HandleRequests->handleUpdate()
+#20 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Routing\\Route.php(266): Illuminate\\Routing\\ControllerDispatcher->dispatch(Object(Illuminate\\Routing\\Route), Object(Livewire\\Mechanisms\\HandleRequests\\HandleRequests), 'handleUpdate')
+#21 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Routing\\Route.php(212): Illuminate\\Routing\\Route->runController()
+#22 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Routing\\Router.php(808): Illuminate\\Routing\\Route->run()
+#23 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(170): Illuminate\\Routing\\Router->Illuminate\\Routing\\{closure}(Object(Illuminate\\Http\\Request))
+#24 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Routing\\Middleware\\SubstituteBindings.php(51): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request))
+#25 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(209): Illuminate\\Routing\\Middleware\\SubstituteBindings->handle(Object(Illuminate\\Http\\Request), Object(Closure))
+#26 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Http\\Middleware\\VerifyCsrfToken.php(88): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request))
+#27 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(209): Illuminate\\Foundation\\Http\\Middleware\\VerifyCsrfToken->handle(Object(Illuminate\\Http\\Request), Object(Closure))
+#28 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\View\\Middleware\\ShareErrorsFromSession.php(49): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request))
+#29 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(209): Illuminate\\View\\Middleware\\ShareErrorsFromSession->handle(Object(Illuminate\\Http\\Request), Object(Closure))
+#30 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Session\\Middleware\\StartSession.php(121): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request))
+#31 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Session\\Middleware\\StartSession.php(64): Illuminate\\Session\\Middleware\\StartSession->handleStatefulRequest(Object(Illuminate\\Http\\Request), Object(Illuminate\\Session\\Store), Object(Closure))
+#32 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(209): Illuminate\\Session\\Middleware\\StartSession->handle(Object(Illuminate\\Http\\Request), Object(Closure))
+#33 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Cookie\\Middleware\\AddQueuedCookiesToResponse.php(37): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request))
+#34 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(209): Illuminate\\Cookie\\Middleware\\AddQueuedCookiesToResponse->handle(Object(Illuminate\\Http\\Request), Object(Closure))
+#35 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Cookie\\Middleware\\EncryptCookies.php(75): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request))
+#36 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(209): Illuminate\\Cookie\\Middleware\\EncryptCookies->handle(Object(Illuminate\\Http\\Request), Object(Closure))
+#37 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(127): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request))
+#38 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Routing\\Router.php(807): Illuminate\\Pipeline\\Pipeline->then(Object(Closure))
+#39 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Routing\\Router.php(786): Illuminate\\Routing\\Router->runRouteWithinStack(Object(Illuminate\\Routing\\Route), Object(Illuminate\\Http\\Request))
+#40 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Routing\\Router.php(750): Illuminate\\Routing\\Router->runRoute(Object(Illuminate\\Http\\Request), Object(Illuminate\\Routing\\Route))
+#41 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Routing\\Router.php(739): Illuminate\\Routing\\Router->dispatchToRoute(Object(Illuminate\\Http\\Request))
+#42 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Http\\Kernel.php(201): Illuminate\\Routing\\Router->dispatch(Object(Illuminate\\Http\\Request))
+#43 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(170): Illuminate\\Foundation\\Http\\Kernel->Illuminate\\Foundation\\Http\\{closure}(Object(Illuminate\\Http\\Request))
+#44 C:\\xampp\\htdocs\\madadsoft\\vendor\\livewire\\livewire\\src\\Features\\SupportDisablingBackButtonCache\\DisableBackButtonCacheMiddleware.php(19): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request))
+#45 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(209): Livewire\\Features\\SupportDisablingBackButtonCache\\DisableBackButtonCacheMiddleware->handle(Object(Illuminate\\Http\\Request), Object(Closure))
+#46 C:\\xampp\\htdocs\\madadsoft\\app\\Http\\Middleware\\ProfileRequests.php(14): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request))
+#47 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(209): App\\Http\\Middleware\\ProfileRequests->handle(Object(Illuminate\\Http\\Request), Object(Closure))
+#48 C:\\xampp\\htdocs\\madadsoft\\app\\Http\\Middleware\\SetLocaleFromSession.php(18): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request))
+#49 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(209): App\\Http\\Middleware\\SetLocaleFromSession->handle(Object(Illuminate\\Http\\Request), Object(Closure))
+#50 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Http\\Middleware\\ConvertEmptyStringsToNull.php(27): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request))
+#51 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(209): Illuminate\\Foundation\\Http\\Middleware\\ConvertEmptyStringsToNull->handle(Object(Illuminate\\Http\\Request), Object(Closure))
+#52 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Http\\Middleware\\TrimStrings.php(47): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request))
+#53 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(209): Illuminate\\Foundation\\Http\\Middleware\\TrimStrings->handle(Object(Illuminate\\Http\\Request), Object(Closure))
+#54 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Http\\Middleware\\ValidatePostSize.php(27): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request))
+#55 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(209): Illuminate\\Http\\Middleware\\ValidatePostSize->handle(Object(Illuminate\\Http\\Request), Object(Closure))
+#56 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Http\\Middleware\\PreventRequestsDuringMaintenance.php(110): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request))
+#57 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(209): Illuminate\\Foundation\\Http\\Middleware\\PreventRequestsDuringMaintenance->handle(Object(Illuminate\\Http\\Request), Object(Closure))
+#58 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Http\\Middleware\\HandleCors.php(49): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request))
+#59 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(209): Illuminate\\Http\\Middleware\\HandleCors->handle(Object(Illuminate\\Http\\Request), Object(Closure))
+#60 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Http\\Middleware\\TrustProxies.php(58): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request))
+#61 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(209): Illuminate\\Http\\Middleware\\TrustProxies->handle(Object(Illuminate\\Http\\Request), Object(Closure))
+#62 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Http\\Middleware\\InvokeDeferredCallbacks.php(22): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request))
+#63 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(209): Illuminate\\Foundation\\Http\\Middleware\\InvokeDeferredCallbacks->handle(Object(Illuminate\\Http\\Request), Object(Closure))
+#64 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(127): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request))
+#65 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Http\\Kernel.php(176): Illuminate\\Pipeline\\Pipeline->then(Object(Closure))
+#66 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Http\\Kernel.php(145): Illuminate\\Foundation\\Http\\Kernel->sendRequestThroughRouter(Object(Illuminate\\Http\\Request))
+#67 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Application.php(1220): Illuminate\\Foundation\\Http\\Kernel->handle(Object(Illuminate\\Http\\Request))
+#68 C:\\xampp\\htdocs\\madadsoft\\public\\index.php(17): Illuminate\\Foundation\\Application->handleRequest(Object(Illuminate\\Http\\Request))
+#69 {main}
+"} 
+[2025-11-03 21:32:40] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 21:32:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 21:33:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 21:34:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 21:35:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 21:36:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 21:37:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 21:38:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 21:39:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 21:40:53] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 21:41:53] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 21:42:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 21:43:46] production.ERROR: There are no commands defined in the "sessions" namespace.
+
+Did you mean this?
+    session {"exception":"[object] (Symfony\\Component\\Console\\Exception\\NamespaceNotFoundException(code: 0): There are no commands defined in the \"sessions\" namespace.
+
+Did you mean this?
+    session at C:\\xampp\\htdocs\\madadsoft\\vendor\\symfony\\console\\Application.php:660)
+[stacktrace]
+#0 C:\\xampp\\htdocs\\madadsoft\\vendor\\symfony\\console\\Application.php(709): Symfony\\Component\\Console\\Application->findNamespace('sessions')
+#1 C:\\xampp\\htdocs\\madadsoft\\vendor\\symfony\\console\\Application.php(284): Symfony\\Component\\Console\\Application->find('sessions:table')
+#2 C:\\xampp\\htdocs\\madadsoft\\vendor\\symfony\\console\\Application.php(193): Symfony\\Component\\Console\\Application->doRun(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#3 C:\\xampp\\htdocs\\madadsoft\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Console\\Kernel.php(198): Symfony\\Component\\Console\\Application->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#4 C:\\xampp\\htdocs\\madadsoft\\artisan(15): Illuminate\\Foundation\\Console\\Kernel->handle(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#5 {main}
+"} 
+[2025-11-03 21:43:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 21:44:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 21:45:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 21:46:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 21:47:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 21:48:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 21:49:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 21:50:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 21:51:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 21:52:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 21:53:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 21:54:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 21:55:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 21:56:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 21:57:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 21:58:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 21:59:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:00:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:01:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:02:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:03:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:04:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:05:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:06:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:07:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:08:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:09:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:10:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:11:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:12:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:13:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:14:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:15:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:16:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:17:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:18:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:19:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:20:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:21:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:22:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:23:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:26:02] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:26:02] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:26:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:27:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:28:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:29:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:30:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:31:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:32:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:33:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:34:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:35:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:36:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:37:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:38:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:39:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:40:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:41:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:42:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:43:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:44:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:45:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:46:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:47:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:48:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:49:51] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:50:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:51:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:52:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:53:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:54:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:55:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:56:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:57:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:58:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 22:59:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:00:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:01:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:02:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:03:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:04:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:05:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:06:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:07:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:08:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:09:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:10:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:11:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:12:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:13:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:14:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:15:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:16:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:17:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:18:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:19:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:20:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:21:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:22:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:23:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:24:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:25:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:26:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:27:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:28:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:29:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:30:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:31:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:32:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:33:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:34:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:35:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:36:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:37:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:38:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:39:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:40:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:41:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:42:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:43:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:44:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:45:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:46:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:47:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:48:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:49:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:50:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:51:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:52:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:53:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:54:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:55:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:56:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:57:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:58:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-03 23:59:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-04 00:00:52] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-04 01:12:33] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-04 01:13:27] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-04 01:14:28] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-04 01:15:28] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-04 01:16:27] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-04 01:17:27] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-04 01:18:27] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-04 01:19:28] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-04 01:20:27] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-04 01:21:28] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-04 01:22:27] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-04 01:23:28] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-04 01:24:28] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-04 01:25:27] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-04 01:26:27] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-04 01:27:28] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-04 01:28:28] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-04 01:29:27] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-04 01:30:28] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-04 01:31:28] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-04 01:32:27] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-04 01:33:28] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-04 01:34:28] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2025-11-04 01:35:28] production.ERROR: Uncaught ReflectionException: Class "App\Policies\wallet\CustomerWalletPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\wa...')
+#1 [internal function]: {closure}('App\\Policies\\wa...', 'App\\Models\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\wallet\\CustomerWalletPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\wa...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\wa...', 'App\\\\Models\\\\wall...')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 

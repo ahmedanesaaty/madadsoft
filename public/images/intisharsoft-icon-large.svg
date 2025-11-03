@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="انتشار سوفت">
+  <defs>
+    <!-- تدرجات متقدمة (برتقالي/موز) -->
+    <radialGradient id="largeGlow" cx="50%" cy="40%" r="80%">
+      <stop offset="0%" stop-color="#fb923c"/>
+      <stop offset="30%" stop-color="#f97316"/>
+      <stop offset="70%" stop-color="#ea580c"/>
+      <stop offset="100%" stop-color="#c2410c"/>
+    </radialGradient>
+    
+    <linearGradient id="largeGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    
+    <linearGradient id="largeText" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#c2410c"/>
+      <stop offset="50%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#fb923c"/>
+    </linearGradient>
+    
+    <!-- تأثيرات متقدمة -->
+    <filter id="largeShadow" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#c2410c" flood-opacity="0.4"/>
+    </filter>
+    
+    <filter id="largeGlowEffect" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="8" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- الخلفية الرئيسية -->
+  <rect width="200" height="200" rx="40" fill="#ffffff" stroke="url(#largeGold)" stroke-width="4" filter="url(#largeShadow)"/>
+
+  <!-- الدائرة الرئيسية -->
+  <circle cx="100" cy="100" r="80" fill="url(#largeGlow)" filter="url(#largeGlowEffect)"/>
+  
+  <!-- الدائرة الداخلية -->
+  <circle cx="100" cy="100" r="65" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.9"/>
+  
+  <!-- الدائرة المركزية -->
+  <circle cx="100" cy="100" r="50" fill="none" stroke="url(#largeGold)" stroke-width="2" opacity="0.8"/>
+
+  <!-- النص الرئيسي -->
+  <text x="100" y="85" text-anchor="middle" font-family="'Noto Kufi Arabic',Inter,system-ui" font-size="36" font-weight="900" fill="#ffffff" style="letter-spacing:3px; text-shadow: 0 4px 8px rgba(0,0,0,0.3);">انتشار</text>
+  
+  <!-- النص الفرعي -->
+  <text x="100" y="110" text-anchor="middle" font-family="Inter,system-ui" font-size="16" font-weight="700" fill="url(#largeGold)" style="letter-spacing:2px;">INTISHAR</text>
+  
+  <!-- النص السفلي -->
+  <text x="100" y="130" text-anchor="middle" font-family="Inter,system-ui" font-size="12" font-weight="600" fill="#ffffff" style="letter-spacing:1px;">SOFT</text>
+
+  <!-- عناصر زخرفية -->
+  <g opacity="0.6">
+    <!-- نجمة علوية -->
+    <path d="M100,20 L110,35 L125,35 L115,45 L120,60 L100,50 L80,60 L85,45 L75,35 L90,35 Z" fill="url(#largeGold)" filter="url(#largeGlowEffect)"/>
+    
+    <!-- نجمة سفلية -->
+    <path d="M100,140 L110,155 L125,155 L115,165 L120,180 L100,170 L80,180 L85,165 L75,155 L90,155 Z" fill="url(#largeGold)" filter="url(#largeGlowEffect)"/>
+  </g>
+
+  <!-- خطوط زخرفية -->
+  <g opacity="0.4">
+    <line x1="20" y1="100" x2="50" y2="100" stroke="url(#largeGold)" stroke-width="3" stroke-linecap="round"/>
+    <line x1="150" y1="100" x2="180" y2="100" stroke="url(#largeGold)" stroke-width="3" stroke-linecap="round"/>
+    <line x1="100" y1="20" x2="100" y2="50" stroke="url(#largeGold)" stroke-width="3" stroke-linecap="round"/>
+    <line x1="100" y1="150" x2="100" y2="180" stroke="url(#largeGold)" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>
