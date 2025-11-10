@@ -4,14 +4,44 @@ declare(strict_types=1);
 
 namespace App\Services\Whatsapp\MessageAnalysis;
 
+use App\Models\Whatsapp\WhatsTransferError;
+use App\Services\Whatsapp\ErrorsMessage;
 use Illuminate\Support\Facades\Log;
+
+final class TransferResult
+{
+    public function __construct(
+        public ?TransferPayload $data,
+        public string $message
+    ) {}
+}
+
+
 
 final class FinalTransfer
 {
+    public static function plainDb(string $s): string
+{
+    // شيل المسافات/التبويب ببداية كل سطر (الـ nowdoc يحافظ عليها)
+    $s = preg_replace('/^[ \t]+/m', '', $s) ?? $s;
+
+    // شيل تنسيقات واتساب الشائعة: *bold* _italic_ ~strike~ ```code``` `code`
+    $s = preg_replace('/\*(.*?)\*/u', '$1', $s) ?? $s;
+    $s = preg_replace('/_(.*?)_/u', '$1', $s) ?? $s;
+    $s = preg_replace('/~(.*?)~/u', '$1', $s) ?? $s;
+    $s = preg_replace('/```(.*?)```/us', '$1', $s) ?? $s;
+    $s = preg_replace('/`(.*?)`/us', '$1', $s) ?? $s;
+
+    // نظّف الفراغات الفائضة وأسطر فاضية متتالية
+    $s = preg_replace('/\n{3,}/', "\n\n", $s) ?? $s;
+
+    return trim($s);
+}
+
     /**
      * مكافئ makeTransferPayload(parsed, ctx) بدون meta (تم الاستبدال بـ ctx->entity_id)
      */
-    public static function makeTransferPayload(ParserResponse $parsed, BuildContext $ctx): TransferPayload
+    public static function makeTransferPayload(ParserResponse $parsed, BuildContext $ctx): TransferResult
     {
         // رقم المرسل
         $senderJid   = $ctx->isGroup ? ($ctx->author ?? $ctx->from) : $ctx->from;
@@ -53,11 +83,6 @@ final class FinalTransfer
 
                 if ($dbAlias) {
                     $currency = $dbAlias; // ✅ اعتماد نتيجة aliases
-                    Log::info('[wa-hub][currency] alias hit', [
-                        'input' => $rawInputCurrency,
-                        'resolved' => $currency,
-                        'entity_id' => $entityIdForAlias,
-                    ]);
                 } else {
                     // 2) فشل aliases → طبّع المدخل ثم طابق الاسم الناتج تطابقًا كاملاً داخل currencies لنفس الـentity
                     $guessed = CurrencyAlias::fallbackCurrencyAlias($rawInputCurrency);
@@ -66,12 +91,6 @@ final class FinalTransfer
                         $matchedExact = Queries::matchCurrencyNameForEntity($entityIdForAlias, $guessed->value);
                         if ($matchedExact) {
                             $currency = $matchedExact;
-                            Log::info('[wa-hub][currency] fallback exact match', [
-                                'input' => $rawInputCurrency,
-                                'norm' => CurrencyAlias::_debugNormalizeCurrency($rawInputCurrency),
-                                'matched' => $currency,
-                                'entity_id' => $entityIdForAlias,
-                            ]);
                         }
                     }
 
@@ -114,6 +133,21 @@ final class FinalTransfer
                 'entity_id' => $ctx->entity_id,
             ]);
             $currency = null;
+        }
+
+        if($currency === null || trim((string) $currency) === '' )
+        {
+            WhatsTransferError::create([
+                'entity_id' => $ctx->entity_id,
+                'original_message' => $ctx->text,
+                'reject_reason' => self::plainDb(ErrorsMessage::$CurrencyError),
+                'message_source' => 1,
+            ]);
+            return  new TransferResult(
+                data: null,
+                message: ErrorsMessage::$CurrencyError
+            );
+                    
         }
 
         // الحقول الإضافية
@@ -175,7 +209,8 @@ final class FinalTransfer
         $payload->whats_account = $whatsAccount;
 
         // في TS كان parseAmount يرجع عددًا صحيحًا؛ نحافظ عليه كعدد صحيح إن أمكن
-        $payload->amount   = ($parsed->data->amount !== null) ? (int)$parsed->data->amount : null;
+        $payload->amount   = ($parsed->data->amount !== null) ? (float)$parsed->data->amount : null;
+        
         $payload->currency = $currency; // قد تكون null — سيتم التعامل معها في طبقة أخرى
 
         $payload->sender_name   = $senderNameFinal;
@@ -197,17 +232,216 @@ final class FinalTransfer
              $ctx->entity_id,
             (string) $ctx->chatId,
             $payload->currency ?? null,
-            $payload->amount
+            (float) $payload->amount,
+            $payload->transfer_type
          );
 
      
          // 5) ✅ تعبئة target/alt_target بأمان (inline بدلاً من دالة applyTargetsDefault)
-        $t  = isset($mapping['target']) ? trim((string) $mapping['target']) : '';
-        $at = isset($mapping['alt_target']) ? trim((string) $mapping['alt_target']) : '';
-        $payload->target     = $t  !== '' ? $t  : 'المركز الرئيسي';
-        $payload->alt_target = $at !== '' ? $at : 'المركز الرئيسي';
+        $payload->target  = isset($mapping['target']) ? trim((string) $mapping['target']) : '';
+        $payload->alt_target = isset($mapping['alt_target']) ? trim((string) $mapping['alt_target']) : '';
 
-        return $payload;
+
+        if(
+        $payload->target === null || trim((string) $payload->target) === '' ||
+        $payload->alt_target === null || trim((string) $payload->alt_target) === ''
+        )  {
+            WhatsTransferError::create([
+                'entity_id' => $ctx->entity_id,
+                'original_message' => $ctx->text,
+                'reject_reason' => self::plainDb(ErrorsMessage::$TargetError),
+                'message_source' => 1,
+            ]);
+
+            return  new TransferResult(
+                data: null,
+                message: ErrorsMessage::$TargetError
+            );
+        }
+
+        Log::channel('inbound')->info('transfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.data', [
+            'amount'         => $parsed->data->amount,
+            'currency'       => $parsed->data->currency,
+            'sender_name'    => $parsed->data->sender_name,
+            'rec_name'       => $parsed->data->rec_name,
+            'rec_mobile'     => $parsed->data->rec_mobile,
+            'sender_mobile'  => $parsed->data->sender_mobile,
+            'note'           => $parsed->data->note,
+            "commission_deducted" => $parsed->data->commission_deducted
+        ]);
+        // نوع العمولة من الرسالة (0=صافي، 1=منها)
+        $payload->commission_deducted = $parsed->data->commission_deducted ?? 1;
+
+        // نفّذ استعلام العمولة فقط إذا كانت "منها" (1)
+        if($payload->commission_deducted === 0){
+            $payload->commission_amount = 0.0;
+        }
+        else if (
+            $payload->commission_deducted === 1
+            && $payload->currency !== null
+            && $payload->amount !== null
+            && $payload->amount > 0
+            && $ctx->entity_id
+            && $ctx->chatId
+        ) {
+            $commissionAmount = Queries::resolveCommissionForTransfer(
+                (int) $ctx->entity_id,
+                (string) $ctx->chatId,
+                (string) $payload->currency,
+                (float) $payload->amount
+            );
+
+            // خزّن قيمة العمولة إن وُجدت
+            $payload->commission_amount = is_numeric($commissionAmount) ? (float) $commissionAmount : null;
+
+            // إن كانت العمولة موجودة: اطرحها من المبلغ وحدّث amount
+            if ($payload->commission_amount !== null ) {
+
+                if ((float) $payload->amount > (float) $payload->commission_amount){
+                     $newAmount = (float) $payload->amount - (float) $payload->commission_amount;
+                    $payload->amount = $newAmount;
+                }              
+                 else {
+                    
+                    // أضف تحذيرًا تشخيصيًا (اختياري)
+                    $payload->warnings[] = 'E_COMMISSION_EXCEEDS_AMOUNT';
+                }
+
+                // (اختياري) تقريب خانتين:
+                // $newAmount = round($newAmount, 2);
+
+              
+            }
+        } 
+
+        // ====== Fallback المرحلة الثانية (currency_id = 0) ======
+if (
+    $payload->commission_deducted === 1
+    && ($payload->commission_amount === null) // لم نجد عمولة مباشرة
+    && $payload->currency !== null
+    && $payload->amount !== null
+    && $payload->amount > 0
+    && $ctx->entity_id
+    && $ctx->chatId
+    && trim((string)$payload->currency) === 'ريال يمني' // شرط عدم الخصم لغير العملية اليمنية
+) {
+    $fb = Queries::resolveCommissionForTransferGlobal(
+        (int) $ctx->entity_id,
+        (string) $ctx->chatId,
+        (string) $payload->currency,
+        (float) $payload->amount
+    );
+
+        //     Log::channel('inbound')->info('transfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.data', [
+        //     'amount'         => $fb,
+            
+        // ]);
+    if (is_array($fb) && isset($fb['commission_amount_input'])) {
+        $payload->commission_amount = (float) $fb['commission_amount_input'];
+
+        if ((float)$payload->commission_amount >= 0) {
+            if ((float)$payload->amount > (float)$payload->commission_amount) {
+                $payload->amount = (float)$payload->amount - (float)$payload->commission_amount;
+            } else {
+                $payload->warnings[] = 'E_COMMISSION_EXCEEDS_AMOUNT';
+            }
+        }
+    }
+}
+
+// ====== المرحلة 3: قواعد عمومية للمجموعات (group_jid='0') + عملة محددة ======
+if (
+    $payload->commission_deducted === 1
+    && $payload->commission_amount === null
+    && $payload->currency !== null
+    && $payload->amount !== null
+    && $payload->amount > 0
+    && $ctx->entity_id
+    && $ctx->chatId
+) {
+    $commissionAmount3 = Queries::resolveCommissionForTransferGroupZero(
+        (int) $ctx->entity_id,
+        (string) $ctx->chatId,
+        (string) $payload->currency,
+        (float) $payload->amount,
+         $payload->transfer_type
+    );
+
+
+    if (is_numeric($commissionAmount3)) {
+        $payload->commission_amount = (float) $commissionAmount3;
+
+        if ((float)$payload->amount > (float)$payload->commission_amount) {
+            $payload->amount = (float)$payload->amount - (float)$payload->commission_amount;
+        } else {
+            $payload->warnings[] = 'E_COMMISSION_EXCEEDS_AMOUNT';
+        }
+    }
+}
+
+// ====== المرحلة 4: قواعد عمومية للمجموعات (group_jid='0') + لكلّ العملات (currency_id=0) ======
+if (
+    $payload->commission_deducted === 1
+    && $payload->commission_amount === null
+    && $payload->currency !== null
+    && $payload->amount !== null
+    && $payload->amount > 0
+    && $ctx->entity_id
+    && $ctx->chatId
+    && trim((string)$payload->currency) === 'ريال يمني' // شرط عدم الخصم لغير العملية اليمنية
+
+) {
+    $fb4 = Queries::resolveCommissionForTransferGlobalGroupZero(
+        (int) $ctx->entity_id,
+        (string) $ctx->chatId,
+        (string) $payload->currency,
+        (float) $payload->amount,
+         $payload->transfer_type
+    );
+
+    if (is_array($fb4) && isset($fb4['commission_amount_input'])) {
+        $payload->commission_amount = (float) $fb4['commission_amount_input'];
+
+        if ((float)$payload->amount > (float)$payload->commission_amount) {
+            $payload->amount = (float)$payload->amount - (float)$payload->commission_amount;
+        } else {
+            $payload->warnings[] = 'E_COMMISSION_EXCEEDS_AMOUNT';
+        }
+    }
+}
+
+
+
+
+    if($payload->commission_amount === null || trim((string) $payload->commission_amount) === '' ){
+
+        // شرط مؤقت لاجل العملات اغير يمنية
+        if (trim((string)$payload->currency) !== 'ريال يمني'){
+            $payload->commission_amount = 0;
+            $payload->commission_deducted = 0;
+              return  new TransferResult(
+                    data: $payload,
+                    message: "*عزيزي العميل، تم استقبال طلبك بنجاح، جاري التحقق من الرصيد وتنفيذ العملية تلقائيًا 🔄*"
+                );
+        }
+
+         WhatsTransferError::create([
+            'entity_id' => $ctx->entity_id,
+            'original_message' => $ctx->text,
+            'reject_reason' => self::plainDb(ErrorsMessage::$CommissionAmountError),
+            'message_source' => 1,
+         ]);
+        return  new TransferResult(
+                data: null,
+                message: ErrorsMessage::$CommissionAmountError
+            );
+        }
+
+    return  new TransferResult(
+                    data: $payload,
+                    message: "*عزيزي العميل، تم استقبال طلبك بنجاح، جاري التحقق من الرصيد وتنفيذ العملية تلقائيًا 🔄*"
+                );
+        
     }
 
     /* ================= Helpers ================= */

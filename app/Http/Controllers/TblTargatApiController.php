@@ -8,6 +8,7 @@ use App\Models\ComparisonType;
 use App\Models\Currency;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -18,7 +19,6 @@ class TblTargatApiController extends Controller
 
     protected function entityIdForUser($user): int
     {
-        // عدّل حسب نظامك إن كان عندك entity_id صريح على المستخدم
         return (int) ($user->current_team_id ?? $user->id);
     }
 
@@ -77,9 +77,8 @@ class TblTargatApiController extends Controller
         $group = $r->relationLoaded('waGroup') ? $r->waGroup : null;
         $ctype = $r->relationLoaded('comparisonType') ? $r->comparisonType : null;
 
-        // 👈 استخدم العلاقة الجديدة currencyRel بدلًا من currency
         $currRel  = $r->relationLoaded('currencyRel') ? $r->getRelation('currencyRel') : null;
-        $currName = $r->all_currencies ? null : ($currRel?->currencie_name ?? $r->getAttribute('currency')); // fallback للنص القديم لو موجود
+        $currName = $r->all_currencies ? null : ($currRel?->currencie_name ?? $r->getAttribute('currency'));
 
         return [
             'id'                 => $r->id,
@@ -107,14 +106,13 @@ class TblTargatApiController extends Controller
             'amount_max'         => $r->amount_max,
             'amount_rule_label'  => $this->amountRuleLabel($ctype?->code, $r->amount, $r->amount_max),
 
-            // الحساب النصي انتهى استخدامه — نعيده للتوافق فقط (null دائمًا في النظام الجديد)
             'targatname'         => $r->targatname,
             'all_accounts'       => (bool) $r->all_accounts,
 
             'all_currencies'     => (bool) ($r->all_currencies ?? false),
             'currency_id'        => $r->currency_id,
-            'currency_name'      => $currName,                 // اسم العملة من العلاقة
-            'currency'           => $r->getAttribute('currency'), // نص قديم للتوافق
+            'currency_name'      => $currName,
+            'currency'           => $r->getAttribute('currency'),
 
             'original_party'     => $r->original_party,
             'alternate_party'    => $r->alternate_party,
@@ -127,39 +125,47 @@ class TblTargatApiController extends Controller
     {
         $eid = $this->entityIdForUser($r->user());
 
-        // 1) تطبيع الفلاجز
+        // تطبيع الفلاجز
+        $allAcc = $r->boolean('all_accounts');
+        $allCur = $r->boolean('all_currencies');
+
         $r->merge([
-            'all_accounts'   => $r->boolean('all_accounts'),
-            'all_currencies' => $r->boolean('all_currencies'),
+            'all_accounts'   => $allAcc,
+            'all_currencies' => $allCur,
         ]);
 
-        // 2) قواعد عامة (بدون إلزام targatname نهائيًا)
+        // إسقاط الحقول المتعارضة قبل التحقق
+        if ($allAcc) {
+            $r->merge(['wa_group_id' => null]);
+        }
+        if ($allCur) {
+            $r->merge(['currency_id' => null, 'currency' => null]);
+        }
+
+        // قواعد التحقق
         $data = $r->validate([
-            // المجموعة مطلوبة فقط إذا لم نفعل "كافة المجموعات"
             'wa_group_id'        => [
+                'exclude_if:all_accounts,true',
                 Rule::requiredIf(fn () => ! $r->boolean('all_accounts')),
                 'nullable','integer',
-                // لو تحب تقييدها بالكيان الحالي:
                 Rule::exists((new WhatsGroupLink)->getTable(), 'id')->where(fn($q) => $q->where('entity_id', $eid)),
             ],
-
             'operation_type'     => ['required', 'string', 'max:50'],
             'comparison_type_id' => ['required', 'integer', Rule::exists((new ComparisonType)->getTable(),'id')],
             'amount'             => ['required','numeric','min:0'],
             'amount_max'         => ['nullable','numeric','min:0'],
 
-            // انتهى استخدامه — لا نلزمه أبدًا
             'targatname'         => ['nullable','string','max:255'],
-
             'all_accounts'       => ['sometimes','boolean'],
 
-            // العملة: إما ID (العلاقة الجديدة) أو النص القديم — أو لا شيء إذا كافة العملات
             'currency_id'        => [
+                'exclude_if:all_currencies,true',
                 'nullable','integer',
                 Rule::exists((new Currency)->getTable(),'id')->where(fn($q) => $q->where('entity_id', $eid)),
                 Rule::requiredIf(fn () => ! $r->boolean('all_currencies') && ! $r->filled('currency')),
             ],
             'currency'           => [
+                'exclude_if:all_currencies,true',
                 'nullable','string','max:100',
                 Rule::requiredIf(fn () => ! $r->boolean('all_currencies') && ! $r->filled('currency_id')),
             ],
@@ -169,7 +175,7 @@ class TblTargatApiController extends Controller
             'alternate_party'    => ['nullable','string','max:255'],
         ]);
 
-        // 3) منطق نوع المقارنة
+        // منطق نوع المقارنة
         $ctype = ComparisonType::find($data['comparison_type_id']);
         if (! $ctype) {
             throw ValidationException::withMessages(['comparison_type_id' => 'نوع المقارنة غير موجود.']);
@@ -186,20 +192,19 @@ class TblTargatApiController extends Controller
             $data['amount_max'] = null;
         }
 
-        // 4) محاذاة حسب "كافة ..."
-        if (!empty($data['all_accounts'])) {
-            $data['wa_group_id'] = null; // نخزن null ليمثل كافة المجموعات
-            $data['targatname']  = null; // لا نستخدمه نهائياً
+        // محاذاة نهائية حسب "كافة ..."
+        if ($allAcc) {
+            $data['wa_group_id'] = null;
+            $data['targatname']  = null;
         }
-
-        if (!empty($data['all_currencies'])) {
+        if ($allCur) {
             $data['currency_id'] = null;
             $data['currency']    = null;
         } else {
             if (!empty($data['currency_id'])) {
-                $data['currency'] = null; // اعتمد على العلاقة فقط
+                $data['currency'] = null;
             } elseif (!empty($data['currency'])) {
-                $data['currency_id'] = null; // توافق قديم
+                $data['currency_id'] = null;
             }
         }
 
@@ -208,10 +213,20 @@ class TblTargatApiController extends Controller
 
     private function groupBelongsToEntity(int $entityId, ?int $groupId): bool
     {
-        if (!$groupId) return true; // لو null (كافة المجموعات) نعتبره صحيح هنا
+        if (!$groupId) return true; // كافة المجموعات
         return WhatsGroupLink::where('id', $groupId)->where('entity_id', $entityId)->exists();
     }
 
+    /**
+     * ✅ التفرد الآن يشمل:
+     * - نطاق المجموعة/كافة المجموعات
+     * - نوع العملية
+     * - نطاق العملة/كافة العملات
+     * - نوع المقارنة comparison_type_id
+     * - المبالغ: amount و amount_max (إن وُجد)
+     *
+     * بالتالي: اختلاف أي رقم => يسمح بالإضافة. تطابق جميعها => يمنع التكرار.
+     */
     private function checkUniqueness(int $entityId, array $data, ?int $ignoreId = null): ?string
     {
         $idRule = fn (Builder $q) => $ignoreId ? $q->where('id', '!=', $ignoreId) : $q;
@@ -219,39 +234,46 @@ class TblTargatApiController extends Controller
         $allAcc = !empty($data['all_accounts']);
         $allCur = !empty($data['all_currencies']);
 
-        $q = TblTargat::where('entity_id', $entityId)
-            ->when(array_key_exists('wa_group_id', $data), fn($qq) => $qq->whereNull('wa_group_id'), fn($qq) => $qq)
-            ->tap($idRule);
+        $q = TblTargat::where('entity_id', $entityId)->tap($idRule);
 
-        // ربط group: null لكافة المجموعات — أو ID لمجموعة محددة
+        // المجموعة / كافة المجموعات
         if ($allAcc) {
             $q->whereNull('wa_group_id');
         } else {
-            $q->where('wa_group_id', $data['wa_group_id']);
+            $q->where('wa_group_id', $data['wa_group_id'] ?? null);
         }
 
         // نوع العملية
         $q->where('operation_type', $data['operation_type']);
 
-        // العملة
+        // نطاق العملة
         if ($allCur) {
             $q->where('all_currencies', true);
         } else {
             $q->where('all_currencies', false);
             if (!empty($data['currency_id'])) {
                 $q->where('currency_id', $data['currency_id']);
+            } elseif (!empty($data['currency'])) {
+                $q->where('currency', $data['currency']);
             } else {
-                $q->where('currency', $data['currency']); // توافق قديم
+                $q->whereNull('currency_id')->whereNull('currency');
             }
         }
 
-        // الحساب النصي انتهى — لا ندخله ضمن التفرد
+        // نوع المقارنة
+        $q->where('comparison_type_id', $data['comparison_type_id']);
 
-        if ($q->exists()) {
-            return 'يوجد سجل مطابق (المجموعة/نوع العملية/العملة).';
+        // المبالغ — التطابق التام فقط يُعدّ مكررًا
+        $q->where('amount', $data['amount']);
+        if (array_key_exists('amount_max', $data) && $data['amount_max'] !== null) {
+            $q->where('amount_max', $data['amount_max']);
+        } else {
+            $q->whereNull('amount_max');
         }
 
-        return null;
+        return $q->exists()
+            ? 'يوجد سجل مطابق بنفس الأرقام (المجموعة/العملة/نوع العملية/نوع المقارنة/المبالغ).'
+            : null;
     }
 
     private function findOwned($user, $id): ?TblTargat
@@ -260,30 +282,43 @@ class TblTargatApiController extends Controller
         return TblTargat::where('entity_id', $eid)->find($id);
     }
 
+    private function idemKey(Request $r): ?string
+    {
+        $k = trim((string) ($r->header('Idempotency-Key') ?? ''));
+        return $k === '' ? null : $k;
+    }
+
     /* ========= Comparison Types ========= */
 
     public function comparisonTypes(Request $r)
     {
-        $rows = ComparisonType::orderBy('sort_order')
-            ->get(['id','code','label_ar','label_en','sort_order'])
-            ->values();
+        $rows = Cache::remember('cmp-types:v1', 300, function () {
+            return ComparisonType::orderBy('sort_order')
+                ->get(['id','code','label_ar','label_en','sort_order'])
+                ->values();
+        });
 
         return $this->ok(['current_page' => 1, 'data' => $rows]);
     }
 
     public function comparisonTypeOptions(Request $r)
     {
-        $rows = ComparisonType::orderBy('sort_order')
-            ->get(['id','label_ar'])
-            ->map(fn ($c) => ['id' => $c->id, 'name' => $c->label_ar])
-            ->values();
+        $rows = Cache::remember('cmp-types:opts:v1', 300, function () {
+            return ComparisonType::orderBy('sort_order')
+                ->get(['id','label_ar'])
+                ->map(fn ($c) => ['id' => $c->id, 'name' => $c->label_ar])
+                ->values();
+        });
 
         return $this->ok(['current_page' => 1, 'data' => $rows]);
     }
 
     public function comparisonTypeSelect(Request $r)
     {
-        $pairs = ComparisonType::orderBy('sort_order')->pluck('label_ar', 'id');
+        $pairs = Cache::remember('cmp-types:select:v1', 300, function () {
+            return ComparisonType::orderBy('sort_order')->pluck('label_ar', 'id');
+        });
+
         return $this->ok(['current_page' => 1, 'data' => $pairs]);
     }
 
@@ -294,6 +329,10 @@ class TblTargatApiController extends Controller
         try {
             $eid = $this->entityIdForUser($r->user());
 
+            if (TblTargat::where('entity_id', $eid)->limit(1)->count() === 0) {
+                return $this->ok(['current_page' => 1, 'data' => []], 'لا توجد سجلات');
+            }
+
             $sort = $r->input('sort', 'id');
             $dir  = $r->input('dir', 'desc');
             $per  = (int) $r->input('per_page', 50);
@@ -302,7 +341,6 @@ class TblTargatApiController extends Controller
             $q = TblTargat::with([
                     'waGroup:id,display_name,account_name,currency',
                     'comparisonType:id,code,label_ar,label_en,sort_order',
-                    // 👈 العلاقة الصحيحة
                     'currencyRel:id,currencie_name',
                 ])
                 ->where('entity_id', $eid)
@@ -343,7 +381,6 @@ class TblTargatApiController extends Controller
         $eid  = $this->entityIdForUser($r->user());
         $data = $this->validated($r);
 
-        // تحقق من ملكية المجموعة فقط إذا تم إرسالها
         if (! $this->groupBelongsToEntity($eid, $data['wa_group_id'] ?? null)) {
             return $this->fail('المجموعة المحددة لا تتبع نفس الجهة (entity).', 422);
         }
@@ -351,8 +388,33 @@ class TblTargatApiController extends Controller
         $err = $this->checkUniqueness($eid, $data);
         if ($err) return $this->fail($err, 422);
 
+        // Idempotency
+        $idem = $this->idemKey($r);
+        if ($idem) {
+            $cacheKey = "idem:tbltargat:{$eid}:{$idem}";
+            if ($existingId = Cache::get($cacheKey)) {
+                $row = $this->findOwned($r->user(), (int)$existingId);
+                if ($row) {
+                    $row->load(
+                        'waGroup:id,display_name,account_name,currency',
+                        'comparisonType:id,code,label_ar,label_en,sort_order',
+                        'currencyRel:id,currencie_name'
+                    );
+                    return $this->ok(
+                        $this->pagePayload(collect([$this->serialize($row)])),
+                        'تمت معالجة الطلب سابقًا — أعيدت نفس النتيجة'
+                    );
+                }
+            }
+        }
+
         try {
             $row = TblTargat::create(array_merge($data, ['entity_id' => $eid]));
+
+            if ($idem ?? false) {
+                Cache::put("idem:tbltargat:{$eid}:{$idem}", $row->id, now()->addMinutes(10));
+            }
+
             $row->load(
                 'waGroup:id,display_name,account_name,currency',
                 'comparisonType:id,code,label_ar,label_en,sort_order',
@@ -416,54 +478,59 @@ class TblTargatApiController extends Controller
     {
         $eid = $this->entityIdForUser($r->user());
 
-        $rows = WhatsGroupLink::where('entity_id', $eid)
-            ->orderBy('display_name')
-            ->get(['id','display_name','account_name','currency'])
-            ->map(fn ($g) => [
-                'id'           => $g->id,
-                'display_name' => $g->display_name,
-                'account_name' => $g->account_name,
-                'currency'     => $g->currency,
-            ])->values();
+        $rows = Cache::remember("groups:e{$eid}:v1", 120, function () use ($eid) {
+            return WhatsGroupLink::where('entity_id', $eid)
+                ->orderBy('display_name')
+                ->get(['id','display_name','account_name','currency'])
+                ->map(fn ($g) => [
+                    'id'           => $g->id,
+                    'display_name' => $g->display_name,
+                    'account_name' => $g->account_name,
+                    'currency'     => $g->currency,
+                ])->values();
+        });
 
         return $this->ok(['current_page' => 1, 'data' => $rows]);
     }
 
-    // قديم - أبقيته لو واجهات قديمة تحتاجه
     public function accountOptions(Request $r)
     {
         $eid = $this->entityIdForUser($r->user());
         $gid = (int) $r->input('wa_group_id');
 
-        $q = WhatsGroupLink::where('entity_id', $eid)
-            ->whereNotNull('account_name')->where('account_name','!=','');
+        $key = "accopts:e{$eid}:g{$gid}:v1";
+        $list = Cache::remember($key, 120, function () use ($eid, $gid) {
+            $q = WhatsGroupLink::where('entity_id', $eid)
+                ->whereNotNull('account_name')->where('account_name','!=','');
 
-        if ($gid) $q->where('id', $gid);
+            if ($gid) $q->where('id', $gid);
 
-        $list = $q->distinct()->orderBy('account_name')->limit(200)->pluck('account_name');
+            return $q->distinct()->orderBy('account_name')->limit(200)->pluck('account_name')->values();
+        });
 
-        return $this->ok(['current_page' => 1, 'data' => $list->values()]);
+        return $this->ok(['current_page' => 1, 'data' => $list]);
     }
 
-    // قديم - عملات من جدول المجموعات (للتوافق)
     public function currencyOptions(Request $r)
     {
         $eid = $this->entityIdForUser($r->user());
         $gid = (int) $r->input('wa_group_id');
 
-        $q = WhatsGroupLink::where('entity_id', $eid)
-            ->whereNotNull('currency')->where('currency','!=','');
+        $key = "curopts:e{$eid}:g{$gid}:v1";
+        $list = Cache::remember($key, 120, function () use ($eid, $gid) {
+            $q = WhatsGroupLink::where('entity_id', $eid)
+                ->whereNotNull('currency')->where('currency','!=','');
 
-        if ($gid) $q->where('id', $gid);
+            if ($gid) $q->where('id', $gid);
 
-        $list = $q->distinct()->orderBy('currency')->limit(200)->pluck('currency');
+            return $q->distinct()->orderBy('currency')->limit(200)->pluck('currency')->values();
+        });
 
-        return $this->ok(['current_page' => 1, 'data' => $list->values()]);
+        return $this->ok(['current_page' => 1, 'data' => $list]);
     }
 
     /* ========= NEW: إدارة العملات من جدول currencies ========= */
 
-    // GET /api/auth/wa/currencies?search=ريال&per=50
     public function currencies(Request $r)
     {
         $eid = $this->entityIdForUser($r->user());
@@ -486,7 +553,7 @@ class TblTargatApiController extends Controller
             'data'         => $data,
         ]);
     }
-     
+
     public function currencyStore(Request $r)
     {
         $eid = $this->entityIdForUser($r->user());
@@ -495,7 +562,6 @@ class TblTargatApiController extends Controller
         ]);
 
         try {
-            // منع التكرار داخل الكيان
             $existingId = Currency::where('entity_id', $eid)
                 ->where('currencie_name', $data['currencie_name'])
                 ->value('id');
@@ -510,7 +576,6 @@ class TblTargatApiController extends Controller
         }
     }
 
-    // PUT /api/auth/wa/currencies/{id}  { "currencie_name": "اسم جديد" }
     public function currencyUpdate(Request $r, int $id)
     {
         $eid = $this->entityIdForUser($r->user());
@@ -539,7 +604,6 @@ class TblTargatApiController extends Controller
         }
     }
 
-    // DELETE /api/auth/wa/currencies/{id}
     public function currencyDestroy(Request $r, int $id)
     {
         $eid = $this->entityIdForUser($r->user());

@@ -9,7 +9,6 @@ use Filament\Navigation\NavigationGroup;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Widgets;
-
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -27,10 +26,9 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
 
-            // صفحة الدخول الافتراضية
+            ->authGuard('web') // ✅ مهم: حارس الأدمن
             ->login()
 
-            // تحويل الهوم مباشرة إلى "إدارة الطلبات"
             ->homeUrl(fn () => \App\Filament\Resources\ModuleRequestAdminResource::getUrl())
 
             ->brandName('انتشار سوفت | Intishar Soft')
@@ -38,23 +36,25 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogoHeight('4rem')
             ->favicon(asset('images/intisharsoft-favicon.svg'))
 
-            // ✅ فعل الاكتشاف تلقائياً لكل الموارد والصفحات والكلاسترز
+            // ✅ اكتشاف الموارد فقط
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
-            ->discoverClusters(in:  app_path('Filament/Clusters'),  for: 'App\\Filament\\Clusters')
+
+            // ⛔️ لا تكتشف Clusters تلقائيًا
+            // ->discoverClusters(in:  app_path('Filament/Clusters'),  for: 'App\\Filament\\Clusters')
+
             ->discoverPages(in:      app_path('Filament/Pages'),     for: 'App\\Filament\\Pages')
 
-            // يمكنك ترتيب مجموعات التنقل (اختياري) حسب اللي تحب يطلع في القائمة اليسرى
             ->navigationGroups([
                 NavigationGroup::make()->label('إدارة الطلبات'),
                 NavigationGroup::make()->label('المخازن'),
                 NavigationGroup::make()->label('العيادات'),
                 NavigationGroup::make()->label('القاعات'),
                 NavigationGroup::make()->label('دكتوري'),
-                NavigationGroup::make()->label('السفـرات'), // أو أي مسمى عندك
-                NavigationGroup::make()->label('إعدادات'),  // اختياري
+                NavigationGroup::make()->label('السفـرات'),
+                NavigationGroup::make()->label('إعدادات'),
             ])
 
-            // ممكن تضيف موارد يدوية إضافية (خارج مجلد Resources) لو عندك
+            // ✅ موارد محددة
             ->resources([
                 \App\Filament\Resources\ModuleRequestAdminResource::class,
             ])

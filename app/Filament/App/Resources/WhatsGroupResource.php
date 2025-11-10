@@ -32,7 +32,7 @@ use Filament\Forms\Get;
 class WhatsGroupResource extends Resource
 {
     protected static ?string $model = WhatsGroupLink::class;
-    protected static ?string $navigationGroup = 'حوالات العملاء واتس اب';
+ protected static ?string $navigationGroup = '💬 تهيئة رسائل واتس اب';
     protected static ?string $navigationIcon  = 'heroicon-o-chat-bubble-left-right';
     protected static ?int    $navigationSort  = 2;
 
@@ -71,9 +71,9 @@ class WhatsGroupResource extends Resource
         return (bool) $tenant?->hasModuleAccess(\App\Enums\SystemModule::WHATSAPP_TRANSFERS);
     }
 
-    public static function getNavigationLabel(): string { return 'ربط واتساب'; }
-    public static function getPluralLabel(): string      { return 'ربط واتساب'; }
-    public static function getLabel(): string            { return 'ربط واتساب'; }
+    public static function getNavigationLabel(): string { return 'ربط واتساب بستخدم QR'; }
+    public static function getPluralLabel(): string      { return 'ربط واتساب بستخدم QR'; }
+    public static function getLabel(): string            { return 'ربط واتساب بستخدم QR'; }
     public static function canCreate(): bool             { return false; }
 
     public static function getEloquentQuery(): Builder
@@ -170,74 +170,160 @@ class WhatsGroupResource extends Resource
         }
     }
 
-    private static function normalizeRaw(string $raw): string
-    {
-        $u = strtoupper(str_replace(['-', ' ', '_'], '', $raw));
-        if ($u === '') return '';
-        if (str_contains($u, 'QR') || str_contains($u, 'SCAN')) return 'QR_READY';
-        if ($u === 'SUCCESSCHAT') return 'LINKED';
-        if ($u === 'READY' || $u === 'LINKED' || $u === 'SYNCED'
-            || str_contains($u, 'SUCCESS') || str_contains($u, 'CONNECTED')) return 'LINKED';
-        if (str_contains($u, 'ERROR') || str_contains($u, 'FAILED') || str_contains($u, 'FAIL')) return 'ERROR';
-        if (str_contains($u, 'DELETED') || str_contains($u, 'REMOVED') || str_contains($u, 'NOTFOUND')) return 'DELETED';
-        return 'LAUNCHING';
-    }
+    private static function isUnreachable(mixed $raw): bool
+{
+    // لا يوجد رد إطلاقًا
+    if ($raw === null) return true;
 
-    private static function sessionStates(): array
-    {
-        try {
-            $t = static::providerTriple();
-            if (!$t) return ['raw' => '', 'norm' => '', 'ok' => false];
-            [$prov, $session, $token] = $t;
+    // نص فارغ = فشل وصول
+    if (is_string($raw) && trim($raw) === '') return true;
 
-            $raw = (string) ($prov->status($session, $token) ?? '');
-            static::safeLog('info', 'WA status snapshot', ['raw' => $raw, 'session' => $session]);
-            return ['raw' => $raw, 'norm' => static::normalizeRaw($raw), 'ok' => true];
-        } catch (\Throwable $e) {
-            static::safeLog('error', 'sessionStates failed', ['error' => $e->getMessage()]);
-            return ['raw' => '', 'norm' => '', 'ok' => false];
+    // مصفوفة بها رسالة خطأ "شبكيّة" مألوفة
+    if (is_array($raw)) {
+        $err = '';
+        if (isset($raw['error'])) $err = (string)$raw['error'];
+        elseif (isset($raw['message'])) $err = (string)$raw['message'];
+        $u = strtoupper($err);
+
+        if ($u !== '' && preg_match(
+            '/(ECONNREFUSED|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|TIMEDOUT|TIMEOUT|NETWORK|CONNECTION\s*REFUSED|COULD\s*NOT\s*RESOLVE|FAILED\s*TO\s*CONNECT|FETCH\s*FAILED|CURL\s*ERROR)/i',
+            $err
+        )) {
+            return true;
+        }
+
+        // لو لا يوجد status/code إطلاقًا ومع ذلك في حقل error عام
+        if (!isset($raw['status']) && !isset($raw['code']) && $err !== '') {
+            return true;
         }
     }
+
+    // نصوص أخطاء شبكيّة شائعة
+    if (is_string($raw)) {
+        $u = strtoupper($raw);
+        if (preg_match(
+            '/(ECONNREFUSED|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|TIMEDOUT|TIMEOUT|NETWORK|CONNECTION\s*REFUSED|COULD\s*NOT\s*RESOLVE|FAILED\s*TO\s*CONNECT|FETCH\s*FAILED|CURL\s*ERROR)/i',
+            $raw
+        )) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+private static function parseStatusCode(mixed $raw): int
+{
+    // أرقام مباشرة
+    if (is_int($raw)) return $raw;
+    if (is_string($raw) && is_numeric($raw)) return (int) $raw;
+
+    // مصفوفة من المزود
+    if (is_array($raw)) {
+        if (isset($raw['status']) && is_numeric($raw['status'])) return (int) $raw['status'];
+        if (isset($raw['code'])   && is_numeric($raw['code']))   return (int) $raw['code'];
+    }
+
+    // نصوص قديمة/حرة من المزود
+    if (is_string($raw)) {
+        $u = strtoupper(str_replace(['-', ' ', '_'], '', $raw));
+
+        if (str_contains($u, 'DELETED')) return 0; // جلسة محذوفة = غير متصل
+        if (str_contains($u, 'CONNECTED') || str_contains($u, 'SUCCESSCHAT') || str_contains($u, 'SUCCESS')) return 1;
+        if (str_contains($u, 'SCANNED') || str_contains($u, 'SCANOK')) return 4;
+        if (str_contains($u, 'QR') || str_contains($u, 'SCAN')) return 3;
+
+        // أي ERROR/FAIL من المزود (والاتصال به قائم) = الجلسة غير متصلة
+        if (str_contains($u, 'ERROR') || str_contains($u, 'FAIL') || str_contains($u, 'FAILED')) return 0;
+    }
+
+    // افتراضي: جاري الاتصال
+    return 2;
+}
+
+
+
+    private static function normalizeRaw(int $code): string
+{
+    return match ($code) {
+        -1 => 'فشل في الاتصال',
+         0 => 'لا يوجد اتصال',
+         1 => 'متصل',
+         2 => 'جاري الاتصال',
+         3 => 'البار كود جاهز للمسح',
+         4 => 'تم مسح البار كود',
+        default => 'لا يوجد اتصال',
+    };
+}
+
+
+private static function sessionStates(): array
+{
+    try {
+        $t = static::providerTriple();
+        if (!$t) {
+            return ['code' => -1, 'label' => static::normalizeRaw(-1), 'ok' => false];
+        }
+        [$prov, $session, $token] = $t;
+
+        $raw = $prov->status($session, $token);
+
+        // ⬅️ هنا نتحقق أولًا: هل المزوّد غير قابل للوصول؟
+        if (static::isUnreachable($raw)) {
+            return ['code' => -1, 'label' => static::normalizeRaw(-1), 'ok' => false];
+        }
+
+        $code  = static::parseStatusCode($raw);
+        $label = static::normalizeRaw($code);
+
+        static::safeLog('info', 'WA status snapshot', [
+            'raw'     => is_scalar($raw) ? (string)$raw : json_encode($raw, JSON_UNESCAPED_UNICODE),
+            'code'    => $code,
+            'label'   => $label,
+            'session' => $session,
+        ]);
+
+        return ['code' => $code, 'label' => $label, 'ok' => true];
+    } catch (\Throwable $e) {
+        static::safeLog('error', 'sessionStates failed', ['error' => $e->getMessage()]);
+        return ['code' => -1, 'label' => static::normalizeRaw(-1), 'ok' => false];
+    }
+}
+
+
+
 
     /** كاش سريع (5 ثواني) يمنع الاتصال الخارجي في كل طلب ويعمل حتى لو تعطّل المزود */
-    private static function sessionStatesCached(): array
-    {
-        // كاش داخل نفس الطلب أولاً
-        $now = time();
-        if (($now - static::$_stateCache['ts']) <= self::STATE_TTL) {
+private static function sessionStatesCached(): array
+{
+    $now = time();
+    if (($now - static::$_stateCache['ts']) <= self::STATE_TTL && isset(static::$_stateCache['value']['code'])) {
+        return static::$_stateCache['value'];
+    }
+
+    try {
+        $t = static::providerTriple();
+        $session = $t[1] ?? '__no_session__';
+        $key = 'wa:status:' . $session;
+
+        // ❗️اعتمد لقطة واحدة موحّدة من sessionStates()
+        $val = Cache::remember($key, 5, fn () => static::sessionStates());
+
+        static::$_stateCache = ['value' => $val, 'ts' => time()];
+        return $val;
+    } catch (\Throwable $e) {
+        static::safeLog('error', 'sessionStatesCached failed', ['error' => $e->getMessage()]);
+        if (($now - static::$_stateCache['ts']) <= self::STATE_TTL && isset(static::$_stateCache['value']['code'])) {
             return static::$_stateCache['value'];
         }
-
-        try {
-            $t = static::providerTriple();
-            if (!$t) {
-                $val = ['raw' => '', 'norm' => '', 'ok' => false];
-                static::$_stateCache = ['value' => $val, 'ts' => $now];
-                return $val;
-            }
-            [$prov, $session, $token] = $t;
-
-            $key = 'wa:status:' . $session;
-
-            $val = Cache::remember($key, 5, function () use ($prov, $session, $token) {
-                $raw = (string) ($prov->status($session, $token) ?? '');
-                static::safeLog('info', 'WA status snapshot', ['raw' => $raw, 'session' => $session]);
-                return ['raw' => $raw, 'norm' => static::normalizeRaw($raw), 'ok' => true];
-            });
-
-            static::$_stateCache = ['value' => $val, 'ts' => time()];
-            return $val;
-        } catch (\Throwable $e) {
-            static::safeLog('error', 'sessionStatesCached failed', ['error' => $e->getMessage()]);
-            // رجوع للسلوك السابق داخل الطلب
-            if (($now - static::$_stateCache['ts']) <= self::STATE_TTL) {
-                return static::$_stateCache['value'];
-            }
-            $val = static::sessionStates();
-            static::$_stateCache = ['value' => $val, 'ts' => time()];
-            return $val;
-        }
+        $val = static::sessionStates(); // فالـباك موحّد
+        static::$_stateCache = ['value' => $val, 'ts' => time()];
+        return $val;
     }
+}
+
+
+
 
     /* ===== أسماء/أرقام الأعضاء ===== */
 
@@ -370,19 +456,29 @@ class WhatsGroupResource extends Resource
 
             ->headerActions([
                 Tables\Actions\Action::make('session_status')
-                    ->label(fn () => 'الحالة: ' . ((static::sessionStatesCached()['norm'] ?? '') ?: '—'))
-                    ->icon(fn () => match (static::sessionStatesCached()['norm'] ?? '') {
-                        'LINKED'   => 'heroicon-o-signal',
-                        'QR_READY' => 'heroicon-o-qr-code',
-                        'ERROR'    => 'heroicon-o-exclamation-triangle',
-                        default    => 'heroicon-o-clock',
+                    ->label(fn () => 'الحالة: ' . (static::sessionStatesCached()['label'] ?? '—'))
+                    ->icon(function () {
+                        $code = (int) (static::sessionStatesCached()['code'] ?? 0);
+                        return match ($code) {
+                            1 => 'heroicon-o-signal',          // متصل
+                            3 => 'heroicon-o-qr-code',         // QR جاهز
+                            4 => 'heroicon-o-check-circle',    // تم المسح
+                            -1 => 'heroicon-o-exclamation-triangle', // خطأ
+                            2 => 'heroicon-o-clock',           // جاري الاتصال
+                            default => 'heroicon-o-clock',
+                        };
                     })
-                    ->color(fn () => match (static::sessionStatesCached()['norm'] ?? '') {
-                        'LINKED'   => 'success',
-                        'QR_READY' => 'info',
-                        'ERROR'    => 'danger',
-                        default    => 'gray',
+                    ->color(function () {
+                        $code = (int) (static::sessionStatesCached()['code'] ?? 0);
+                        return match ($code) {
+                            1 => 'success',
+                            3,4 => 'info',
+                            -1 => 'danger',
+                            2 => 'warning',
+                            default => 'gray',
+                        };
                     })
+
                     ->disabled()
                     ->extraAttributes(['wire:poll.6s' => ''])
                     ->button(),
@@ -390,7 +486,7 @@ class WhatsGroupResource extends Resource
                 Tables\Actions\Action::make('sync_session')
                     ->label('اتصال / تحديث')
                     ->icon('heroicon-o-sparkles')
-                    ->visible(fn () => (static::sessionStatesCached()['norm'] ?? '') !== 'LINKED')
+                    ->visible(fn () => in_array((int)(static::sessionStatesCached()['code'] ?? 0), [0, -1], true))
                     ->action(function () {
                         try {
                             $t = static::providerTriple();
@@ -401,37 +497,43 @@ class WhatsGroupResource extends Resource
                             $prov->createSession('e_'.$entityNum, 'wa_'.$waNum, $session, $token);
                             static::upsertSessionRow($entityNum, $session, false);
 
-                            $raw  = (string) ($prov->status($session, $token) ?? '');
-                            $norm = static::normalizeRaw($raw);
+                            $raw   = $prov->status($session, $token);       // اتركه كما هو (قد يكون int أو نص أو مصفوفة)
+                            $code  = static::parseStatusCode($raw);         // يحوّله إلى كود رقمي -1..4
+                            $label = static::normalizeRaw($code);           // يرجّع العبارة العربية
+                            // (اختياري للتوافق الخلفي)
 
-                            if ($norm === 'LINKED' || stripos($raw, 'successChat') !== false) {
+
+                            if ($code === 1) { // متصل
                                 static::upsertSessionRow($entityNum, $session, true);
                                 Cache::forget('wa:status:' . $session);
-                                Notification::make()->title('تم الاتصال وحُفظت الجلسة')->success()->body($raw !== '' ? $raw : 'SUCCESS')->send();
-                                static::$_stateCache = ['value' => ['raw'=>$raw,'norm'=>'LINKED','ok'=>true], 'ts' => time()];
+                                Notification::make()->title('تم الاتصال وحُفظت الجلسة')->success()->body($label)->send();
+                                static::$_stateCache = ['value' => ['code'=>$code,'label'=>$label,'ok'=>true], 'ts' => time()];
                                 return;
                             }
 
-                            if ($norm === 'ERROR') {
+                            if ($code === -1) { // خطأ
                                 static::deleteSessionRow($session);
                                 Cache::forget('wa:status:' . $session);
-                                Notification::make()->title('حالة خطأ — حُذفت الجلسة من القاعدة')->danger()->body($raw !== '' ? $raw : 'ERROR')->send();
-                                static::$_stateCache = ['value' => ['raw'=>$raw,'norm'=>'ERROR','ok'=>true], 'ts' => time()];
+                                Notification::make()->title('حالة خطأ — حُذفت الجلسة من القاعدة')->danger()->body($label)->send();
+                                static::$_stateCache = ['value' => ['code'=>$code,'label'=>$label,'ok'=>true], 'ts' => time()];
                                 return;
                             }
 
-                            if ($norm === 'DELETED') {
+                            // إن رجع المزوّد نص "DELETED" صراحة
+                            if (is_string($raw) && stripos((string)$raw, 'DELETED') !== false) {
                                 $prov->deleteSession($session, $token);
                                 static::deleteSessionRow($session);
                                 Cache::forget('wa:status:' . $session);
                                 Notification::make()->title('حُذفت الجلسة')->success()->send();
-                                static::$_stateCache = ['value' => ['raw'=>$raw,'norm'=>'DELETED','ok'=>true], 'ts' => time()];
+                                static::$_stateCache = ['value' => ['code'=>0,'label'=>static::normalizeRaw(0),'ok'=>true], 'ts' => time()];
                                 return;
                             }
 
+                            // غير ذلك: اعتبرها قيد الإطلاق
                             Cache::forget('wa:status:' . $session);
-                            Notification::make()->title('قيد الإطلاق')->info()->body($raw !== '' ? $raw : 'LAUNCHING')->send();
-                            static::$_stateCache = ['value' => ['raw'=>$raw,'norm'=>'LAUNCHING','ok'=>true], 'ts' => time()];
+                            Notification::make()->title('قيد الإطلاق')->info()->body($label ?: 'جاري الاتصال')->send();
+                            static::$_stateCache = ['value' => ['code'=>$code,'label'=>$label,'ok'=>true], 'ts' => time()];
+
                         } catch (\Throwable $e) {
                             static::safeLog('error', 'WA connect/update failed', ['error' => $e->getMessage()]);
                             Notification::make()->title('فشل الاتصال')->danger()->body($e->getMessage())->send();
@@ -441,45 +543,84 @@ class WhatsGroupResource extends Resource
                 Tables\Actions\Action::make('show_qr')
                     ->label('عرض الباركود (QR)')
                     ->icon('heroicon-o-qr-code')
+                    ->visible(fn () => ((int)(static::sessionStatesCached()['code'] ?? 0)) === 3)
                     ->modalHeading('امسح الباركود من تطبيق واتساب')
                     ->modalWidth('4xl')
                     ->modalSubmitAction(false)
                     ->modalCancelActionLabel('إغلاق')
                     ->form([
-                        Placeholder::make('qr_view')
-                            ->label('')
-                            ->extraAttributes(['style' => 'min-height:320px', 'wire:poll.6s' => ''])
-                            ->content(function () {
-                                try {
-                                    $t = static::providerTriple();
-                                    if (!$t) return new HtmlString('<div style="padding:16px;text-align:center">غير متصل بالمزود.</div>');
-                                    [$prov,$session,$token] = $t;
+                       Placeholder::make('qr_view')
+    ->label('')
+    ->extraAttributes(['style' => 'min-height:320px', 'wire:poll.1000ms' => ''])
+    ->content(function () {
+        try {
+            $t = static::providerTriple();
+            if (!$t) return new HtmlString('<div style="padding:16px;text-align:center">غير متصل بالمزود.</div>');
+            [$prov,$session,$token] = $t;
 
-                                    $qr = $prov->qr($session, $token);
-                                    $statusText = (string)($qr['status'] ?? '—');
+            // نقرأ حالة QR والحالة العامة بدون كاش لتحديث أسرع
+            $qr          = $prov->qr($session, $token);
+            $qrStatusRaw = $qr['status'] ?? null;
+            $qrCode      = static::parseStatusCode($qrStatusRaw);
 
-                                    $wrap  = 'display:flex;align-items:center;justify-content:center;max-height:75vh;overflow:auto;padding:16px;';
-                                    $box   = 'background:#fff;padding:24px;border-radius:16px;box-shadow:0 0 0 1px #e5e7eb;';
-                                    $img   = 'display:block;width:min(520px,88vw);height:auto;image-rendering:pixelated;object-fit:contain;';
-                                    $pill  = 'display:inline-flex;align-items:center;gap:8px;background:#0ea5e9;color:#fff;border-radius:9999px;padding:6px 12px;font-size:12px;margin-bottom:12px;';
+            $rawStatus   = $prov->status($session, $token);
+            $statusCode  = static::parseStatusCode($rawStatus);
 
-                                    if (is_array($qr) && isset($qr['png']) && is_string($qr['png']) && $qr['png'] !== '') {
-                                        $src = 'data:image/png;base64,' . $qr['png'];
-                                        return new HtmlString('<div style="'.$wrap.'"><div style="'.$box.'"><div style="'.$pill.'">الحالة: ' . $statusText . '</div><img alt="QR" src="'.$src.'" style="'.$img.'"><div style="text-align:center;margin-top:12px;font-size:12px;color:#64748b">وجّه كاميرا واتساب لهذا الكود.</div></div></div>');
-                                    }
+            // ✅ عند الاتصال: لا نغلق النافذة تلقائيًا؛ نعرض رسالة وإرشاد بالضغط على "إغلاق"
+            if ($qrCode === 1 || $statusCode === 1) {
+                $box='background:#fff;padding:24px;border-radius:16px;box-shadow:0 0 0 1px #e5e7eb;text-align:center;';
+                $title='font-size:18px;font-weight:700;color:#16a34a;margin-bottom:6px;';
+                $subtitle='font-size:13px;color:#64748b;';
+                return new HtmlString(
+                    '<div style="display:flex;align-items:center;justify-content:center;max-height:75vh;overflow:auto;padding:16px;">' .
+                    '<div style="'.$box.'">' .
+                    '<div style="'.$title.'">تم الاتصال بنجاح ✅</div>' .
+                    '<div style="'.$subtitle.'">يمكنك الآن إغلاق النافذة بالضغط على زر «إغلاق».</div>' .
+                    '</div></div>'
+                );
+            }
 
-                                    if (is_array($qr) && isset($qr['raw']) && is_string($qr['raw']) && $qr['raw'] !== '') {
-                                        $encoded = rawurlencode($qr['raw']);
-                                        $remote = "https://api.qrserver.com/v1/create-qr-code/?size=440x440&margin=1&data={$encoded}&_t=" . time();
-                                        return new HtmlString('<div style="'.$wrap.'"><div style="'.$box.'"><div style="'.$pill.'">الحالة: ' . $statusText . '</div><img alt="QR" src="'.$remote.'" style="'.$img.'"><div style="text-align:center;margin-top:12px;font-size:12px;color:#64748b">وجّه كاميرا واتساب لهذا الكود.</div></div></div>');
-                                    }
+            // غير متصل بعد: اعرض QR
+            $statusText = static::normalizeRaw($qrCode);
+            $wrap  = 'display:flex;align-items:center;justify-content:center;max-height:75vh;overflow:auto;padding:16px;';
+            $box   = 'background:#fff;padding:24px;border-radius:16px;box-shadow:0 0 0 1px #e5e7eb;';
+            $img   = 'display:block;width:min(520px,88vw);height:auto;image-rendering:pixelated;object-fit:contain;';
+            $pill  = 'display:inline-flex;align-items:center;gap:8px;background:#0ea5e9;color:#fff;border-radius:9999px;padding:6px 12px;font-size:12px;margin-bottom:12px;';
+            $hint = '<div style="text-align:center;margin-top:12px;font-size:12px;color:#64748b;white-space:normal;line-height:1.6">
+                وجّه كاميرا واتساب لهذا الكود.<br>
+                بعد المسح، انتظر ثوانٍ قليلة حتى يتم الاتصال تلقائيًا.<br>
+                عند الاتصال ستظهر عبارة <strong>تم الاتصال</strong> — يُمكنك عندها الضغط على زر <strong>إغلاق</strong>.
+            </div>';
 
-                                    return new HtmlString('<div style="padding:16px;text-align:center">لا يوجد باركود متاح الآن.</div>');
-                                } catch (\Throwable $e) {
-                                    static::safeLog('error', 'WA QR failed', ['error' => $e->getMessage()]);
-                                    return new HtmlString('<div style="padding:16px;color:#b91c1c;text-align:center">فشل تحميل الباركود.</div>');
-                                }
-                            }),
+            if (is_array($qr) && isset($qr['png']) && is_string($qr['png']) && $qr['png'] !== '') {
+                $src = 'data:image/png;base64,' . $qr['png'];
+                    return new HtmlString(
+                            '<div style="'.$wrap.'"><div style="'.$box.'">'.
+                                '<div style="'.$pill.'">الحالة: ' . $statusText . '</div>'.
+                                '<img alt="QR" src="'.$src.'" style="'.$img.'">'.
+                                $hint .
+                            '</div></div>'
+                        );       
+            }
+
+            if (is_array($qr) && isset($qr['raw']) && is_string($qr['raw']) && $qr['raw'] !== '') {
+                $encoded = rawurlencode($qr['raw']);
+                $remote = "https://api.qrserver.com/v1/create-qr-code/?size=440x440&margin=1&data={$encoded}&_t=" . time();
+                return new HtmlString(
+                        '<div style="'.$wrap.'"><div style="'.$box.'">'.
+                            '<div style="'.$pill.'">الحالة: ' . $statusText . '</div>'.
+                            '<img alt="QR" src="'.$remote.'" style="'.$img.'">'.
+                            $hint .
+                        '</div></div>'
+                    );
+            }
+
+            return new HtmlString('<div style="padding:16px;text-align:center">لا يوجد باركود متاح الآن.</div>');
+        } catch (\Throwable $e) {
+            static::safeLog('error', 'WA QR failed', ['error' => $e->getMessage()]);
+            return new HtmlString('<div style="padding:16px;color:#b91c1c;text-align:center">فشل تحميل الباركود.</div>');
+        }
+    })
                     ]),
 
                 /** === زر حذف الجلسة (يظهر بعد الاتصال) === */
@@ -488,7 +629,7 @@ class WhatsGroupResource extends Resource
                     ->icon('heroicon-o-trash')
                     ->color('danger')
                     ->requiresConfirmation()
-                    ->visible(fn () => (static::sessionStatesCached()['norm'] ?? '') === 'LINKED')
+                    ->visible(fn () => ((int)(static::sessionStatesCached()['code'] ?? 0)) === 1)
                     ->action(function () {
                         try {
                             $t = static::providerTriple();
@@ -501,7 +642,15 @@ class WhatsGroupResource extends Resource
                             static::purgeEntitySessions($entityNum);
 
                             Cache::forget('wa:status:' . $session);
-                            static::$_stateCache = ['value' => ['raw'=>'DELETED','norm'=>'DELETED','ok'=>true], 'ts' => time()];
+                            static::$_stateCache = [
+                                'value' => [
+                                    'code'  => 0,
+                                    'label' => static::normalizeRaw(0),
+                                    'raw'   => 'DELETED',
+                                    'ok'    => true,
+                                ],
+                                'ts' => time(),
+                            ];
 
                             Notification::make()->title('حُذفت الجلسة')->success()->send();
                         } catch (\Throwable $e) {
@@ -513,6 +662,7 @@ class WhatsGroupResource extends Resource
                 Tables\Actions\Action::make('fetch_groups')
                     ->label('جلب المجموعات')
                     ->icon('heroicon-o-arrow-down-on-square-stack')
+                    ->visible(fn () => ((int)(static::sessionStatesCached()['code'] ?? 0)) === 1)
                     ->modalHeading('جلب المجموعات من الواتساب')
                     ->modalWidth('4xl')
                     ->modalSubmitActionLabel('حفظ')
@@ -622,7 +772,7 @@ class WhatsGroupResource extends Resource
                                 ]),
 
                                 Forms\Components\Grid::make(12)->schema([
-                                    Forms\Components\Toggle::make('allow_in_group')->label('السماح بالحوالات')->columnSpan(6),
+                                    Forms\Components\Toggle::make('allow_in_group')->label('عمولة مبلغ صافي')->columnSpan(6),
                                     Forms\Components\Toggle::make('active')->label('تفعيل المجموعة')->columnSpan(6),
                                 ]),
                             ])->columns(12),

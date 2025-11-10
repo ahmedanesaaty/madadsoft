@@ -17,7 +17,7 @@ class SmsMessageResource extends Resource
 {
     protected static ?string $model = SmsMessage::class;
 
-    protected static ?string $navigationGroup = 'حوالات العملاء واتس اب';
+    protected static ?string $navigationGroup = '🟢📲 حوالات العملاء واتس اب';
     protected static ?string $navigationIcon  = 'heroicon-o-chat-bubble-left-right';
     protected static ?int    $navigationSort  = 4;
 

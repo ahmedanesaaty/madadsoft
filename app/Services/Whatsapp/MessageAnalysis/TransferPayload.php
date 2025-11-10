@@ -9,7 +9,7 @@ final class TransferPayload
     public ?string $from_contact  = null;
     public ?string $whats_account = null;
 
-    public ?int    $amount   = null;
+    public ?float    $amount   = null;
     public ?string $currency = null; // ⬅️ قد تكون null
 
     public ?string $sender_name   = null;
@@ -19,6 +19,9 @@ final class TransferPayload
     public ?string $target        = null;
     public ?string $alt_target    = null;
     public ?string $note          = null;
+    public ?float $commission_amount = null;
+    public ?int   $commission_deducted   = 1; // إن أردت أيضاً
+
 
     public ?string $org_msg = null;
 

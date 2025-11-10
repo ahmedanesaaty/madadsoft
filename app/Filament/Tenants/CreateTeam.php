@@ -2,67 +2,84 @@
 
 namespace App\Filament\Tenants;
 
-use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
 use Filament\Pages\Tenancy\RegisterTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 
-class CreateTeam extends RegisterTenant
+final class CreateTeam extends RegisterTenant
 {
-    public static function registerNavigationItems()
+    /** لا أيقونة */
+    protected static ?string $navigationIcon = null;
+
+    /** لا تُسجَّل في التنقّل */
+    public static function shouldRegisterNavigation(): bool
+    {
+        return false;
+    }
+
+    /** لا عناصر تنقّل */
+    public static function registerNavigationItems(): array
     {
         return [];
     }
 
-    public static function getCluster() {}
+    /** لا Cluster */
+    public static function getCluster(): ?string
+    {
+        return null;
+    }
 
+    /** مطلوبة من RegisterTenant — نعيد نصًا فارغًا */
     public static function getLabel(): string
     {
-        return 'استثمارك هنا';
+        return '';
     }
 
+    /** إخفاء تسمية التنقّل إن حاول شيء عرضها */
+    public static function getNavigationLabel(): string
+    {
+        return '';
+    }
+
+    /** إخفاء العنوان تمامًا */
+    public function getTitle(): string
+    {
+        return '';
+    }
+
+    /** إخفاء مسار فتات التنقّل */
+    public function getBreadcrumbs(): array
+    {
+        return [];
+    }
+
+    /** لا حقول إطلاقًا (واجهة فارغة) */
     public function form(Form $form): Form
     {
-        return $form
-            ->schema([
-                SpatieMediaLibraryFileUpload::make('avatar')
-                    ->alignCenter()
-                    ->avatar()
-                    ->collection('avatar')
-                    ->label('شعار الشركة'),
-
-                TextInput::make('name')
-                    ->label('اسم الشركة')
-                    ->required()
-                    ->maxLength(255)
-                    ->unique('ifrs_entities', 'name')
-                    ->validationMessages([
-                        'unique' => 'اسم الشركة موجود مسبقاً. يرجى اختيار اسم آخر.',
-                        'required' => 'اسم الشركة مطلوب.',
-                    ])
-                    ->default(
-                        auth('accounts')->user()->teams()->count() > 0
-                            ? null
-                            : auth('accounts')->user()->name
-                    ),
-            ]);
+        return $form->schema([]);
     }
 
+    /** لا أزرار ولا إجراءات */
+    protected function getHeaderActions(): array
+    {
+        return [];
+    }
+
+    /** منع الوصول حتى لو تم تسجيل الراوت من الإضافة */
+    public static function canAccess(): bool
+    {
+        return false; // يعطي 403
+    }
+
+    /** نُبقي المعالج موجودًا (لن يُستدعى مع canAccess=false) */
     protected function handleRegistration(array $data): Model
     {
-        $newTeam = app(\App\Filament\Tenants\Actions\CreateTeam::class)
-            ->create(
-                auth(filament()->getPlugin('filament-saas-panel')->authGuard)->user(),
-                // احصر البيانات لتفادي تمرير أي حقول حساسة كـ id/created_at
-                Arr::only($data, ['name', 'currency_id', 'parent_id', 'year_start', 'multi_currency', 'locale'])
-            );
-
-        // حفظ الشعار بعد الإنشاء بدون التأثير على أي حقول أخرى
-        if (!empty($data['avatar'])) {
-            $newTeam->syncFromMediaLibraryRequest($data['avatar'])->toMediaCollection('avatar');
-        }
+        // لو أردت إبقاء الإنشاء التشغيلي بصمت، اتركه كما هو:
+        $newTeam = app(\App\Filament\Tenants\Actions\CreateTeam::class)->create(
+            auth(filament()->getPlugin('filament-saas-panel')->authGuard)->user(),
+            Arr::only($data, ['name', 'currency_id', 'parent_id', 'year_start', 'multi_currency', 'locale'])
+        );
 
         return $newTeam;
     }

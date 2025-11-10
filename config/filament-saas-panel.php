@@ -21,7 +21,7 @@ return [
         'teams' => [
             //App\Filament\Tenants
             //'create' => \TomatoPHP\FilamentSaasPanel\Filament\Pages\CreateTeam::class,
-            'create' => \App\Filament\Tenants\CreateTeam::class,
+           // 'create' => \App\Filament\Tenants\CreateTeam::class,
           //  'edit' => \TomatoPHP\FilamentSaasPanel\Filament\Pages\EditTeam::class,
             'edit' => \App\Filament\Tenants\EditTeam::class,
         ],

@@ -11,26 +11,38 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Http;
 use App\Services\WhatsProvider;
-use App\Services\Whatsapp\MessageAnalysis\TransferParser;
-use App\Services\Whatsapp\MessageAnalysis\ParserCtx;
 use App\Services\Whatsapp\MessageAnalysis\PillarsValidator;
 use App\Services\Whatsapp\MessageAnalysis\FinalTransfer;
 use App\Services\Whatsapp\MessageAnalysis\BuildContext;
-use App\Services\Whatsapp\MessageAnalysis\ReplyCurrencySuggestions;
 use App\Services\Whatsapp\MessageAnalysis\Queries;
+use App\Services\Whatsapp\MessageAnalysis\TransferParserHelpers;
+use App\Services\Whatsapp\MessageAnalysis\TransferParserStrict;
+use App\Services\Whatsapp\MessageAnalysis\TransferResult;
+use App\Services\Whatsapp\ReplySender;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
 
-class ProcessInboundMessage implements ShouldQueue
+class ProcessInboundMessage implements ShouldQueue, ShouldBeUnique
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public int $tries   = 3;
     public int $timeout = 30;
-
+ public $uniqueFor = 120;
     public function __construct(public array $envelope)
     {
         //
+    }
+
+    public function uniqueId(): string
+    {
+        $p    = $this->envelope['payload'] ?? [];
+        $prov = (string) data_get($p, 'source.provider', '');
+        $eid  = (string) data_get($p, 'event_id', '');
+        $mid  = (string) data_get($p, 'message.id', '');
+        $sess = (string) data_get($p, 'source.account_id', '');
+
+        return $prov . '|' . $sess . '|' . ($eid !== '' ? $eid : $mid);
     }
 
     public function handle(): void
@@ -91,7 +103,9 @@ class ProcessInboundMessage implements ShouldQueue
         $entityNum = (int) $m[1];
         $waNum     = (int) $m[2];
 
-    $allowed = (bool) Queries::allowMemberInGroup($entityNum, $groupJid, $senderFromJid);
+$result     = Queries::findMembershipAndEmployeeId($entityNum, $groupJid, $senderFromJid);
+$allowed    = $result['allowed'];          // يعتمد فقط على وجود السجل
+$employeeId = $result['employee_id'];      // قد تكون null وهذا طبيعي
 
 if (!$allowed) {
     Log::channel('inbound')->info('inbound.skipped_not_allowed_member', [
@@ -103,17 +117,15 @@ if (!$allowed) {
     return;
 }
 
+        $provider = new WhatsProvider(); 
 
-        // 4) جهّز المزود واستخرج الإعدادات
-        $provider = new WhatsProvider(); // يقرأ WHATS_BASE_URL, WHATS_JWT_SECRET, WA_AUTH_MODE, WA_JWT_ALGO...
-
-        // أولوية الـBase: من .env أولاً ثم من الـProvider (لتفادي بقايا كاش قديمة)
+   
         $base =  Provider::where('is_active', 1)->value('domain');
-        // $base = trim((string) env('WHATS_BASE_URL', $provider->base ?? ''), " \t\n\r\0\x0B/");
+      
         if ($base === '') {
             Log::channel('inbound')->error('inbound.reply_fail', [
                 'reason' => 'missing_base_url',
-                'note'   => 'ضع WHATS_BASE_URL في .env مثل http://192.168.0.102:3399',
+                'note'   => '',
             ]);
             return;
         }
@@ -122,7 +134,6 @@ if (!$allowed) {
         }
         $url = rtrim($base, '/') . '/api/reply';
 
-        // 5) أنشئ الـJWT بنفس طريقة شاشة الربط
         try {
             $bearerToken = $provider->token($waNum, $entityNum, $session);
         } catch (\Throwable $e) {
@@ -140,32 +151,53 @@ if (!$allowed) {
             'jwt_algo'  => $provider->algo    ?? 'HS256',
         ]);
 
+        // بعد بناء $url و $bearerToken مباشرة
+$send = function (string $text) use ($url, $session, $chatId, $msgId, $provider, $bearerToken, $entityNum, $waNum): bool {
+    $result = ReplySender::sendReply(
+        url:          $url,
+        session:      $session,
+        chatId:       $chatId,
+        quotedId:     $msgId,
+        text:         $text,
+        authMode:     $provider->authMode ?? 'bearer',
+        bearerToken:  $bearerToken,
+        sharedSecret: $provider->secret ?? null,
+        timeout:      (int) ($provider->timeout ?: 20),
+        meta:         ['e' => $entityNum, 'wa' => $waNum],
+    );
+    return (bool) $result['ok'];
+};
+
         // 6) حمولة الرد
         $replyText = '....';
-        $isTemplate=false;
+        
         if(TemplateResponder::isHawalaHelpTrigger($msgText)){
             $replyText = TemplateResponder::buildHawalaGuide();
-            $isTemplate=true;
+            $send($replyText);
+            return;
+           
         }
 
         else if(TemplateResponder::isSenderTemplateTrigger($msgText)){
             $replyText = TemplateResponder::buildSenderOnlyTemplate();
-            $isTemplate=true;
+            $send($replyText);
+            return;
         }
 
         else if(TemplateResponder::isRecipientTemplateTrigger ($msgText)){
             $replyText = TemplateResponder::buildRecipientOnlyTemplate();
-            $isTemplate=true;
-
+            $send($replyText);
+            return;
         }
 
 
-        if(!$isTemplate){
-            $ctx = new ParserCtx();
-            $ctx->jid = $senderFromJid;
 
-            $parsed = TransferParser::parseTransferMessage($msgText, $ctx);
+            
 
+            $parsed = TransferParserStrict::parseTransferMessageStrict($msgText, );
+
+
+                
             $amountPresent  = ($parsed->data->amount !== null);
             $namePresentRaw = (isset($parsed->data->rec_name)  && trim((string) $parsed->data->rec_name)  !== '');
             $phonePresentRaw= (isset($parsed->data->rec_mobile)&& trim((string) $parsed->data->rec_mobile) !== '');
@@ -173,6 +205,7 @@ if (!$allowed) {
             $pillarCount = ($amountPresent ? 1 : 0)
                         + ($namePresentRaw ? 1 : 0)
                         + ($phonePresentRaw ? 1 : 0);
+
 
             $hasSender =
             ( isset($parsed->data->sender_name) && trim((string) $parsed->data->sender_name) !== '')
@@ -191,19 +224,56 @@ if (!$allowed) {
 
             if ($pillarCount === 2) {
                 $replyText = TemplateResponder::buildHowToTemplate($hasSender);
+                $send($replyText);
+                return;  
             }
 
-
+            
 
             $check = PillarsValidator::validatePillars([
                 'amount'     => $parsed->data->amount ?? null,
                 'rec_name'   => $parsed->data->rec_name ?? null,
                 'rec_mobile' => $parsed->data->rec_mobile ?? null,
+                'sender_name'   => $parsed->data->sender_name ?? null,   // ✅ جديد
+                'sender_mobile' => $parsed->data->sender_mobile ?? null, // ✅ جديد
             ]);
-            if(!$check->ok){
-                $replyText = TemplateResponder::buildHowToTemplate($hasSender);
-            }
+            // if(!$check->ok){
+            //     $replyText = TemplateResponder::buildHowToTemplate($hasSender);
+            //     $send($replyText);
+            //     return;
+            // }
 
+        // Log::channel('inbound')->info('transfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.data', [
+        //     'amount'         => $parsed->data->amount,
+        //     'currency'       => $parsed->data->currency,
+        //     'sender_name'    => $parsed->data->sender_name,
+        //     'rec_name'       => $parsed->data->rec_name,
+        //     'rec_mobile'     => $parsed->data->rec_mobile,
+        //     'sender_mobile'  => $parsed->data->sender_mobile,
+        //     'note'           => $parsed->data->note,
+        //     "commission_deducted" => $parsed->data->commission_deducted
+        // ]);
+
+            if (!$check->ok) {
+                // استخدم الرسالة الجاهزة إن وُجدت، وإلا اجمع الأخطاء كسطور منقّطة
+                $replyText = $check->message !== ''
+                    ? $check->message
+                    : (count($check->errors) ? "• " . implode("\n• ", array_map('trim', $check->errors)) : 'حدث خطأ غير متوقع، حاول مرة أخرى.');
+
+                $send("❌ " . $replyText);
+                return;
+            }
+            else if ($check->ok) {
+            // لو خزّنت الخام في $parsed->data->amount_raw
+            $src =  $parsed->data->amount ?? null;
+
+            if ($src !== null) {
+                $norm = TransferParserHelpers::parseAmount((string)$src);
+                if ($norm !== null) {
+                    $parsed->data->amount = (float) $norm;   // الآن صارت 76576 بدل 76,576
+                }
+            }
+        }
 
 
 
@@ -224,155 +294,152 @@ $ctx->chatId    = $chatId;
 $ctx->entity_id = $entityNum; // ✅ بديل meta.sessionName
 
 // 2) بناء الحمولة
-$payloadJson = FinalTransfer::makeTransferPayload($parsed, $ctx);
+$result  =  FinalTransfer::makeTransferPayload($parsed, $ctx);
+$finalPayload = $result->data;   // ← الآن صحيح استخدام ->data
+$message = $result->message;
 
-// 3) لو العملة غير مُحددة → رد بقالب الاقتراحات وتوقف المعالجة
-if ($payloadJson->currency === null || trim((string) $payloadJson->currency) === '') {
-    $quotedId = $payload['rawMsgId'] ?? ($payload['id'] ?? null);
 
-    // نبني نص الاقتراحات (نمرّر القيم المتاحة من الـ parsed)
-    $suggestText = ReplyCurrencySuggestions::buildText([
-        'sender_name'   => $parsed->data->sender_name   ?? null,
-        'rec_name'      => $parsed->data->rec_name      ?? null,
-        'sender_mobile' => $parsed->data->sender_mobile ?? null,
-        'rec_mobile'    => $parsed->data->rec_mobile    ?? null,
-        'amount'        => $parsed->data->amount        ?? null,
-        'provider'      => $parsed->data->provider      ?? null,
-        'note'          => $parsed->data->note          ?? null,
-        'currency'      => $parsed->data->currency      ?? null,
-    ]);
-
-    $replyText = $suggestText;
-
-    
+if($finalPayload == null){
+    $replyText = $message;
+         $send($replyText);
+         return;
 }
 
-      
+else{
+     Log::channel('inbound')->info('transfarrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.data', [
+        'from_contact'   => $finalPayload->from_contact,
+        'whats_account'  => $finalPayload->whats_account,
+        'amount'         => $finalPayload->amount,
+        'currency'       => $finalPayload->currency,
+        'sender_name'    => $finalPayload->sender_name,
+        'rec_name'       => $finalPayload->rec_name,
+        'rec_mobile'     => $finalPayload->rec_mobile,
+        'sender_mobile'  => $finalPayload->sender_mobile,
+        'target'         => $finalPayload->target,
+        'alt_target'     => $finalPayload->alt_target,
+        'note'           => $finalPayload->note,
+        'org_msg'        => $finalPayload->org_msg,
+        'transfer_type'  => $finalPayload->transfer_type,
+        'message_type'   => $finalPayload->message_type,
+        'status'         => $finalPayload->status,
+        'commission_deducted' => $finalPayload->commission_deducted,
+        'commission_amount' => $finalPayload->commission_amount
+    ]);
 
- Log::channel('inbound')->info('transfarrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.data', [
-        'from_contact'   => $payloadJson->from_contact,
-        'whats_account'  => $payloadJson->whats_account,
-        'amount'         => $payloadJson->amount,
-        'currency'       => $payloadJson->currency,
-        'sender_name'    => $payloadJson->sender_name,
-        'rec_name'       => $payloadJson->rec_name,
-        'rec_mobile'     => $payloadJson->rec_mobile,
-        'sender_mobile'  => $payloadJson->sender_mobile,
-        'target'         => $payloadJson->target,
-        'alt_target'     => $payloadJson->alt_target,
-        'note'           => $payloadJson->note,
-        'org_msg'        => $payloadJson->org_msg,
-        'transfer_type'  => $payloadJson->transfer_type,
-        'message_type'   => $payloadJson->message_type,
-        'status'         => $payloadJson->status
-                ]);
-   
+
+
 
 try {
     $record = WhatsTransfer::create([
-        'from_contact'   => $payloadJson->from_contact,
-        'whats_account'  => $payloadJson->whats_account,
-        'amount'         => $payloadJson->amount,
-        'currency'       => $payloadJson->currency,
-        'sender_name'    => $payloadJson->sender_name,
-        'rec_name'       => $payloadJson->rec_name,
-        'rec_mobile'     => $payloadJson->rec_mobile,
-        'sender_mobile'  => $payloadJson->sender_mobile,
-        'target'         => $payloadJson->target,
-        'alt_target'     => $payloadJson->alt_target,
-        'note'           => $payloadJson->note,
-        'org_msg'        => $payloadJson->org_msg,
-        'transfer_type'  => $payloadJson->transfer_type,
-        'message_type'   => $payloadJson->message_type,
-        'status'         => $payloadJson->status,
-        'entity_id'         => $entityNum,
+        'from_contact'   => $finalPayload->from_contact,
+        'whats_account'  => $finalPayload->whats_account,
+        'amount'         => $finalPayload->amount,
+        'currency'       => $finalPayload->currency,
+        'sender_name'    => $finalPayload->sender_name,
+        'rec_name'       => $finalPayload->rec_name,
+        'rec_mobile'     => $finalPayload->rec_mobile,
+        'sender_mobile'  => $finalPayload->sender_mobile,
+        'target'         => $finalPayload->target,
+        'alt_target'     => $finalPayload->alt_target,
+        'note'           => $finalPayload->note,
+        'org_msg'        => $finalPayload->org_msg,
+        'transfer_type'  => $finalPayload->transfer_type,
+        'message_type'   => $finalPayload->message_type,
+        'status'         => $finalPayload->status,
+        'entity_id'      => $entityNum,
+        'employee_id'    => $employeeId,
+        'commission_deducted' => $finalPayload->commission_deducted,
+        'commission_amount' => $finalPayload->commission_amount
 
     ]);
 
     $saved = $record->exists && $record->wasRecentlyCreated;
 
     if ($saved) {
-        $replyText = "*🔄 عزيزي العميل، تم استقبال طلبك بنجاح، ويجري تنفيذ العملية تلقائيًا...*";
+        $send($result->message);
+    return;
     } else {
-
       return;
     }
+    
+
 } catch (\Throwable $e) {
     // ⚠️ حصل استثناء أثناء الحفظ (خطأ قواعد بيانات، mass assignment، إلخ)
-    Log::error('Failed to store whats_transfer: '.$e->getMessage(), ['payload' => $payloadJson]);
+    Log::error('Failed to store whats_transfer: '.$e->getMessage(), ['payload' => $finalPayload]);
     // return response()->json(['ok' => false, 'error' => 'store_failed'], 500);
 }
 
 
+}
 
-        }
+        
 
 // … تابع المعالجة هنا عندما يكون الركنان أو أكثر متوفرَين
 
         
-        $body = [
-            'session_name' => $session,
-            'chat_id'      => $chatId,
-            'quoted_id'    => $msgId,
-            'text'         => $replyText,
-        ];
+        // $body = [
+        //     'session_name' => $session,
+        //     'chat_id'      => $chatId,
+        //     'quoted_id'    => $msgId,
+        //     'text'         => $replyText,
+        // ];
 
-        // 7) منطق B: بناء Http client هنا بنفس أسلوب WhatsProvider::http() وإرسال JSON
-        try {
-            $http = Http::withOptions(['timeout' => $provider->timeout ?: 20])->acceptJson();
+        // // 7) منطق B: بناء Http client هنا بنفس أسلوب WhatsProvider::http() وإرسال JSON
+        // try {
+        //     $http = Http::withOptions(['timeout' => $provider->timeout ?: 20])->acceptJson();
 
-            if (($provider->authMode ?? 'bearer') === 'bearer') {
-                $http = $http->withToken($bearerToken, 'Bearer');
-            } elseif (($provider->authMode ?? '') === 'header' && ($provider->secret ?? '') !== '') {
-                $http = $http->withHeaders([
-                    'X-Shared-Secret' => $provider->secret,
-                    'x-shared-secret' => $provider->secret,
-                ]);
-            }
+        //     if (($provider->authMode ?? 'bearer') === 'bearer') {
+        //         $http = $http->withToken($bearerToken, 'Bearer');
+        //     } elseif (($provider->authMode ?? '') === 'header' && ($provider->secret ?? '') !== '') {
+        //         $http = $http->withHeaders([
+        //             'X-Shared-Secret' => $provider->secret,
+        //             'x-shared-secret' => $provider->secret,
+        //         ]);
+        //     }
 
-            // إرسال JSON صريح
-            $resp = $http->asJson()->post($url, $body);
+        //     // إرسال JSON صريح
+        //     $resp = $http->asJson()->post($url, $body);
 
-            $ok  = $resp->json('ok');
-            $mid = $resp->json('message_id');
+        //     $ok  = $resp->json('ok');
+        //     $mid = $resp->json('message_id');
 
-            if ($resp->successful() && $ok === true) {
-                Log::channel('inbound')->info('inbound.reply_ok', [
-                    'message_id' => $msgId,
-                    'reply_mid'  => $mid,
-                    'to'         => $chatId,
-                    'session'    => $session,
-                    'mode'       => $provider->authMode ?? 'bearer',
-                ]);
-                if (PHP_SAPI === 'cli') {
-                    $out = new \Symfony\Component\Console\Output\ConsoleOutput();
-                    $out->writeln("\x1b[32mReply sent OK\x1b[0m to {$chatId} (session={$session}), reply_mid={$mid}");
-                }
-            } else {
-                Log::channel('inbound')->error('inbound.reply_fail', [
-                    'status'  => $resp->status(),
-                    'body'    => $resp->body(),
-                    'sent'    => $body,
-                    'url'     => $url,
-                    'mode'    => $provider->authMode ?? 'bearer',
-                    "e"       => $entityNum,
-                    "wa"      => $waNum
-                ]);
-                if (PHP_SAPI === 'cli') {
-                    $out = new \Symfony\Component\Console\Output\ConsoleOutput();
-                    $out->writeln("\x1b[31mReply failed\x1b[0m status={$resp->status()} body=" . $resp->body());
-                }
-            }
-        } catch (\Throwable $e) {
-            Log::channel('inbound')->error('inbound.reply_error', [
-                'error' => $e->getMessage(),
-                'url'   => $url,
-                'sent'  => $body,
-            ]);
-            if (PHP_SAPI === 'cli') {
-                $out = new \Symfony\Component\Console\Output\ConsoleOutput();
-                $out->writeln("\x1b[31mReply exception:\x1b[0m " . $e->getMessage());
-            }
-        }
+        //     if ($resp->successful() && $ok === true) {
+        //         Log::channel('inbound')->info('inbound.reply_ok', [
+        //             'message_id' => $msgId,
+        //             'reply_mid'  => $mid,
+        //             'to'         => $chatId,
+        //             'session'    => $session,
+        //             'mode'       => $provider->authMode ?? 'bearer',
+        //         ]);
+        //         if (PHP_SAPI === 'cli') {
+        //             $out = new \Symfony\Component\Console\Output\ConsoleOutput();
+        //             $out->writeln("\x1b[32mReply sent OK\x1b[0m to {$chatId} (session={$session}), reply_mid={$mid}");
+        //         }
+        //     } else {
+        //         Log::channel('inbound')->error('inbound.reply_fail', [
+        //             'status'  => $resp->status(),
+        //             'body'    => $resp->body(),
+        //             'sent'    => $body,
+        //             'url'     => $url,
+        //             'mode'    => $provider->authMode ?? 'bearer',
+        //             "e"       => $entityNum,
+        //             "wa"      => $waNum
+        //         ]);
+        //         if (PHP_SAPI === 'cli') {
+        //             $out = new \Symfony\Component\Console\Output\ConsoleOutput();
+        //             $out->writeln("\x1b[31mReply failed\x1b[0m status={$resp->status()} body=" . $resp->body());
+        //         }
+        //     }
+        // } catch (\Throwable $e) {
+        //     Log::channel('inbound')->error('inbound.reply_error', [
+        //         'error' => $e->getMessage(),
+        //         'url'   => $url,
+        //         'sent'  => $body,
+        //     ]);
+        //     if (PHP_SAPI === 'cli') {
+        //         $out = new \Symfony\Component\Console\Output\ConsoleOutput();
+        //         $out->writeln("\x1b[31mReply exception:\x1b[0m " . $e->getMessage());
+        //     }
+        // }
     }
 }

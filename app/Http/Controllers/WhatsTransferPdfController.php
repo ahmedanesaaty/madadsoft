@@ -10,9 +10,7 @@ use Illuminate\Support\Facades\View;
 
 class WhatsTransferPdfController extends Controller
 {
-    /**
-     * طباعة قائمة الحوالات
-     */
+   
     public function export(Request $request)
     {
         try {

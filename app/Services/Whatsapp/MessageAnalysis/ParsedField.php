@@ -10,4 +10,5 @@ enum ParsedField: string {
     case Currency = 'currency';
     case Provider = 'provider';
     case Note = 'note';
+    case CommissionDeducted = 'commission_deducted';
 }

@@ -23,7 +23,7 @@ class TblTargatResource extends Resource
 {
     protected static ?string $model = TblTargat::class;
 
-    protected static ?string $navigationGroup = 'حوالات العملاء واتس اب';
+    protected static ?string $navigationGroup = '💬 تهيئة رسائل واتس اب';
     protected static ?string $navigationIcon  = 'heroicon-o-rectangle-stack';
     protected static ?string $navigationLabel = 'إدارة الجهات';
     protected static ?string $pluralLabel     = 'إدارة الجهات';
@@ -89,6 +89,7 @@ class TblTargatResource extends Resource
                     ->dehydrated(false) // ليس عمود DB
                     ->required(fn (Get $get) => ! $get('all_accounts'))
                     ->disabled(fn (Get $get) => (bool) $get('all_accounts'))
+                    ->hidden(fn (Get $get) => (bool) $get('all_accounts'))   // ✅ إخفاء الكمبو عند "كافة المجموعات"
                     ->afterStateUpdated(function ($state, callable $set) {
                         $set('wa_group_id', $state ?: null); // نخزّن الـID فقط
                         $set('targatname', null);            // لا نحفظ اسمًا نصيًا
@@ -102,10 +103,12 @@ class TblTargatResource extends Resource
                     ->live()
                     ->afterStateUpdated(function ($state, callable $set) {
                         if ($state) {
+                            // عند اختيار كافة المجموعات: أخفِ وأفرغ كمبو المجموعة فقط
                             $set('group_selector', null);
                             $set('wa_group_id', null);
                             $set('targatname', null);
                         }
+                        // لا نغيّر "نوع العملية" إطلاقًا — يبقى ظاهرًا كما هو
                     })
                     ->columnSpan(2),
             ]),
@@ -176,12 +179,11 @@ class TblTargatResource extends Resource
                     ->columnSpan(4),
             ]),
 
-            // الصف 3: العملة + كافة العملات + نوع العملية
+            // الصف 3: العملة + كافة العملات + نوع العملية (كمبو)
             Forms\Components\Grid::make(12)->schema([
                 Forms\Components\Select::make('currency_id')
                     ->label('العملة')
                     ->placeholder('— اختر العملة —')
-                    // اربط على العلاقة المعاد تسميتها لتفادي تصادم الاسم مع عمود "currency"
                     ->relationship(
                         name: 'currencyRel',
                         titleAttribute: 'currencie_name',
@@ -273,10 +275,18 @@ class TblTargatResource extends Resource
                     })
                     ->columnSpan(2),
 
-                Forms\Components\TextInput::make('operation_type')
-                    ->label('نوع العملية')
-                    ->maxLength(50)
-                    ->required()
+                // ✅ نوع العملية* (يبقى ظاهرًا دائمًا)
+                Forms\Components\Select::make('operation_type')
+                    ->label('نوع العملية *')
+                    ->placeholder('— اختر نوع العملية —')
+                    ->options([
+                        1 => 'قبض',
+                        2 => 'توريد',
+                    ])
+                    ->required(fn (Get $get) => ! $get('all_accounts'))
+                    // أزلنا الإخفاء والتعطيل — يبقى مرئيًا حتى مع "كافة المجموعات"
+                    ->dehydrated(true)
+                    ->live()
                     ->columnSpan(6),
             ]),
 
@@ -302,7 +312,15 @@ class TblTargatResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('operation_type')
-                    ->label('نوع العملية')->sortable()->searchable(),
+                    ->label('نوع العملية')
+                    ->formatStateUsing(fn ($state) => match((int)$state){
+                        1 => 'قبض',
+                        2 => 'توريد',
+                        0 => '— كافة —',
+                        default => '-',
+                    })
+                    ->sortable()
+                    ->searchable(),
 
                 Tables\Columns\TextColumn::make('comparisonType.label_ar')
                     ->label('نوع المقارنة')->toggleable(),
@@ -311,14 +329,12 @@ class TblTargatResource extends Resource
                     ->label('شرط المبلغ')
                     ->state(fn ($record) => $record->amount_rule_label),
 
-                // اعرض اسم العملة من العلاقة الجديدة مع احترام "كافة العملات"
                 Tables\Columns\TextColumn::make('currencyRel.currencie_name')
                     ->label('العملة')
                     ->formatStateUsing(fn ($state, $record) => $record->all_currencies ? '— كافة العملات —' : ($state ?: '-'))
                     ->sortable()
                     ->searchable(),
 
-                // عرض اسم المجموعة أو "— كافة المجموعات —"
                 Tables\Columns\TextColumn::make('waGroup.display_name')
                     ->label('المجموعة')
                     ->formatStateUsing(fn ($state, $record) => $record->all_accounts ? '— كافة المجموعات —' : ($record->waGroup?->display_name ?? '-'))

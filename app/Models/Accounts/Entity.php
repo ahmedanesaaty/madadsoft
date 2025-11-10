@@ -71,6 +71,7 @@ use App\Traits\Stocks\TenantRelationTrait;
 use App\Traits\Whatsapp\TenantRelationTrait as WhatsTenantRelation;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Models\TblTargat;
+use App\Models\CurrencyRate;
 
 use App\Traits\AssignCompanyReportingCurrencyTrait;
 
@@ -124,6 +125,14 @@ class Entity  extends JetstreamTeam implements HasAvatar, HasMedia,  Recyclable
     return $this->hasMany(SmsMessage::class, 'entity_id', 'id');
 }
 
+public function tblCurrencySms(): HasMany
+{
+    return $this->hasMany(\App\Models\TblCurrencySms::class, 'entity_id');
+}
+    public function tblTargatSms(): HasMany
+    {
+        return $this->hasMany(\App\Models\TblTargatSms::class, 'entity_id');
+    }
 
     public function getFilamentAvatarUrl(): ?string
     {
@@ -169,6 +178,11 @@ class Entity  extends JetstreamTeam implements HasAvatar, HasMedia,  Recyclable
     public function tblTargats(): HasMany
     {
         return $this->hasMany(TblTargat::class, 'entity_id', 'id');
+    }
+
+       public function currencyRates(): HasMany
+    {
+        return $this->hasMany(CurrencyRate::class, 'entity_id');
     }
 
     /**
@@ -319,6 +333,19 @@ class Entity  extends JetstreamTeam implements HasAvatar, HasMedia,  Recyclable
     {
         return $this->hasMany(YouOffers::class, 'entity_id', 'id');
     }
+
+    
+       public function whatsTransferErrors(): HasMany
+    {
+        return $this->hasMany(\App\Models\Whatsapp\WhatsTransferError::class, 'entity_id');
+    }
+
+ 
+    public function currencyCommissions()
+{
+    return $this->hasMany(\App\Models\CurrencyCommission::class, 'entity_id');
+}
+
 
     public function spaphones()
     {

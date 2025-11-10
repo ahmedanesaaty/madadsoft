@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'welcome' => 'مرحباً بك في مدى سوفت',
+    'welcome' => 'مرحباً بك في انتشار سوفت',
     'client_system' => 'نظام العملاء',
     'admin_panel' => 'لوحة الإدارة',
     'dashboard' => 'لوحة التحكم',

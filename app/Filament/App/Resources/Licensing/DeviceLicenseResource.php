@@ -28,7 +28,7 @@ class DeviceLicenseResource extends Resource
     protected static bool $isScopedToTenant = false;
     protected static ?string $tenantOwnershipRelationshipName = null;
 
-    protected static ?string $navigationGroup = 'الترخيص';
+    protected static ?string $navigationGroup = '🔑 الترخيص • 👥 إدارة الموظفين • ';
     protected static ?string $navigationIcon  = 'heroicon-o-key';
     protected static ?string $navigationLabel = 'تراخيص الأجهزة';
     protected static ?int    $navigationSort  = 1;

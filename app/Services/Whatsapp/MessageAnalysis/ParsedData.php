@@ -10,11 +10,12 @@ final class ParsedData
     public ?string $sender_mobile = null; 
     public ?string $rec_name = null;
     public ?string $rec_mobile = null;
-    public ?float  $amount = null;
+    
+    public float|string|null  $amount = null;
     public ?string $currency = null;
     public ?string $provider = null;
     public ?string $note = null;
-    public ?string $whats_account = null;
+    public ?int $commission_deducted = 1;
 }
 
 

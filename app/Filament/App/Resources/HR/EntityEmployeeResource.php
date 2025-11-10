@@ -16,16 +16,16 @@ use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Actions\Action;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\Rules\Unique;
+use Illuminate\Support\Facades\Hash;
 
 class EntityEmployeeResource extends Resource
 {
     protected static ?string $model = EntityEmployee::class;
 
-    // سنفلتر يدويًا بحسب التينانت
     protected static bool $isScopedToTenant = false;
     protected static ?string $tenantOwnershipRelationshipName = null;
 
-    protected static ?string $navigationGroup = 'الترخيص';
+    protected static ?string $navigationGroup = '🔑 الترخيص • 👥 إدارة الموظفين • ';
     protected static ?string $navigationIcon  = 'heroicon-o-users';
     protected static ?string $navigationLabel = 'إدارة الموظفين';
     protected static ?int    $navigationSort  = 1;
@@ -91,6 +91,22 @@ class EntityEmployeeResource extends Resource
                     }
                 ),
 
+            // كلمة المرور (إنشاء: مطلوبة) — تتحول إلى Hash قبل الحفظ
+            TextInput::make('password')
+                ->label('كلمة المرور')
+                ->password()
+                ->revealable()
+                ->minLength(6)
+                ->required(fn (string $context) => $context === 'create')
+                ->dehydrated(fn ($state) => filled($state)) // لا تُرسل للداتا إلا إذا كُتبت
+                ->rule('confirmed'), // يحتاج حقل password_confirmation
+
+            TextInput::make('password_confirmation')
+                ->label('تأكيد كلمة المرور')
+                ->password()
+                ->revealable()
+                ->dehydrated(false), // لا تُحفظ في DB
+
             Toggle::make('active')
                 ->label('مفعل')
                 ->default(true),
@@ -119,7 +135,7 @@ class EntityEmployeeResource extends Resource
                     ->sortable(),
             ])
             ->headerActions([
-                // ✅ زر إضافة واحد فقط بنافذة مبثقة (Modal) في الوسط
+                // نافذة مبثّقة لإضافة موظف
                 Tables\Actions\CreateAction::make()
                     ->label('موظف جديد')
                     ->icon('heroicon-o-plus')
@@ -129,32 +145,59 @@ class EntityEmployeeResource extends Resource
                     ->modalWidth('md')
                     ->mutateFormDataUsing(function (array $data) use ($tenantId): array {
                         $data['entity_id'] = $data['entity_id'] ?? $tenantId;
+                        if (!empty($data['password'])) {
+                            $data['password'] = Hash::make($data['password']);
+                        }
                         return $data;
                     }),
-
-                // ملخّص غير المفعّلين (زر معلومات فقط)
-                Action::make('inactiveSummary')
-                    ->label(function () use ($tenantId) {
-                        if (!$tenantId) return 'غير مرتبط بكيان';
-                        $pending = EntityEmployee::query()
-                            ->where('entity_id', $tenantId)
-                            ->where('active', false)
-                            ->count();
-                        return "غير مفعّل: {$pending}";
-                    })
-                    ->color('secondary')
-                    ->disabled(),
             ])
             ->actions([
-                // تعديل بنافذة مبثقة (Modal)
+                // تعديل بنافذة مبثّقة (مع إمكانية تعديل كلمة المرور إن وُضعت)
                 Tables\Actions\EditAction::make()
                     ->label('تعديل')
                     ->modalHeading('تعديل موظف')
                     ->modalSubmitActionLabel('حفظ')
                     ->modalCancelActionLabel('إلغاء')
-                    ->modalWidth('md'),
+                    ->modalWidth('md')
+                    ->mutateFormDataUsing(function (array $data): array {
+                        // لو تم إدخال كلمة مرور جديدة، نعمل لها Hash
+                        if (!empty($data['password'])) {
+                            $data['password'] = Hash::make($data['password']);
+                        } else {
+                            unset($data['password']); // لا تغيّر القديمة
+                        }
+                        return $data;
+                    }),
 
-                // ترخيص = تفعيل | نافذة تأكيد مبثقة
+                // إجراء مستقل لتغيير كلمة المرور (Modal)
+                Action::make('changePassword')
+                    ->label('تغيير كلمة المرور')
+                    ->icon('heroicon-o-key')
+                    ->modalHeading('تغيير كلمة المرور للموظف')
+                    ->modalSubmitActionLabel('تحديث')
+                    ->modalCancelActionLabel('إلغاء')
+                    ->modalWidth('md')
+                    ->form([
+                        TextInput::make('new_password')
+                            ->label('كلمة المرور الجديدة')
+                            ->password()
+                            ->revealable()
+                            ->required()
+                            ->minLength(6),
+                        TextInput::make('new_password_confirmation')
+                            ->label('تأكيد كلمة المرور')
+                            ->password()
+                            ->revealable()
+                            ->required()
+                            ->same('new_password'),
+                    ])
+                    ->action(function (EntityEmployee $record, array $data) {
+                        $record->password = Hash::make($data['new_password']);
+                        $record->save();
+                    })
+                    ->successNotificationTitle('تم تحديث كلمة المرور'),
+
+                // تفعيل
                 Action::make('license')
                     ->label('ترخيص')
                     ->icon('heroicon-o-check-circle')
@@ -170,7 +213,7 @@ class EntityEmployeeResource extends Resource
                     })
                     ->successNotificationTitle('تم الترخيص'),
 
-                // إلغاء الترخيص = تعطيل | نافذة تأكيد مبثقة
+                // إلغاء الترخيص
                 Action::make('revoke')
                     ->label('إلغاء الترخيص')
                     ->icon('heroicon-o-x-circle')

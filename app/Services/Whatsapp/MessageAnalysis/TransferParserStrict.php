@@ -4,20 +4,24 @@ declare(strict_types=1);
 
 namespace App\Services\Whatsapp\MessageAnalysis;
 
-final class TransferParserStrict
+use Illuminate\Support\Facades\Log;
+
+final class TransferParserStrict extends TransferParserHelpers
 {
     /** مكافئ KEY_MAP باستخدام enum (أقرب لفكرة keyof) */
     /** @var array<string, ParsedField> */
-    private const KEY_MAP = [
-        'المرسل'        => ParsedField::SenderName,
-        'المستلم'       => ParsedField::RecName,
-        'هاتف المرسل'   => ParsedField::SenderMobile,
-        'هاتف المستلم'  => ParsedField::RecMobile,
-        'المبلغ'        => ParsedField::Amount,
-        'العملة'        => ParsedField::Currency,
-        'ملاحظة'        => ParsedField::Note,
-        // ملاحظة: لا يوجد مفتاح عربي لـ provider في TS، أبقيناه خارج الخريطة كما هو.
-    ];
+    // private const KEY_MAP = [
+    //     'المرسل'        => ParsedField::SenderName,
+    //     'المستلم'       => ParsedField::RecName,
+    //     'هاتف المرسل'   => ParsedField::SenderMobile,
+    //     'هاتف المستلم'  => ParsedField::RecMobile,
+    //     'المبلغ'        => ParsedField::Amount,
+    //     'العملة'        => ParsedField::Currency,
+    //     'ملاحظة'        => ParsedField::Note,
+    //     'العمولة' | 'العموله'        => ParsedField::CommissionType,
+    //     // ملاحظة: لا يوجد مفتاح عربي لـ provider في TS، أبقيناه خارج الخريطة كما هو.
+    // ];
+
 
     /**
      * مكافئ export function parseTransferMessageStrict(text, ctx?)
@@ -26,9 +30,9 @@ final class TransferParserStrict
      * @param  ParserCtx|null $ctx
      * @return ParserResponse
      */
-    public static function parseTransferMessageStrict(string $text, ?ParserCtx $ctx = null): ParserResponse
+    public static function parseTransferMessageStrict(string $text): ParserResponse
     {
-        $lines   = self::normalizeLines($text);
+        $lines   = TransferParserHelpers::normalizeLines($text);
         $seen    = [];
         $unknown = [];
         $dup     = [];
@@ -36,28 +40,123 @@ final class TransferParserStrict
         /** @var array<string,string> $acc */
         $acc = [];
 
+        $map = TransferParserHelpers::keyMap();
+
         foreach ($lines as $line) {
-            if (!preg_match('/^(.+?)\s*:\s*(.*)$/u', $line, $m)) {
-                continue;
-            }
-            $key = trim($m[1]);
-            $val = trim($m[2]);
+    // 1) المحاولة الأساسية: "مفتاح : قيمة" (يشمل ： و ﹕)
+    if (preg_match('/^(.+?)\s*(?::|：|﹕)\s*(.*)$/u', $line, $m)) {
+        $keyRaw = trim($m[1]);
+        $val    = trim($m[2]);
 
-            if (!array_key_exists($key, self::KEY_MAP)) {
-                $unknown[] = $key;
-                continue;
-            }
-
-            if (isset($seen[$key])) {
-                $dup[] = $key;
-                continue;
-            }
-            $seen[$key] = true;
-
-            // ← هنا تحديدًا تضع السطرين الذين سألت عنهم
-            $field = self::KEY_MAP[$key];
-            $acc[$field->value] = $val;
+        $key = TransferParserHelpers::normalizeKey($keyRaw);
+        if (!array_key_exists($key, $map)) {
+            $unknown[] = $keyRaw;
+            continue;
         }
+
+        $field = $map[$key];
+        if (isset($seen[$field->value])) {
+            $dup[] = $keyRaw;
+            continue;
+        }
+        $seen[$field->value] = true;
+        $acc[$field->value]  = $val;
+        continue;
+    }
+
+    // 2) مسار متسامح: "مفتاح قيمة" بدون نقطتين
+    $lineNorm = TransferParserHelpers::normalizeKey($line);
+    $matched  = false;
+
+    foreach ($lines as $line) {
+    // 1) نحاول أولًا النمط التقليدي: "مفتاح : قيمة" (يشمل ： و ﹕)
+    if (preg_match('/^(.+?)\s*(?::|：|﹕)\s*(.*)$/u', $line, $m)) {
+        $keyRaw = trim($m[1]);
+        $val    = trim($m[2]);
+
+        $key = TransferParserHelpers::normalizeKey($keyRaw);
+        if (!array_key_exists($key, $map)) {
+            $unknown[] = $keyRaw;
+            continue;
+        }
+
+        $field = $map[$key];
+        if (isset($seen[$field->value])) {
+            $dup[] = $keyRaw;
+            continue;
+        }
+        $seen[$field->value] = true;
+        $acc[$field->value]  = $val;
+        continue;
+    }
+
+    // 2) مسار متسامح ومتعدّد الأزواج في نفس السطر
+    $rest = TransferParserHelpers::normalizeKey($line);
+    $alt  = TransferParserHelpers::keysAltPattern();
+    $madeProgress = false;
+
+    while ($rest !== '') {
+        // يجب أن يبدأ السطر بمفتاح معروف
+        if (!preg_match('/^(' . $alt . ')\s*(?::|：|﹕)?\s*(.*)$/u', $rest, $m1)) {
+            break; // ليس مفتاحًا في البداية
+        }
+
+        $keyNorm = $m1[1];
+        $tail    = $m1[2];
+
+        // القيمة: كل شيء حتى المفتاح التالي أو نهاية السلسلة
+        if (preg_match('/^(.*?)(?=\s+' . $alt . '\b|$)/u', $tail, $m2)) {
+            $valPart = trim($m2[1] ?? '');
+            $field   = $map[$keyNorm];
+
+            if (isset($seen[$field->value])) {
+                $dup[] = $keyNorm;
+            } else {
+                $seen[$field->value] = true;
+                $acc[$field->value]  = $valPart;
+            }
+
+            // قصّ ما تم استهلاكه من الذيل، ثم تابع
+            $consumedChars = mb_strlen($m2[1] ?? '', 'UTF-8');
+            $rest = trim(mb_substr($tail, $consumedChars, null, 'UTF-8'));
+
+            // لو كان المفتاح التالي مباشرة بعد مسافة، نتركه للدورة التالية
+            $madeProgress = true;
+            continue;
+        }
+
+        // إن لم نتمكّن من استخراج قيمة حتى مع lookahead، اعتبر الباقي قيمة
+        $field = $map[$keyNorm];
+        if (!isset($seen[$field->value])) {
+            $seen[$field->value] = true;
+            $acc[$field->value]  = trim($tail);
+        }
+        $rest = '';
+        $madeProgress = true;
+    }
+
+    if (!$madeProgress) {
+        // لم نتعرف لا على نمط النقطتين ولا على نمط المفاتيح المتتابعة
+        if (preg_match('/^([^\s:：﹕]+)/u', $line, $mu)) {
+            $unknown[] = trim($mu[1]);
+        } else {
+            $unknown[] = $line;
+        }
+    }
+}
+
+
+    if (!$matched) {
+        // لم نتعرف — سجّل أول كلمة كـ unknown لتسهيل التشخيص
+        if (preg_match('/^([^\s:：﹕]+)/u', $line, $mu)) {
+            $unknown[] = trim($mu[1]);
+        } else {
+            $unknown[] = $line;
+        }
+    }
+}
+
+
 
         $warnings = [];
         $data     = new ParsedData();
@@ -67,42 +166,52 @@ final class TransferParserStrict
             $data->sender_name = trim((string) $acc['sender_name']);
         }
 
-        if (isset($acc['rec_name'])) {
+        
+        // أسماء (المستلم) — تحقّق وجود فقط
+        if (array_key_exists('rec_name', $acc)) {
             $n = trim((string) $acc['rec_name']);
-            if (!self::isQuadArabicName($n)) {
-                $warnings[] = 'E_REC_NAME_NOT_QUAD';
-            }
-            $data->rec_name = $n;
-        }
-
-        // هواتف
-        if (isset($acc['rec_mobile'])) {
-            $p = Phones::normalizeYemenPhone((string) $acc['rec_mobile']);
-            if (!$p) {
-                $warnings[] = 'E_REC_MOBILE_INVALID';
+            if ($n === '') {
+                $warnings[] = 'E_REC_NAME_MISSING';
             } else {
-                $data->rec_mobile = $p;
+                $data->rec_name = $n; // لا نفحص "رباعي" هنا
             }
         }
 
-        if (isset($acc['sender_mobile'])) {
-            $p = Phones::normalizeYemenPhone((string) $acc['sender_mobile']);
-            if (!$p) {
-                $warnings[] = 'W_SENDER_MOBILE_INVALID';
+
+        // هواتف (المستلم) — تحقّق وجود فقط
+        if (array_key_exists('rec_mobile', $acc)) {
+            $v = trim((string) $acc['rec_mobile']);
+            if ($v === '') {
+                $warnings[] = 'E_REC_MOBILE_MISSING';
             } else {
-                $data->sender_mobile = $p; // ← هذا هو التخزين المطلوب
+                $data->rec_mobile = $v; // لا نطبّع/نفلتر هنا (التطبيع والتحقق في الطبقة الثانية)
             }
         }
 
-        // مبلغ
-        if (isset($acc['amount'])) {
-            $n = self::parseAmount((string) $acc['amount']);
-            if ($n === null) {
-                $warnings[] = 'E_AMOUNT_INVALID';
+                // هواتف (المستلم) — تحقّق وجود فقط
+        if (array_key_exists('sender_mobile', $acc)) {
+            $v = trim((string) $acc['sender_mobile']);
+            if ($v === '') {
+                $warnings[] = 'E_SENDER_MOBILE_MISSING';
             } else {
-                $data->amount = $n;
+                $data->sender_mobile = $v; // لا نطبّع/نفلتر هنا (التطبيع والتحقق في الطبقة الثانية)
             }
         }
+
+
+        // 
+        // مبلغ — وجود فقط (بدون تطبيع/تحقق هنا)
+        if (array_key_exists('amount', $acc)) {
+            $s = trim($acc['amount']);
+            if ($s === '') {
+                $warnings[] = 'E_AMOUNT_MISSING';
+            } else {
+                $data->amount =  $s; // نمرّرها خام للطبقة الثانية
+            }
+        }
+
+
+
 
         // عملة: نحتفظ بما كتبه المستخدم كما هو (خام)
         if (array_key_exists('currency', $acc) && trim((string) $acc['currency']) !== '') {
@@ -118,6 +227,16 @@ final class TransferParserStrict
             $data->note = trim((string) $acc['note']);
         }
 
+        if (array_key_exists('commission_deducted', $acc)) {
+            $ct = TransferParserHelpers::normalizeCommissionType($acc['commission_deducted'] ?? null);
+            if ($ct === null) {
+                $warnings[] = 'E_COMMISSION_DEDUCTED_INVALID';
+            } else {
+                $data->commission_deducted = $ct;
+            }
+        }
+
+
         if (!empty($unknown)) {
             $warnings[] = 'E_UNKNOWN_KEYS:' . implode(',', $unknown);
         }
@@ -125,7 +244,7 @@ final class TransferParserStrict
             $warnings[] = 'E_DUPLICATE_KEYS:' . implode(',', $dup);
         }
 
-        $hardErr    = !empty($unknown) || !empty($dup) || self::hasErrorWarnings($warnings);
+        $hardErr    = !empty($unknown) || !empty($dup) || TransferParserHelpers::hasErrorWarnings($warnings);
         $confidence = $hardErr ? 0.6 : 1.0;
 
         $resp = new ParserResponse();
@@ -136,56 +255,5 @@ final class TransferParserStrict
         return $resp;
     }
 
-    /* ========================= Helpers ========================= */
 
-    private static function toLatinDigits(string $s): string
-    {
-        static $mapAr = ['٠'=>'0','١'=>'1','٢'=>'2','٣'=>'3','٤'=>'4','٥'=>'5','٦'=>'6','٧'=>'7','٨'=>'8','٩'=>'9'];
-        static $mapFa = ['۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9'];
-        $s = strtr($s, $mapAr);
-        $s = strtr($s, $mapFa);
-        return $s;
-    }
-
-    private static function normalizeLines(string $text): array
-    {
-        $t = self::toLatinDigits((string) $text);
-        $t = (string) preg_replace('/[\x{200f}\x{200e}\x{202a}-\x{202e}]/u', '', $t);
-        $t = (string) preg_replace('/[﹕：]+/u', ':', $t);
-        $t = str_replace("\r\n", "\n", $t);
-
-        $lines = explode("\n", $t);
-        $out   = [];
-        foreach ($lines as $l) {
-            $l = (string) preg_replace('/\s+/u', ' ', trim($l));
-            if ($l !== '') $out[] = $l;
-        }
-        return $out;
-    }
-
-    private static function isQuadArabicName(string $v): bool
-    {
-        $parts = array_values(array_filter(preg_split('/\s+/u', trim($v)) ?: []));
-        if (count($parts) < 4) return false;
-        foreach ($parts as $w) {
-            if (!preg_match('/^[\x{0621}-\x{064A}]+$/u', $w)) return false;
-        }
-        return true;
-    }
-
-    private static function parseAmount(string $v): ?int
-    {
-        $s = (string) preg_replace('/[^\d]/u', '', (string) $v);
-        if ($s === '') return null;
-        $n = (int) $s;
-        return ($n > 0) ? $n : null;
-    }
-
-    private static function hasErrorWarnings(array $warnings): bool
-    {
-        foreach ($warnings as $w) {
-            if (str_starts_with($w, 'E_')) return true;
-        }
-        return false;
-    }
 }

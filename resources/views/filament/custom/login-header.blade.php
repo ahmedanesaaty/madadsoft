@@ -31,7 +31,7 @@
                 <!-- Brand Name -->
                 <div class="text-center">
                     <h1 class="text-4xl font-black text-white tracking-tight mb-1 drop-shadow-md">
-                        مدى سوفت
+                        انتشار سوفت
                     </h1>
                     <div class="flex items-center justify-center space-x-2">
                         <span class="text-lg font-medium text-orange-100">MadaSoft</span>
@@ -45,7 +45,7 @@
     <!-- Welcome Message -->
     <div class="text-center mb-8">
         <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-            مرحباً بك في نظام مدى سوفت
+            مرحباً بك في نظام انتشار سوفت
         </h2>
         <p class="text-gray-600 dark:text-gray-300 leading-relaxed">
             نظام إدارة متكامل مصمم خصيصاً لتلبية جميع احتياجاتك

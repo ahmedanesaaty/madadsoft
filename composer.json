@@ -20,7 +20,7 @@
         "laravel/tinker": "^2.9",
         "livewire/livewire": "^3.5",
         "php-open-source-saver/jwt-auth": "^2.8",
-        "predis/predis": "2.0",
+        "predis/predis": "2.2",
         "spatie/laravel-model-states": "^2.7",
         "spatie/laravel-settings": "^3.4",
         "stechstudio/filament-impersonate": "^3.15",

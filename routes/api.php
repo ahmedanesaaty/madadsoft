@@ -28,17 +28,64 @@ use App\Http\Middleware\Inbound\VerifySignature;
 use App\Http\Middleware\Inbound\ValidateSchema;
 use App\Http\Middleware\Inbound\IdempotencyGate;
 // --------Inbound
-
-
 use App\Http\Controllers\Whatsapp\WaRelayController;
 
-
-
 use App\Http\Controllers\Whatsapp\SmsMessageApiController;
-
-
-
 use App\Http\Controllers\HR\EmployeeCrudController;
+
+use App\Http\Controllers\Billing\CurrencyCommissionCrudController;
+
+use App\Http\Controllers\Billing\CurrencyRateCrudController;
+use App\Http\Controllers\Licensing\ModuleRequestCrudController;
+
+
+
+use App\Http\Controllers\Api\SmsAccountApiController;
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get   ('/sms-accounts',            [SmsAccountApiController::class, 'index']);
+    Route::get   ('/sms-accounts/{id}',       [SmsAccountApiController::class, 'show'])->whereNumber('id');
+    Route::post  ('/sms-accounts',            [SmsAccountApiController::class, 'store']);
+    Route::patch ('/sms-accounts/{id}',       [SmsAccountApiController::class, 'update'])->whereNumber('id');
+    Route::delete('/sms-accounts/{id}',       [SmsAccountApiController::class, 'destroy'])->whereNumber('id');
+});
+
+
+
+      Route::post('phon/login', [TenantController::class, 'login'])
+    ->name('api.auth.login')
+    ->middleware('throttle:60,1');
+
+Route::post('auth/register',   [TenantController::class, 'register'])->middleware('throttle:30,1');
+Route::post('auth/verify-otp', [TenantController::class, 'verifyOtp'])->middleware('throttle:60,1');
+ Route::post('auth/logout', [TenantController::class, 'logout']);
+        Route::post('tenants',     [TenantController::class, 'createCompany']);
+
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get ('/module-requests',         [ModuleRequestCrudController::class, 'index']);   // جلب/تحقق
+    Route::post('/module-requests',         [ModuleRequestCrudController::class, 'store']);   // إضافة
+    Route::get ('/module-requests/options', [ModuleRequestCrudController::class, 'options']); // اختياري: خيارات
+});
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get   ('/rates',       [CurrencyRateCrudController::class, 'index']);   // جلب
+    Route::post  ('/rates',       [CurrencyRateCrudController::class, 'store']);   // إضافة
+    Route::put   ('/rates/{id}',  [CurrencyRateCrudController::class, 'update']);  // تعديل
+    Route::patch ('/rates/{id}',  [CurrencyRateCrudController::class, 'update']);  // تعديل
+    Route::delete('/rates/{id}',  [CurrencyRateCrudController::class, 'destroy']); // حذف
+});
+
+
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get   ('/currency-commission',        [CurrencyCommissionCrudController::class, 'index']);
+    Route::get   ('/currency-commission/{id}',   [CurrencyCommissionCrudController::class, 'show'])->whereNumber('id');
+    Route::post  ('/currency-commission',        [CurrencyCommissionCrudController::class, 'store']);
+    Route::match (['put','patch'], '/currency-commission/{id}', [CurrencyCommissionCrudController::class, 'update'])->whereNumber('id');
+    Route::delete('/currency-commission/{id}',   [CurrencyCommissionCrudController::class, 'destroy'])->whereNumber('id');
+});
+
 
 Route::middleware(['auth:sanctum'])->prefix('hr')->group(function () {
     Route::get   ('/employees',        [EmployeeCrudController::class, 'index']);
@@ -60,13 +107,18 @@ Route::middleware('auth:sanctum')->prefix('auth/wa')->group(function () {
 
 
 
-// بدون حماية؛ لو تبغى Sanctum اضف ->middleware('auth:sanctum')
+
+
+
+Route::post('reply', [WaRelayController::class, 'reply']);
+
 Route::post   ('sessions',                         [WaRelayController::class, 'store']);
 Route::get    ('sessions/{session}/status',        [WaRelayController::class, 'status']);
 Route::get    ('sessions/{session}/qr',            [WaRelayController::class, 'qr']);
 Route::get    ('sessions/{session}/groups',        [WaRelayController::class, 'groups']);
 Route::get    ('sessions/{session}/group-members', [WaRelayController::class, 'groupMembers']);
 Route::delete ('sessions/{session}',               [WaRelayController::class, 'destroy']);
+
 
 Route::middleware('auth:sanctum')->prefix('auth')->group(function () {
     // Currencies CRUD
@@ -138,17 +190,11 @@ Route::middleware('auth:sanctum')->prefix('auth/wa')->group(function () {
 
 
 
-
-
 Route::prefix('v1')->group(function () {
-    Route::post('auth/register',   [TenantController::class, 'register'])->middleware('throttle:30,1');
-    Route::post('auth/verify-otp', [TenantController::class, 'verifyOtp'])->middleware('throttle:60,1');
-    Route::post('auth/login',      [TenantController::class, 'login'])->middleware('throttle:60,1');
-
+ 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('auth/me',      [TenantController::class, 'me']);
-        Route::post('auth/logout', [TenantController::class, 'logout']);
-        Route::post('tenants',     [TenantController::class, 'createCompany']);
+
     });
 });
 
@@ -190,9 +236,8 @@ Route::group([
 
 
 
-    Route::post('/transfers', [SiteAuthController::class, 'createTransferDirect'])
-        ->middleware('jwt.transfers'); // مهم
-
+   Route::post('/transfers', [SiteAuthController::class, 'createTransferDirect'])
+    ->middleware('auth:sanctum');
 
         Route::delete('/transfers/{id}', [SiteAuthController::class, 'deleteTransferStrict'])
     ->whereNumber('id')

@@ -36,7 +36,7 @@
                 <!-- Brand Name -->
                 <div class="text-center">
                     <h1 class="text-3xl font-black text-white tracking-tight mb-1 drop-shadow-md">
-                        لوحة تحكم مدى سوفت
+                        لوحة تحكم انتشار سوفت
                     </h1>
                     <div class="flex items-center justify-center space-x-2 mt-2">
                         <span class="text-base font-medium text-indigo-100">MadaSoft Admin Panel</span>
