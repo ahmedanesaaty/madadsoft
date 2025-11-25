@@ -11,7 +11,7 @@ class DeviceLicense extends Model
 
     protected $fillable = [
         'account_id',
-        'employee_id',    // 👈 جديد: ربط الترخيص بموظف
+        'employee_id',    // ربط الترخيص بموظف (اختياري)
         'device_uid',
         'device_name',
         'hardware_serial',

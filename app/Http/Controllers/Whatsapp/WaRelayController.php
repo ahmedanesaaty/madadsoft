@@ -7,9 +7,102 @@ use App\Services\WhatsProvider;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use App\Models\Provider;
+use App\Models\Accounts\Entity;
 
 class WaRelayController extends Controller
 {
+    /* ================== Helpers: قراءة دومين المزود حسب الـ entity ================== */
+
+    /**
+     * نحاول نستنتج رقم الكيان من:
+     *  - entity_id في الـ body أو الـ query (e_2 أو 2)
+     *  - أو من session_name مثل e_2__wa_1
+     * ثم نجيب المزود المرتبط به من جدول providers (is_active = true)،
+     * ونرجع الدومين مضبوط بـ http/https.
+     */
+
+
+
+
+
+    private function resolveProviderBaseFromRequest(Request $req, ?string $sessionParam = null): ?string
+    {
+        try {
+            $entityId = null;
+
+            // 1) من entity_id في الـ body أو الـ query
+            $slug = $req->input('entity_id') ?? $req->query('entity_id');
+            if (is_string($slug) && $slug !== '') {
+                $slug = trim($slug);
+
+                // e_2 -> 2
+                if (preg_match('/^e_(\d+)$/i', $slug, $m)) {
+                    $entityId = (int) $m[1];
+                } elseif (is_numeric($slug)) {
+                    $entityId = (int) $slug;
+                }
+            }
+
+            // 2) من session_name في الـ body أو من بارامتر الراوت
+            if (!$entityId) {
+                $session = (string) ($req->input('session_name') ?? $sessionParam ?? '');
+                if ($session !== '' && preg_match('/^e_(\d+)__wa_\d+$/i', $session, $m)) {
+                    $entityId = (int) $m[1];
+                }
+            }
+
+            if (!$entityId || $entityId <= 0) {
+                return null;
+            }
+
+            $entity = Entity::find($entityId);
+            if (!$entity || empty($entity->provider_id)) {
+                return null;
+            }
+
+            $provider = Provider::where('id', $entity->provider_id)
+                ->where('is_active', true)
+                ->first();
+
+            if (!$provider) {
+                return null;
+            }
+
+            $domain = trim((string) $provider->domain);
+            if ($domain === '') {
+                return null;
+            }
+
+            $domain = rtrim($domain, '/');
+            if (!preg_match('#^https?://#i', $domain)) {
+                $domain = 'http://' . $domain;
+            }
+
+            return $domain;
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
+    /**
+     * يبني WhatsProvider للـ API:
+     *  - يحاول استخدام دومين المزود المستنتج من request (entity_id / session_name)
+     *  - لو ما وجد شيء يرجع WhatsProvider عادي يعتمد على config/env.
+     */
+    private function buildProviderForApi(Request $req, ?string $sessionParam = null): WhatsProvider
+    {
+        $base = $this->resolveProviderBaseFromRequest($req, $sessionParam);
+
+        if ($base !== null && $base !== '') {
+            return new WhatsProvider($base);
+        }
+
+        // fallback: نفس السلوك القديم
+        return new WhatsProvider();
+    }
+
+    /* ================== باقي الـ Helpers كما هي ================== */
+
     private function activeTokenFromDb(): ?string
     {
         try {
@@ -120,49 +213,52 @@ class WaRelayController extends Controller
 
     public function store(Request $req)
     {
-        $prov = new WhatsProvider();
+        // ✅ نبني WhatsProvider حسب entity_id / session_name إن وجدت
+        $prov = $this->buildProviderForApi($req);
         $root = $this->providerRoot($prov);
         return $this->proxy($req, 'POST', $root . '/sessions', $prov);
     }
 
     public function status(Request $req, string $session)
     {
-        $prov = new WhatsProvider();
+        $prov = $this->buildProviderForApi($req, $session);
         $root = $this->providerRoot($prov);
         return $this->proxy($req, 'GET', $root . '/sessions/' . rawurlencode($session) . '/status', $prov);
     }
 
     public function qr(Request $req, string $session)
     {
-        $prov = new WhatsProvider();
+        $prov = $this->buildProviderForApi($req, $session);
         $root = $this->providerRoot($prov);
         return $this->proxy($req, 'GET', $root . '/sessions/' . rawurlencode($session) . '/qr', $prov);
     }
 
     public function groups(Request $req, string $session)
     {
-        $prov = new WhatsProvider();
+        $prov = $this->buildProviderForApi($req, $session);
         $root = $this->providerRoot($prov);
         return $this->proxy($req, 'GET', $root . '/sessions/' . rawurlencode($session) . '/groups', $prov);
     }
 
     public function groupMembers(Request $req, string $session)
     {
-        $prov = new WhatsProvider();
+        $prov = $this->buildProviderForApi($req, $session);
         $root = $this->providerRoot($prov);
         return $this->proxy($req, 'GET', $root . '/sessions/' . rawurlencode($session) . '/group-members', $prov);
     }
 
     public function destroy(Request $req, string $session)
     {
-        $prov = new WhatsProvider();
+        $prov = $this->buildProviderForApi($req, $session);
         $root = $this->providerRoot($prov);
         return $this->proxy($req, 'DELETE', $root . '/sessions/' . rawurlencode($session), $prov);
     }
 
+    /* ================== إرسال الردود ================== */
+
     public function reply(Request $req)
     {
-        $prov    = new WhatsProvider();
+        $prov    = $this->buildProviderForApi($req);
         $headers = $this->buildProviderHeaders($req, $prov);
         $client  = Http::withOptions(['timeout' => $prov->timeout])
                        ->withHeaders(array_merge($headers, ['Content-Type' => 'application/json']));
@@ -293,4 +389,76 @@ class WaRelayController extends Controller
             'reason'  => 'No provider endpoint accepted quoted_id in any known format',
         ], 502);
     }
+
+public function replyByChat(Request $req)
+{
+    try {
+
+        $session  = $req->input('session_name');
+        $chatId   = $req->input('chat_id');
+        $text     = $req->input('text');
+        $caption  = $req->input('media.caption');
+        $filename = $req->input('media.filename');
+
+        $mediaData = null;
+
+        // إذا استلمنا ملف من form-data
+        if ($req->hasFile('media')) {
+
+            $file = $req->file('media');
+            $finalName = $filename ?: $file->getClientOriginalName();
+
+            // حفظ الملف في storage/public/uploads/tmp
+            $path = $file->storeAs('uploads/tmp', $finalName, 'public');
+
+            // إنتاج رابط HTTP
+            $url = url('storage/' . $path);
+
+            // صيغة البوت
+            $mediaData = [
+                "url"      => $url,
+                "caption"  => $caption,
+                "filename" => $finalName,
+            ];
+        }
+
+        // بناء الحمولة
+        $payload = [
+            "session_name" => $session,
+            "chat_id"      => $chatId,
+            "text"         => $text,
+        ];
+
+        if ($mediaData) {
+            $payload["media"] = $mediaData;
+        }
+
+        // جلب التوكن من الهيدر
+        $token = $req->header('Authorization')
+            ?: $req->header('X-Provider-Authorization')
+            ?: ('Bearer ' . ($this->activeTokenFromDb() ?? ''));
+
+        // إرسال للبوت
+        $prov = $this->buildProviderForApi($req);
+        $root = $this->providerRoot($prov);
+        $botUrl = $root . "/reply-by-chat";
+
+        $resp = Http::withHeaders([
+            "Authorization" => $token,
+            "Accept"        => "application/json",
+            "Content-Type"  => "application/json",
+        ])->post($botUrl, $payload);
+
+        return response($resp->body(), $resp->status());
+
+    } catch (\Throwable $e) {
+        return response()->json([
+            "error"   => "server_error",
+            "message" => $e->getMessage(),
+        ], 500);
+    }
+}
+
+
+
 }

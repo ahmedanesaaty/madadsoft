@@ -108,5 +108,10 @@ return [
         'database' => env('DB_CONNECTION', 'sqlite'),
         'table' => 'failed_jobs',
     ],
+    
+    'queues' => [
+        'whatsapp' => env('WHATSAPP_QUEUE', 'whatsapp'),
+        'sms'      => env('SMS_QUEUE', 'sms'),
+    ],
 
 ];

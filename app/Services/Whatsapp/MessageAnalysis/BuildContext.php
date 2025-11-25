@@ -28,5 +28,7 @@ final class BuildContext
     public ?string $chatId = null;
 
     public ?int $entity_id = null;
+    public ?int $account_id = null;
+
 
 }

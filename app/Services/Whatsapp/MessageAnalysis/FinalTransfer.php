@@ -5,8 +5,13 @@ declare(strict_types=1);
 namespace App\Services\Whatsapp\MessageAnalysis;
 
 use App\Models\Whatsapp\WhatsTransferError;
+use App\Services\SharedMessageAnalysis\CurrencyAlias;
+use App\Services\SharedMessageAnalysis\ParserResponse;
+use App\Services\SharedMessageAnalysis\Phones;
 use App\Services\Whatsapp\ErrorsMessage;
 use Illuminate\Support\Facades\Log;
+use App\Services\SharedMessageAnalysis\Queries as SharedQueries;
+use App\Services\SharedMessageAnalysis\TransferPayload;
 
 final class TransferResult
 {
@@ -48,6 +53,11 @@ final class FinalTransfer
         $jidNumber   = self::msisdnFromJid($senderJid);
         $whatsAccount = $parsed->data->whats_account ?? $jidNumber ?? null;
 
+        $accountId= $ctx->account_id;
+            $accountName = null;
+            if ($accountId !== null) {
+                $accountName = SharedQueries::getAccountNameById((int) $ctx->entity_id, (int) $accountId);
+            }
 
         if ($ctx->isGroup && $ctx->chatId) {
             $dbMsisdn = Queries::getGroupAccountMsisdnForSender((int) $ctx->entity_id, $ctx->chatId);
@@ -78,7 +88,7 @@ final class FinalTransfer
                 // 1) أولاً: ابحث في expression_aliases (يرجع اسم من جدول currencies) ضمن نفس الـ entity
                 $dbAlias = null;
                 if ($entityIdForAlias !== null) {
-                    $dbAlias = Queries::resolveCurrencyAliasForGroup($entityIdForAlias, $rawInputCurrency);
+                    $dbAlias = SharedQueries::resolveCurrencyAlias($entityIdForAlias, $rawInputCurrency);
                 }
 
                 if ($dbAlias) {
@@ -88,7 +98,7 @@ final class FinalTransfer
                     $guessed = CurrencyAlias::fallbackCurrencyAlias($rawInputCurrency);
 
                     if ($guessed !== null && $entityIdForAlias !== null) {
-                        $matchedExact = Queries::matchCurrencyNameForEntity($entityIdForAlias, $guessed->value);
+                        $matchedExact = SharedQueries::matchCurrencyNameForEntity($entityIdForAlias, $guessed->value);
                         if ($matchedExact) {
                             $currency = $matchedExact;
                         }
@@ -96,7 +106,7 @@ final class FinalTransfer
 
                     // 3) لو لم ننجح: ابحث جزئيًا باستخدام النص الخام للمستخدم (بدون تطبيع)
                     if (!$currency && $entityIdForAlias !== null) {
-                        $matchedPartial = Queries::findCurrencyByPartialNameForEntity($entityIdForAlias, $rawInputCurrency);
+                        $matchedPartial = SharedQueries::findCurrencyByPartialNameForEntity($entityIdForAlias, $rawInputCurrency);
                         if ($matchedPartial) {
                             $currency = $matchedPartial; // مثال: "ريال" ← "ريال يمني"
                             Log::info('[wa-hub][currency] partial match', [
@@ -154,8 +164,8 @@ final class FinalTransfer
         $note   = $parsed->data->note ?? null;
 
         // transfer_type: من DB للمجموعات
-        $transferType = null; // 1 | 2 | null
-        if ($transferType !== 1 && $transferType !== 2 && $ctx->isGroup && $ctx->chatId) {
+        $transferType = 1; // 1 | 2 | null
+        if ( $ctx->isGroup && $ctx->chatId) {
             $dbType = Queries::getGroupTransferTypeForSender((int) $ctx->entity_id, $ctx->chatId);
             if ($dbType === 1 || $dbType === 2) {
                 $transferType = $dbType;
@@ -166,26 +176,28 @@ final class FinalTransfer
         $displayFromContact = self::preferredFromContact($ctx, $whatsAccount ?? null);
 
         $fromContactValue = $displayFromContact;
+        // if ($ctx->isGroup && $ctx->chatId) {
+        //     $acc = Queries::getGroupAccountNameForSender((int) $ctx->entity_id, $ctx->chatId);
+        //     if ($acc && trim($acc) !== '') {
+        //         $fromContactValue = trim($acc);
+        //     }
+        // }
+        
         if ($ctx->isGroup && $ctx->chatId) {
-            $acc = Queries::getGroupAccountNameForSender((int) $ctx->entity_id, $ctx->chatId);
-            if ($acc && trim($acc) !== '') {
-                $fromContactValue = trim($acc);
-            }
-        }
-        if ($ctx->isGroup && $ctx->chatId) {
-            if ($transferType === 1) {
-                // قبض → account_name
-                $acc = Queries::getGroupAccountNameForSender((int) $ctx->entity_id, $ctx->chatId);
-                if ($acc && trim($acc) !== '') {
-                    $fromContactValue = trim($acc);
-                }
-            } elseif ($transferType === 2) {
-                // توريد → entity_name
-                $ent = Queries::getGroupEntityNameForSender((int) $ctx->entity_id, $ctx->chatId);
-                if ($ent && trim($ent) !== '') {
-                    $fromContactValue = trim($ent);
-                }
-            }
+            // $fromContactValue = $accountId;
+            // if ($transferType === 1) {
+            //     // قبض → account_name
+            //     $acc = Queries::getGroupAccountNameForSender((int) $ctx->entity_id, $ctx->chatId);
+            //     if ($acc && trim($acc) !== '') {
+            //         $fromContactValue = trim($acc);
+            //     }
+            // } elseif ($transferType === 2) {
+            //     // توريد → entity_name
+            //     $ent = Queries::getGroupEntityNameForSender((int) $ctx->entity_id, $ctx->chatId);
+            //     if ($ent && trim($ent) !== '') {
+            //         $fromContactValue = trim($ent);
+            //     }
+            // }
         }
 
         // 1) قيم من رسالة الحوالة إن وجدت:
@@ -200,12 +212,13 @@ final class FinalTransfer
         }
 
         // 2) Fallbacks المطلوبة:
-        $senderNameFinal = $msgSenderName ?: ($fromContactValue ?: null);
+        $senderNameFinal = $msgSenderName ?: ($accountName ?: null);
         $senderMobileFinal = $msgSenderMobile ?: ($whatsAccount ?: null);
 
         // بناء الحمولة
         $payload = new TransferPayload();
-        $payload->from_contact  = $fromContactValue;
+        $payload->from_contact  = $accountName;
+        $payload->account_id  = $accountId;
         $payload->whats_account = $whatsAccount;
 
         // في TS كان parseAmount يرجع عددًا صحيحًا؛ نحافظ عليه كعدد صحيح إن أمكن
@@ -214,9 +227,10 @@ final class FinalTransfer
         $payload->currency = $currency; // قد تكون null — سيتم التعامل معها في طبقة أخرى
 
         $payload->sender_name   = $senderNameFinal;
+        $payload->sender_mobile = $senderMobileFinal;
         $payload->rec_name      = $parsed->data->rec_name ?? null;
         $payload->rec_mobile    = $parsed->data->rec_mobile ?? null;
-        $payload->sender_mobile = $senderMobileFinal;
+        
         $payload->note          = $note;
 
         $payload->org_msg   = $ctx->text ?: null;
@@ -224,13 +238,13 @@ final class FinalTransfer
         $payload->confidence= $parsed->confidence ?? 1.0;
 
         // إن لم يُحدَّد بشكل صحيح، القيمة الافتراضية 1 (قبض)
-        $payload->transfer_type = ($transferType === 1 || $transferType === 2) ? $transferType : 1;
+        $payload->transfer_type =  $transferType;
         $payload->message_type  = 1;
         $payload->status        = 0;
 
-        $mapping = Queries::resolveTargetsForTransfer(
+        $mapping = SharedQueries::resolveTargetsForTransfer(
              $ctx->entity_id,
-            (string) $ctx->chatId,
+            (int) $accountId,
             $payload->currency ?? null,
             (float) $payload->amount,
             $payload->transfer_type
@@ -259,16 +273,6 @@ final class FinalTransfer
             );
         }
 
-        Log::channel('inbound')->info('transfaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.data', [
-            'amount'         => $parsed->data->amount,
-            'currency'       => $parsed->data->currency,
-            'sender_name'    => $parsed->data->sender_name,
-            'rec_name'       => $parsed->data->rec_name,
-            'rec_mobile'     => $parsed->data->rec_mobile,
-            'sender_mobile'  => $parsed->data->sender_mobile,
-            'note'           => $parsed->data->note,
-            "commission_deducted" => $parsed->data->commission_deducted
-        ]);
         // نوع العمولة من الرسالة (0=صافي، 1=منها)
         $payload->commission_deducted = $parsed->data->commission_deducted ?? 1;
 
@@ -284,9 +288,9 @@ final class FinalTransfer
             && $ctx->entity_id
             && $ctx->chatId
         ) {
-            $commissionAmount = Queries::resolveCommissionForTransfer(
+            $commissionAmount = SharedQueries::resolveCommissionForTransfer(
                 (int) $ctx->entity_id,
-                (string) $ctx->chatId,
+                (int) $accountId,
                 (string) $payload->currency,
                 (float) $payload->amount
             );
@@ -325,9 +329,9 @@ if (
     && $ctx->chatId
     && trim((string)$payload->currency) === 'ريال يمني' // شرط عدم الخصم لغير العملية اليمنية
 ) {
-    $fb = Queries::resolveCommissionForTransferGlobal(
+    $fb = SharedQueries::resolveCommissionForTransferGlobal(
         (int) $ctx->entity_id,
-        (string) $ctx->chatId,
+        (int) $accountId,
         (string) $payload->currency,
         (float) $payload->amount
     );
@@ -359,9 +363,9 @@ if (
     && $ctx->entity_id
     && $ctx->chatId
 ) {
-    $commissionAmount3 = Queries::resolveCommissionForTransferGroupZero(
+    $commissionAmount3 = SharedQueries::resolveCommissionForTransferGroupZero(
         (int) $ctx->entity_id,
-        (string) $ctx->chatId,
+        (int) $accountId,
         (string) $payload->currency,
         (float) $payload->amount,
          $payload->transfer_type
@@ -391,9 +395,9 @@ if (
     && trim((string)$payload->currency) === 'ريال يمني' // شرط عدم الخصم لغير العملية اليمنية
 
 ) {
-    $fb4 = Queries::resolveCommissionForTransferGlobalGroupZero(
+    $fb4 = SharedQueries::resolveCommissionForTransferGlobalGroupZero(
         (int) $ctx->entity_id,
-        (string) $ctx->chatId,
+       (int) $accountId,
         (string) $payload->currency,
         (float) $payload->amount,
          $payload->transfer_type
@@ -421,7 +425,7 @@ if (
             $payload->commission_deducted = 0;
               return  new TransferResult(
                     data: $payload,
-                    message: "*عزيزي العميل، تم استقبال طلبك بنجاح، جاري التحقق من الرصيد وتنفيذ العملية تلقائيًا 🔄*"
+                    message: "*عزيزي العميل، تم استقبال طلبك بنجاح، ويجري تنفيذ العملية تلقائيًا 🔄*"
                 );
         }
 
@@ -439,7 +443,7 @@ if (
 
     return  new TransferResult(
                     data: $payload,
-                    message: "*عزيزي العميل، تم استقبال طلبك بنجاح، جاري التحقق من الرصيد وتنفيذ العملية تلقائيًا 🔄*"
+                    message: "*عزيزي العميل، تم استقبال طلبك بنجاح، ويجري تنفيذ العملية تلقائيًا 🔄*"
                 );
         
     }

@@ -13,20 +13,20 @@ class TblTargatSms extends Model
         'entity_id',
         'sms_account_id',
         'all_accounts',
-        'transfer_type',        // 1 قبض / 2 توريد (كمبو إلزامي)
-        'comparison_type_id',   // الربط بنوع المقارنة
-        'amount',               // قيمة مفردة أو "من" في حالة بين
-        'amount_max',           // "إلى" في حالة بين
-        'currency_id',          // 0 = كافة العملات، أو ID عملة
-        'original_party',       // الجهة
-        'alternate_party',      // الجهة البديلة
+        'transfer_type',        // 1 قبض / 2 توريد
+        'comparison_type_id',
+        'amount',
+        'amount_max',
+        'currency_id',          // 0 = كافة العملات
+        'original_party',
+        'alternate_party',
     ];
 
     protected $casts = [
         'entity_id'          => 'integer',
         'sms_account_id'     => 'integer',
         'all_accounts'       => 'boolean',
-        'transfer_type'      => 'integer', // 1 قبض / 2 توريد
+        'transfer_type'      => 'integer',
         'comparison_type_id' => 'integer',
         'currency_id'        => 'integer', // 0 = كافة العملات
         'amount'             => 'decimal:3',
@@ -41,7 +41,8 @@ class TblTargatSms extends Model
 
     public function smsAccount(): BelongsTo
     {
-        return $this->belongsTo(\App\Models\SmsAccount::class, 'sms_account_id');
+        // مربوط بجدول الحسابات tbl_accounts
+        return $this->belongsTo(\App\Models\TblAccount::class, 'sms_account_id');
     }
 
     public function comparisonType(): BelongsTo
@@ -49,14 +50,12 @@ class TblTargatSms extends Model
         return $this->belongsTo(\App\Models\ComparisonType::class, 'comparison_type_id');
     }
 
-    // اسم مختلف لتجنّب التضارب مع أي عمود نصّي اسمه currency
     public function currencyRel(): BelongsTo
     {
-        // ملاحظة: لا نضع FK لأن 0 = كافة العملات
+        // 0 = كافة العملات
         return $this->belongsTo(\App\Models\Currency::class, 'currency_id');
     }
 
-    /* مساعدات */
     public function getIsAllCurrenciesAttribute(): bool
     {
         return (int) $this->currency_id === 0;
@@ -65,13 +64,14 @@ class TblTargatSms extends Model
     protected static function booted(): void
     {
         static::saving(function (self $m) {
-            // كافة الحسابات ⇒ لا نلزم sms_account_id
+            // ✅ كافة الحسابات ⇒ نخزّن 0 في sms_account_id
             if ($m->all_accounts) {
-                $m->sms_account_id = null;
+                $m->sms_account_id = 0;
             }
 
-            // منطق المبالغ حسب نوع المقارنة
+            // ✅ منطق المبالغ حسب نوع المقارنة
             $code = null;
+
             if ($m->relationLoaded('comparisonType') && $m->comparisonType) {
                 $code = $m->comparisonType->code;
             } elseif ($m->comparison_type_id) {
@@ -79,17 +79,22 @@ class TblTargatSms extends Model
             }
 
             if ($code === 'between') {
-                // تأكيد ترتيب الحدود (من ≤ إلى)
                 if (!is_null($m->amount) && !is_null($m->amount_max)
-                    && (float)$m->amount > (float)$m->amount_max) {
+                    && (float) $m->amount > (float) $m->amount_max) {
                     [$m->amount, $m->amount_max] = [$m->amount_max, $m->amount];
                 }
             } else {
-                // ليس "بين" ⇒ نفرغ الحد الأعلى
                 $m->amount_max = null;
             }
 
-            // العملة: 0 = كافة العملات (توحيد التخزين)
+            // ✅ العملة: 0 = كافة العملات (شرط جازم)
+            // لو واجهة علّمت all_currencies_ui ⇒ نجبرها 0
+            $allCurrenciesUi = (bool) ($m->all_currencies_ui ?? false);
+            if ($allCurrenciesUi) {
+                $m->currency_id = 0;
+            }
+
+            // ولو بقيت null لأي سبب ⇒ نخليها 0 برضه
             if (is_null($m->currency_id)) {
                 $m->currency_id = 0;
             }

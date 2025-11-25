@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\DB;
 class ModuleRequestAdminResource extends Resource
 {
     protected static ?string $model = ModuleRequest::class;
-    protected static ?string $navigationGroup = 'إدارة الطلبات';
+   protected static ?string $navigationGroup = 'إدارة الطلبات الشركات';
     protected static ?string $navigationIcon = 'heroicon-o-clipboard-document-list';
     protected static ?string $navigationLabel = 'طلبات الشركات';
     protected static ?string $modelLabel = 'طلب شركة';

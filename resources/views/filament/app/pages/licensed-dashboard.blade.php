@@ -9,10 +9,54 @@
         }
     }">
 
-        <!-- Header -->
-        <div class="text-center md:text-start">
-            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">{{ $entityName }}</h1>
-            <p class="text-gray-600 dark:text-gray-300 mt-2">لوحة التحكم الرئيسية</p>
+        <!-- ==========================
+             Avatar + العنوان
+             ========================== -->
+        <div class="flex items-center gap-4 mb-6">
+
+            <!-- زر قابل للنقر لفتح إعداد الشركة -->
+            <button type="button"
+                    wire:click="openCompanySettings"
+                    class="flex-shrink-0 focus:outline-none"
+                    title="تعديل بيانات الشركة (الشعار والاسم)">
+                @if($avatarImage)
+                    <!-- صورة الشعار داخل دائرة -->
+                    <div style="
+                        width:70px;
+                        height:70px;
+                        border-radius:50%;
+                        overflow:hidden;
+                        border:3px solid #eee;
+                    ">
+                        <img src="{{ $avatarImage }}"
+                             style="width:100%; height:100%; object-fit:cover;">
+                    </div>
+                @else
+                    <!-- أول حرفين داخل دائرة ملونة -->
+                    <div style="
+                        width:70px;
+                        height:70px;
+                        border-radius:50%;
+                        display:flex;
+                        align-items:center;
+                        justify-content:center;
+                        font-size:28px;
+                        font-weight:bold;
+                        color:white;
+                        background: {{ $avatarColor }};
+                    ">
+                        {{ $avatarInitials }}
+                    </div>
+                @endif
+            </button>
+
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+                    {{ $entityName }}
+                </h1>
+                <p class="text-gray-600 dark:text-gray-300">لوحة التحكم الرئيسية</p>
+            </div>
+
         </div>
 
         <!-- شريط البحث -->
@@ -33,88 +77,82 @@
             </div>
         </div>
 
-        <!-- الأنظمة المفعلة -->
+        <!-- الأنظمة المرخصة -->
         @if(count($modules) > 0)
             <x-filament::section>
-                <x-slot name="heading">الأنظمة المفعلة ({{ count($modules) }})</x-slot>
+                <x-slot name="heading">
+                    الأنظمة المرخصة والمفعَّلة ({{ count($modules) }})
+                </x-slot>
 
-                <!-- شبكة كروت متحركة -->
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     @foreach($modules as $i => $module)
                         @php
-                            $modName = (string)($module['name'] ?? '');
-                            $modDesc = (string)($module['description'] ?? '');
+                            $modName   = (string)($module['name'] ?? '');
+                            $modDesc   = (string)($module['description'] ?? '');
+                            $remaining = $module['remaining_days'] ?? null;
+                            $expires   = $module['expires_at'] ?? null;
                         @endphp
 
                         <div
                             x-show="match(`{{ $modName }} {{ $modDesc }}`)"
                             class="group relative overflow-hidden rounded-2xl border border-gray-200/70 dark:border-white/10
-                                   bg-white/80 dark:bg-white/5 backdrop-blur
-                                   transition will-change-transform hover:-translate-y-1 hover:shadow-2xl"
+                                   bg-white/80 dark:bg-white/5 backdrop-blur transition
+                                   hover:-translate-y-1 hover:shadow-2xl"
                             style="animation: cardFade .5s ease {{ 0.06 * $i }}s both;"
                         >
-                            <!-- هالة لونية على الهوفر -->
-                            <div class="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-40 transition"
+                            <div class="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-30 transition"
                                  style="background:
-                                        radial-gradient(120px 120px at 85% 15%, var(--fi-primary-500, #6366f1), transparent 60%),
-                                        radial-gradient(140px 140px at 10% 90%, rgba(16,185,129,.7), transparent 60%);">
+                                        radial-gradient(140px 140px at 85% 10%, var(--fi-primary-500, #f97316), transparent 60%),
+                                        radial-gradient(160px 160px at 10% 90%, rgba(16,185,129,.6), transparent 60%);">
                             </div>
 
-                            <div class="relative p-6">
-                                <div class="flex items-start gap-3">
-                                    <div class="rounded-xl p-3 ring-1 ring-black/5 dark:ring-white/10
-                                                bg-white dark:bg-white/10
-                                                transition-transform group-hover:scale-110">
-                                        @if(($module['icon'] ?? false))
-                                            {!! $module['icon'] !!}
-                                        @else
-                                            <x-filament::icon icon="heroicon-o-cube" class="h-6 w-6 text-gray-700 dark:text-gray-200" />
-                                        @endif
-                                    </div>
-
-                                    <div class="flex-1">
+                            <div class="relative p-6 space-y-4">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div>
                                         <h3 class="text-base font-semibold text-gray-900 dark:text-white">
                                             {{ $modName }}
                                         </h3>
-                                        <p class="mt-1 text-sm text-gray-600 dark:text-gray-300 line-clamp-2">
-                                            {{ $modDesc ?: '—' }}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div class="mt-4 flex items-center justify-between text-sm">
-                                    <div class="flex items-center gap-2 text-gray-700 dark:text-gray-200">
-                                        <x-filament::icon icon="heroicon-o-clock" class="h-5 w-5" />
-                                        @if(($module['remaining_days'] ?? null) !== null)
-                                            <span>المتبقي: {{ $module['remaining_days'] }} يوم</span>
-                                        @else
-                                            <span>غير محدد</span>
+                                        @if($modDesc)
+                                            <p class="mt-1 text-sm text-gray-600 dark:text-gray-300 line-clamp-2">
+                                                {{ $modDesc }}
+                                            </p>
                                         @endif
                                     </div>
 
-                                    @if(!empty($module['expires_at']))
-                                        <span class="rounded-full bg-gray-100 dark:bg-white/10 px-3 py-1 text-xs text-gray-700 dark:text-gray-200">
-                                            ينتهي في: {{ \Carbon\Carbon::parse($module['expires_at'])->format('Y-m-d') }}
-                                        </span>
-                                    @else
-                                        <span class="rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-200 px-3 py-1 text-xs">
-                                            غير محدود
-                                        </span>
-                                    @endif
+                                    <span class="inline-flex items-center rounded-full bg-emerald-100 text-emerald-800
+                                                 dark:bg-emerald-500/15 dark:text-emerald-200 px-3 py-1 text-xs font-medium">
+                                        نظام مرخص
+                                    </span>
                                 </div>
 
-                                <div class="mt-5">
+                                <div class="grid grid-cols-2 gap-3 text-xs text-gray-800 dark:text-gray-100 mt-2">
+                                    <div>
+                                        <span class="text-[11px] text-gray-500 dark:text-gray-400">
+                                            تاريخ انتهاء الترخيص
+                                        </span>
+                                        <div class="font-semibold">
+                                            {{ $expires ? \Carbon\Carbon::parse($expires)->format('Y-m-d') : 'غير محدد' }}
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <span class="text-[11px] text-gray-500 dark:text-gray-400">
+                                            الأيام المتبقية
+                                        </span>
+                                        <div class="font-semibold">
+                                            {{ $remaining !== null ? "$remaining يوم" : 'غير محدد' }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mt-4 flex justify-end">
                                     <a href="#"
-                                       class="inline-flex items-center gap-2 rounded-xl border border-gray-200 dark:border-white/10
-                                              bg-white/70 dark:bg-white/5 backdrop-blur px-4 py-2 text-sm
-                                              hover:-translate-y-0.5 hover:shadow transition">
-                                        <x-filament::icon icon="heroicon-o-arrow-left" class="h-4 w-4" />
-                                        فتح
+                                       class="text-xs font-medium text-primary-700 dark:text-primary-300 hover:underline">
+                                        فتح النظام
                                     </a>
                                 </div>
                             </div>
 
-                            <!-- لمعة تمر على الكرت -->
                             <div class="pointer-events-none absolute -inset-x-20 -top-1/2 rotate-12
                                         bg-gradient-to-r from-transparent via-white/30 to-transparent
                                         dark:via-white/10 h-56 translate-y-[-120%] group-hover:animate-shimmer">
@@ -125,23 +163,29 @@
             </x-filament::section>
         @endif
 
-        <!-- الأنظمة المتاحة للطلب -->
+        <!-- الأنظمة المتاحة -->
         <x-filament::section>
-            <x-slot name="heading">الأنظمة المتاحة</x-slot>
+            <x-slot name="heading">
+                الأنظمة المتاحة (سيتم التوسع قريبًا)
+            </x-slot>
 
             @php
                 $allSystems = [
-                    ['name' => 'النظام التجاري',   'desc' => 'المحاسبة والمبيعات',     'color' => 'blue'],
-                    ['name' => 'حوالات الواتساب',  'desc' => 'إدارة الحوالات',         'color' => 'green'],
-                    ['name' => 'العيادات',         'desc' => 'الحجوزات الطبية',        'color' => 'red'],
-                    ['name' => 'القاعات',          'desc' => 'إدارة المناسبات',        'color' => 'purple'],
-                    ['name' => 'المخازن',          'desc' => 'إدارة المنتجات',         'color' => 'orange'],
-                    ['name' => 'السفريات',         'desc' => 'الرحلات والحجوزات',      'color' => 'cyan'],
-                    ['name' => 'الشحن والرصيد',    'desc' => 'خدمات الشحن',            'color' => 'yellow'],
-                    ['name' => 'المحافظ',          'desc' => 'المحافظ الإلكترونية',    'color' => 'indigo'],
+                    ['name' => 'النظام التجاري العام',     'desc' => 'المحاسبة العامة، المبيعات، المشتريات، المخزون'],
+                    ['name' => 'حوالات الواتساب',          'desc' => 'إدارة حوالات ورسائل الواتساب المالية'],
+                    ['name' => 'نظام محطات الوقود',        'desc' => 'إدارة محطات الوقود والوردّيات والخزانات'],
+                    ['name' => 'نظام شركات الأدوية',       'desc' => 'توزيع الأدوية، الطلبيات، والشركات الطبية'],
+                    ['name' => 'نظام المدارس والمعاهد',    'desc' => 'الطلاب، الرسوم، الحضور، والنتائج'],
+                    ['name' => 'العيادات والمستوصفات',     'desc' => 'الحجوزات الطبية وملفات المرضى والمدفوعات'],
+                    ['name' => 'نظام القاعات والمناسبات',  'desc' => 'حجوزات القاعات، المناسبات، والمواعيد'],
                 ];
+
                 $activeSystemNames = collect($modules)->pluck('name')->toArray();
             @endphp
+
+            <div class="mb-3 text-xs text-gray-600 dark:text-gray-300">
+                عدد الأنظمة المعرفة: <span class="font-semibold">{{ count($allSystems) }}</span>
+            </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 @foreach($allSystems as $idx => $system)
@@ -157,21 +201,15 @@
                                {{ $isActive ? 'border-emerald-400/50 ring-2 ring-emerald-500/40' : 'border-gray-200 dark:border-white/10' }}
                                bg-white/80 dark:bg-white/5 backdrop-blur p-5
                                transition hover:-translate-y-1 hover:shadow-2xl group"
-                        style="animation: cardFade .5s ease {{ 0.05 * $idx }}s both;"
+                        style="animation: cardFade .5s.ease {{ 0.05 * $idx }}s both;"
                     >
-                        <!-- تلوين ديناميكي خفيف -->
-                        <div class="pointer-events-none absolute -top-24 -right-24 h-48 w-48 rounded-full opacity-0
-                                    group-hover:opacity-30 blur-3xl transition"
-                             style="background-image: radial-gradient(circle at center, var(--fi-primary-500, #6366f1), transparent 60%);">
-                        </div>
-
                         <div class="relative flex items-start gap-3">
                             <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold ml-2
-                                        shadow-inner ring-1 ring-black/5 dark:ring-white/10 animate-pulse-slow"
+                                        shadow-inner ring-1 ring-black/5 dark:ring-white/10"
                                  style="background:
                                         linear-gradient(135deg, rgba(0,0,0,.05), rgba(255,255,255,.05)),
                                         radial-gradient(circle at 30% 20%, rgba(255,255,255,.35), transparent 40%),
-                                        linear-gradient(135deg, rgba(99,102,241,.8), rgba(16,185,129,.7));">
+                                        linear-gradient(135deg, rgba(249,115,22,.85), rgba(16,185,129,.75));">
                                 {{ $isActive ? '✓' : \Illuminate\Support\Str::substr($sysName, 0, 1) }}
                             </div>
 
@@ -190,7 +228,7 @@
                                 <span class="inline-flex items-center gap-2 rounded-full bg-emerald-100 text-emerald-800
                                               dark:bg-emerald-500/15 dark:text-emerald-200 px-3 py-1 text-xs">
                                     <span class="h-2 w-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-ping-slow"></span>
-                                    مفعل
+                                    مفعل لهذا الكيان
                                 </span>
                             @else
                                 <x-filament::button
@@ -203,12 +241,6 @@
                                 </x-filament::button>
                             @endif
                         </div>
-
-                        <!-- شريط لمّاع يتحرك على الهوفر -->
-                        <div class="pointer-events-none absolute -inset-x-1/3 -top-1/2 rotate-12
-                                    bg-gradient-to-r from-transparent via-white/25 to-transparent
-                                    dark:via-white/10 h-40 translate-y-[-120%] group-hover:animate-shimmer">
-                        </div>
                     </div>
                 @endforeach
             </div>
@@ -220,7 +252,6 @@
                 <div class="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-2xl p-4">
                     <p class="text-sm text-yellow-800 dark:text-yellow-200">
                         لديك {{ $pendingRequests }} {{ $pendingRequests == 1 ? 'طلب معلق' : 'طلبات معلقة' }}.
-                        سيتم إشعارك فور الموافقة عليها.
                     </p>
                 </div>
             </x-filament::section>
@@ -260,4 +291,5 @@
         .animate-ping-slow { animation: ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite; }
         .animate-pulse-slow { animation: pulse 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
     </style>
+
 </x-filament-panels::page>

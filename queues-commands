@@ -9,3 +9,12 @@ C:\nssm\nssm.exe restart laravel-queue
 :: صيانة/توقف:
 C:\nssm\nssm.exe stop laravel-queue
 C:\nssm\nssm.exe start laravel-queue
+
+setup_queue_whatsapp.bat install
+setup_queue_whatsapp.bat status
+
+setup_queue_sms.bat install
+setup_queue_sms.bat status
+
+schtasks /query /tn "LaravelQueueWA_Restart"
+schtasks /query /tn "LaravelQueueSMS_Restart"

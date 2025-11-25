@@ -4,6 +4,9 @@ namespace App\Models\Whatsapp;
 
 use App\Models\BaseEntityModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Models\Currency;
+use App\Models\EntityEmployee;
+use App\Models\TblAccount;
 
 class WhatsGroupLink extends BaseEntityModel
 {
@@ -16,6 +19,7 @@ class WhatsGroupLink extends BaseEntityModel
         'group_name',
         'display_name',
         'account_name',
+        'account_id',   // 👈 ربط بالحساب من tbl_accounts
         'country_dial',
         'account_msisdn',
         'transfer_type',
@@ -34,6 +38,7 @@ class WhatsGroupLink extends BaseEntityModel
         'active'         => 'boolean',
         'transfer_type'  => 'integer',
         'all_users'      => 'boolean', // 👈 كاست للعمود الجديد
+        'account_id' => 'integer', // 👈 كاست لحقل الحساب
     ];
 
     // لضبط نص العملة (ينظّف المسافات)
@@ -45,12 +50,18 @@ class WhatsGroupLink extends BaseEntityModel
     // علاقة العملة (نسميها currencyRef حتى لا تتصادم مع عمود currency النصّي)
     public function currencyRef(): BelongsTo
     {
-        return $this->belongsTo(\App\Models\Currency::class, 'currency_id');
+        return $this->belongsTo(Currency::class, 'currency_id');
     }
 
-    // 👇 علاقة الموظف المرتبط بالمجموعة (اختياري)
+    // علاقة الموظف المرتبط بالمجموعة (اختياري)
     public function employee(): BelongsTo
     {
-        return $this->belongsTo(\App\Models\EntityEmployee::class, 'employee_id');
+        return $this->belongsTo(EntityEmployee::class, 'employee_id');
+    }
+
+    // 👈 علاقة الحساب (من جدول tbl_accounts)
+    public function smsAccount(): BelongsTo
+    {
+        return $this->belongsTo(TblAccount::class, 'account_id');
     }
 }

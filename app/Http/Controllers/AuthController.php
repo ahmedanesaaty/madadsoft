@@ -10,6 +10,8 @@ use App\Models\Account;
 use App\Models\Accounts\Entity;             // ✅ مهم: استيراد موديل الكيان الصحيح
 use App\Models\DeviceLicense;
 use App\Models\EntityEmployee;
+use App\Models\ModuleRequest;
+use App\Enums\SystemModule;
 
 // وارد أنك لا تحتاج هذه الآن، لكن إبقائها لا يضر
 use Illuminate\Support\Facades\DB;
@@ -22,10 +24,16 @@ use Illuminate\Support\Facades\Cache;
 
 class AuthController extends Controller
 {
+
+
+
+
+
     protected function entityIdFromAccount($account): int
     {
         return (int) ($account->current_team_id ?? $account->id);
     }
+
 public function deviceLogin(Request $request)
 {
     // ✅ نجعل company_name اختيارياً، ونجمع قواعد التحقق معاً
@@ -44,6 +52,7 @@ public function deviceLogin(Request $request)
     ]);
 
     $uid = strtoupper(trim($data['device_uid']));
+    $now = now();
 
     /*
      |-------------------------------------------------------------
@@ -66,7 +75,6 @@ public function deviceLogin(Request $request)
             ]
         );
 
-        $now = now();
         $isActive = $license->status === 'active'
             && (is_null($license->starts_at) || $license->starts_at <= $now)
             && (is_null($license->ends_at)   || $license->ends_at   >= $now);
@@ -84,12 +92,66 @@ public function deviceLogin(Request $request)
             ], 403);
         }
 
+        /*
+         |---------------------------------------------------------
+         | ✅ بعد التأكد من ترخيص الجهاز → نفحص ترخيص نظام تحويلات الواتساب
+         |---------------------------------------------------------
+         */
+        $entityId  = $this->entityIdFromAccount($account);
+        $moduleKey = SystemModule::WHATSAPP_TRANSFERS->value; // غيّر اسم الـ case لو مختلف عندك
+
+        $moduleRow = ModuleRequest::query()
+            ->where('entity_id', $entityId)
+            ->where('module', $moduleKey)
+            ->latest('id')
+            ->first();
+
+        $hasActiveModule = $moduleRow
+            && $moduleRow->status === 'approved'
+            && (is_null($moduleRow->starts_at) || $moduleRow->starts_at <= $now)
+            && (is_null($moduleRow->expires_at) || $moduleRow->expires_at >= $now);
+
+        if (! $hasActiveModule) {
+            // إن وُجدت ملاحظة من الإدارة نعرضها، وإلا رسالة افتراضية
+            $message = $moduleRow && filled($moduleRow->admin_notes)
+                ? $moduleRow->admin_notes
+                : 'انتهت الفترة التجريبية لنظام تحويلات الواتساب، نرجو مراجعة الشركة لترخيص النظام.';
+
+            return response()->json([
+                'success' => false,
+                'code'    => 'module_unlicensed',
+                'message' => $message,
+                'module'  => [
+                    'status'     => $moduleRow->status     ?? 'none',
+                    'starts_at'  => $moduleRow->starts_at  ?? null,
+                    'expires_at' => $moduleRow->expires_at ?? null,
+                ],
+            ], 403);
+        }
+
+        // ✅ تجهيز بيانات الكيان (إن وجدت)
+        $entity = Entity::find($entityId);
+
+        // ✅ لو الجهاز مرخّص و النظام مرخّص → رد الشركة مع بيانات الحساب/الكيان
         $token = $account->createToken('auth_token')->plainTextToken;
 
-        // ✅ رد الشركة كما كان أولاً (بدون تكرار بيانات الحساب/الموظف)
         return response()->json([
             'success' => true,
             'token'   => $token,
+
+            'account' => [
+                'id'              => $account->id,
+                'username'        => $account->username,
+                'name'            => $account->name,
+                'phone'           => $account->phone,
+                'current_team_id' => $account->current_team_id,
+            ],
+
+            'entity'  => $entity ? [
+                'id'   => $entity->id,
+                'name' => $entity->name,
+            ] : null,
+
             'license' => [
                 'status'    => $license->status,
                 'starts_at' => $license->starts_at,
@@ -107,22 +169,28 @@ public function deviceLogin(Request $request)
         // جلب الكيان بالاسم (بدون حساسية حالة الأحرف)
         $entity = Entity::whereRaw('LOWER(name) = LOWER(?)', [trim($data['company_name'])])->first();
         if (! $entity) {
-            throw ValidationException::withMessages(['company_name' => 'اسم الشركة/الكيان غير صحيح.']);
+            throw ValidationException::withMessages([
+                'company_name' => 'اسم الشركة/الكيان غير صحيح.',
+            ]);
         }
 
         if (! $entity->account_id) {
-            throw ValidationException::withMessages(['company_name' => 'لا يوجد حساب مالك مرتبط بهذا الكيان.']);
+            throw ValidationException::withMessages([
+                'company_name' => 'لا يوجد حساب مالك مرتبط بهذا الكيان.',
+            ]);
         }
 
         $ownerAccount = Account::find($entity->account_id);
         if (! $ownerAccount) {
-            throw ValidationException::withMessages(['company_name' => 'تعذر العثور على حساب مالك الكيان.']);
+            throw ValidationException::withMessages([
+                'company_name' => 'تعذر العثور على حساب مالك الكيان.',
+            ]);
         }
 
-        // الموظف داخل هذا الكيان ومُفعل
+        // الموظف داخل هذا الكيان ومُفعل (بحث غير حساس لحالة الأحرف)
         $employee = EntityEmployee::query()
             ->where('entity_id', (int) $entity->id)
-            ->where('employee_name', trim($data['username']))
+            ->whereRaw('LOWER(employee_name) = LOWER(?)', [trim($data['username'])])
             ->where('active', true)
             ->first();
 
@@ -136,7 +204,9 @@ public function deviceLogin(Request $request)
 
         // كلمة مرور الموظف
         if (! Hash::check($data['password'], (string) $employee->password)) {
-            throw ValidationException::withMessages(['password' => 'كلمة المرور غير صحيحة.']);
+            throw ValidationException::withMessages([
+                'password' => 'كلمة المرور غير صحيحة.',
+            ]);
         }
 
         // الترخيص تحت حساب الشركة وربطه بالموظف
@@ -152,7 +222,6 @@ public function deviceLogin(Request $request)
             ]
         );
 
-        $now = now();
         $isActive = $license->status === 'active'
             && (is_null($license->starts_at) || $license->starts_at <= $now)
             && (is_null($license->ends_at)   || $license->ends_at   >= $now);
@@ -162,14 +231,17 @@ public function deviceLogin(Request $request)
                 'success'  => false,
                 'code'     => 'license_inactive',
                 'message'  => 'الجهاز غير مرخّص حالياً.',
+
                 'employee' => [
                     'id'   => $employee->id,
                     'name' => $employee->employee_name,
                 ],
+
                 'entity'   => [
                     'id'   => $entity->id,
                     'name' => $entity->name,
                 ],
+
                 'license'  => [
                     'status'    => $license->status,
                     'starts_at' => $license->starts_at,
@@ -178,20 +250,78 @@ public function deviceLogin(Request $request)
             ], 403);
         }
 
-        // ملاحظة: تأكد أن EntityEmployee يستخدم HasApiTokens
+        /*
+         |---------------------------------------------------------
+         | ✅ بعد ترخيص الجهاز للموظف → نفحص ترخيص نظام تحويلات الواتساب
+         |---------------------------------------------------------
+         */
+        $entityId  = (int) $entity->id;
+        $moduleKey = SystemModule::WHATSAPP_TRANSFERS->value; // غيّر اسم الـ case لو مختلف
+
+        $moduleRow = ModuleRequest::query()
+            ->where('entity_id', $entityId)
+            ->where('module', $moduleKey)
+            ->latest('id')
+            ->first();
+
+        $hasActiveModule = $moduleRow
+            && $moduleRow->status === 'approved'
+            && (is_null($moduleRow->starts_at) || $moduleRow->starts_at <= $now)
+            && (is_null($moduleRow->expires_at) || $moduleRow->expires_at >= $now);
+
+        if (! $hasActiveModule) {
+            $message = $moduleRow && filled($moduleRow->admin_notes)
+                ? $moduleRow->admin_notes
+                : 'انتهت الفترة التجريبية لنظام تحويلات الواتساب، نرجو مراجعة الشركة لترخيص النظام.';
+
+            return response()->json([
+                'success'  => false,
+                'code'     => 'module_unlicensed',
+                'message'  => $message,
+
+                'employee' => [
+                    'id'   => $employee->id,
+                    'name' => $employee->employee_name,
+                ],
+
+                'entity'   => [
+                    'id'   => $entity->id,
+                    'name' => $entity->name,
+                ],
+
+                'module'   => [
+                    'status'     => $moduleRow->status     ?? 'none',
+                    'starts_at'  => $moduleRow->starts_at  ?? null,
+                    'expires_at' => $moduleRow->expires_at ?? null,
+                ],
+            ], 403);
+        }
+
+        // ✅ لو كل شيء تمام → نرجع رد خفيف فيه الموظف + الشركة + الكيان + الترخيص
         $token = $employee->createToken('device:' . $license->device_uid)->plainTextToken;
 
         return response()->json([
             'success'  => true,
             'token'    => $token,
+
             'employee' => [
                 'id'   => $employee->id,
                 'name' => $employee->employee_name,
             ],
+
+            'account'  => [
+                'id'              => $ownerAccount->id,
+                'username'        => $ownerAccount->username,
+                'name'            => $ownerAccount->name,
+                'phone'           => $ownerAccount->phone,
+                'current_team_id' => $ownerAccount->current_team_id,
+            ],
+
             'entity'   => [
                 'id'   => $entity->id,
                 'name' => $entity->name,
             ],
+
             'license'  => [
                 'status'    => $license->status,
                 'starts_at' => $license->starts_at,
@@ -210,6 +340,11 @@ public function deviceLogin(Request $request)
         'company_name'  => 'إذا كان هذا دخول موظف، أرسل company_name.',
     ]);
 }
+
+
+
+
+
 
 
   public function issueWhatsJwt(Request $req)
@@ -276,6 +411,12 @@ public function deviceLogin(Request $request)
         ], 500);
     }
 }
+
+
+
+
+
+
 
 
     public function profile(\Illuminate\Http\Request $request)
@@ -686,9 +827,6 @@ public function myIncomingTransfers(Request $request, $status = null)
     ->header('X-Last-Id', (string)$lastId)
     ->header('X-Employee-Scoped', $isEmployeeToken ? 'true' : 'false');
 }
-
-
-
 public function updateTransferStrict(Request $request, int $id)
 {
     $user = $request->user();
@@ -756,11 +894,76 @@ public function updateTransferStrict(Request $request, int $id)
             ->where('entity_id', $entityId)
             ->update($update);
 
-        // قراءة سريعة بعد التحديث
+        // قراءة بعد التحديث (مطلوب لمزامنة SMS)
         $row = DB::table('whats_transfers')
-            ->select('id','status','reference_number','robot_result_message','updated_at')
+            ->select(
+                'id',
+                'entity_id',
+                'whats_account',
+                'status',
+                'reference_number',
+                'robot_result_message',
+                'updated_at',
+                'message_type'
+            )
             ->where('id', $id)
+            ->where('entity_id', $entityId)
             ->first();
+
+        if (! $row) {
+            return response()->json([
+                'success' => false,
+                'error'   => [
+                    'code'    => 'not_found_after_update',
+                    'message' => 'تعذر قراءة الحوالة بعد التحديث.',
+                ],
+            ], 404);
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        |  ⭐⭐⭐  مــــــزامــــــنــــــة sms_messages (سطر جديد لكل حوالة SMS) ⭐⭐⭐
+        |--------------------------------------------------------------------------
+        |
+        | - تضيف سطر جديد في sms_messages لكل حوالة نصية يتم تعديلها بالشروط:
+        |   * message_type = 2  (رسالة نصية / أندرويد)
+        |   * status = 1 أو 2
+        |   * robot_result_message فيها نص
+        |   * reply_enabled = true في الطلب
+        |   * whats_account فيه رقم
+        |
+        |  🚫 لا تعمل updateOrInsert
+        |  ✅ فقط insert → بحيث أي حوالة id مختلف = سطر جديد في sms_messages
+        */
+        try {
+            $sender  = trim((string)($row->whats_account ?? ''));
+            $message = trim((string)($row->robot_result_message ?? ''));
+            $status  = (int) $row->status;
+            $msgType = (int) $row->message_type;
+
+            $replyEnabled = $request->has('reply_enabled') &&
+                            filter_var($request->input('reply_enabled'), FILTER_VALIDATE_BOOLEAN);
+
+            if (
+                $msgType === 2 &&                // فقط الحوالات النصية
+                $replyEnabled &&                 // تفعيل الرد من التطبيق
+                $sender !== '' &&                // رقم الحساب موجود
+                $message !== '' &&               // نص الرسالة موجود
+                in_array($status, [1, 2], true)  // تمت مراجعته أو مرفوض
+            ) {
+                DB::table('sms_messages')->insert([
+                    'entity_id'        => (int) $row->entity_id,
+                    'sender_number'    => $sender,
+                    'original_message' => $message,
+                    'active'           => true,
+                    'created_at'       => now(),
+                    'updated_at'       => now(),
+                ]);
+            }
+        } catch (\Throwable $e) {
+            \Log::error('SMS_SYNC_ERROR', ['err' => $e->getMessage()]);
+        }
+        // ---------------------------------------------------------------------
 
         // ================== الرد التلقائي (اختياري وخفيف) ==================
         $autoReply = null;
@@ -804,17 +1007,17 @@ public function updateTransferStrict(Request $request, int $id)
                 $replyDecision = ($autoReply['ok'] ?? false) ? 'sent_success' : 'sent_failed';
             }
         }
-  
-        $message = 'تم التحديث بنجاح.';
+
+        $messageText = 'تم التحديث بنجاح.';
         if ($replyDecision === 'skipped_missing_fields') {
-            $message = 'تم التحديث بنجاح، ولم يتم إرسال رد لأن معرفات الرسالة غير مكتملة (chat_id / quoted_id / robot_result_message).';
+            $messageText = 'تم التحديث بنجاح، ولم يتم إرسال رد لأن معرفات الرسالة غير مكتملة (chat_id / quoted_id / robot_result_message).';
         } elseif ($replyDecision === 'sent_failed') {
-            $message = 'تم التحديث بنجاح، لكن فشل إرسال الرد إلى المزود.';
+            $messageText = 'تم التحديث بنجاح، لكن فشل إرسال الرد إلى المزود.';
         }
 
         $resp = [
             'success'              => true,
-            'message'              => $message,
+            'message'              => $messageText,
             'id'                   => $row->id,
             'status'               => (int) $row->status,
             'reference_number'     => $row->reference_number,
@@ -841,6 +1044,8 @@ public function updateTransferStrict(Request $request, int $id)
         ], 422);
     }
 }
+
+
 
 
 private function sendAutoReplyViaRelayJWT(Request $request, int $entityId, int $userId, string $chatId, string $quotedId, string $text): array

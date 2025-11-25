@@ -146,13 +146,12 @@ class TenantController extends Controller
     }
 
     // POST /api/auth/login
-    public function login(Request $r)
+   public function login(Request $r)
 {
     try {
-        // 1) التحقق من المدخلات برسائل عربية مرتبة
         $data = $r->validate([
-            'username' => ['required','string'],
-            'password' => ['required','string'],
+            'username' => ['required', 'string', 'max:150'],
+            'password' => ['required', 'string'],
         ], [
             'username.required' => 'ادخل اسم المستخدم.',
             'password.required' => 'ادخل كلمة المرور.',
@@ -165,61 +164,50 @@ class TenantController extends Controller
             ->orWhere('email',   $data['username'])
             ->first();
 
-        if (!$acc) {
+        if (! $acc) {
             return response()->json([
                 'success' => false,
                 'code'    => 'user_not_found',
                 'message' => 'اسم المستخدم غير موجود.',
-                'errors'  => ['username' => ['اسم المستخدم غير موجود.']],
+                'errors'  => [
+                    'username' => ['اسم المستخدم غير موجود.'],
+                ],
             ], 404);
         }
 
         // 3) فحص كلمة المرور (يدعم مشفّرة أو مخزنة كنص)
         $stored = (string) ($acc->password ?? '');
-        $ok = preg_match('/^\$2y\$/', $stored) || str_starts_with($stored, '$argon2')
-            ? Hash::check($data['password'], $stored)
+        $ok = (preg_match('/^\$2y\$/', $stored) || str_starts_with($stored, '$argon2'))
+            ? \Illuminate\Support\Facades\Hash::check($data['password'], $stored)
             : hash_equals($stored, $data['password']);
 
-        if (!$ok) {
+        if (! $ok) {
             return response()->json([
                 'success' => false,
                 'code'    => 'wrong_password',
                 'message' => 'كلمة المرور غير صحيحة.',
-                'errors'  => ['password' => ['كلمة المرور غير صحيحة.']],
+                'errors'  => [
+                    'password' => ['كلمة المرور غير صحيحة.'],
+                ],
             ], 422);
         }
 
-        // 4) (اختياري) حساب محظور مؤقتًا إن كانت الحقول موجودة
-        if (!empty($acc->blocked_until)) {
-            $until = $acc->blocked_until instanceof Carbon
-                ? $acc->blocked_until
-                : Carbon::parse($acc->blocked_until);
-            if (now()->lt($until)) {
-                return response()->json([
-                    'success'        => false,
-                    'code'           => 'account_blocked',
-                    'message'        => 'الحساب محظور مؤقتاً.',
-                    'blocked_until'  => $until->toDateTimeString(),
-                    'blocked_reason' => $acc->blocked_reason ?? null,
-                ], 403);
-            }
-        }
-
-        // 5) تحديث آثار الدخول
+        // 4) تحديث آثار الدخول (اختياري لكن مفيد)
         $acc->last_login = now();
         $acc->is_login   = 1;
         $acc->agent      = substr((string) $r->userAgent(), 0, 1000);
         $acc->host       = $r->ip();
         $acc->save();
 
-        // 6) إصدار توكن Sanctum
-        $token = $acc->createToken('api')->plainTextToken;
+        // 5) إصدار توكن Sanctum
+        $token = $acc->createToken('auth_token')->plainTextToken;
 
+        // 6) رد خفيف ومرتب
         return response()->json([
             'success' => true,
             'message' => 'تم تسجيل الدخول بنجاح.',
             'token'   => $token,
-            'data'    => [
+            'account' => [
                 'id'              => $acc->id,
                 'username'        => $acc->username,
                 'name'            => $acc->name,
@@ -228,16 +216,17 @@ class TenantController extends Controller
             ],
         ], 200);
 
-    } catch (ValidationException $e) {
+    } catch (\Illuminate\Validation\ValidationException $e) {
         return response()->json([
             'success' => false,
             'code'    => 'validation_error',
             'message' => 'تحقق من الحقول.',
             'errors'  => $e->errors(),
         ], 422);
+
     } catch (\Throwable $e) {
-        $traceId = (string) Str::ulid();
-        Log::error('api.login failed', [
+        $traceId = (string) \Illuminate\Support\Str::ulid();
+        \Illuminate\Support\Facades\Log::error('api.login failed', [
             'trace_id' => $traceId,
             'msg'      => $e->getMessage(),
             'file'     => $e->getFile(),
@@ -267,6 +256,7 @@ class TenantController extends Controller
         ]) : response()->json(null, 401);
     }
 
+    
     // POST /api/auth/logout
     public function logout(Request $r)
     {

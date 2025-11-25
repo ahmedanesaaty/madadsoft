@@ -16,55 +16,110 @@ class WhatsProvider
     public string $authMode; 
     public bool $debugHeaders;
 
-    public function __construct(
-        ?string $base = null,
-        ?string $secret = null,
-        int $timeout = 20
-    ) {
-        $cfg = (array) config('whats.provider', []);
 
+public function __construct(
+    ?string $base = null,
+    ?string $secret = null,
+    int $timeout = 20
+) {
+    $cfg = (array) config('whats.provider', []);
+
+    // ✅ لا تستدعي activeBaseFromDb إلا إذا لم يُمرَّر base
+    $dbBase = null;
+    if ($base === null) {
         $dbBase = $this->activeBaseFromDb();
-
-        // Base URL
-        $baseUrl = $dbBase ?? ($base ?? ($cfg['base_url'] ?? (env('WHATS_BASE_URL') ?: env('WA_JS_START_URL') ?: '')));
-        $baseUrl = rtrim((string) $baseUrl, '/');
-        if ($baseUrl !== '' && !preg_match('#^https?://#i', $baseUrl)) {
-            $baseUrl = 'http://' . $baseUrl;
-        }
-        $this->base = $baseUrl;
-
-        // Secret / Auth
-        $this->secret = trim((string) (
-            $secret
-            ?? ($cfg['jwt_secret'] ?? (env('WA_JS_SHARED_SECRET') ?: env('WHATS_JWT_SECRET') ?: env('JWT_SECRET') ?: ''))
-        ));
-
-        $this->algo         = (string) ($cfg['jwt_algo'] ?? env('JWT_ALGO', 'HS256'));
-        $this->timeout      = $timeout ?: (int) ($cfg['timeout'] ?? env('WA_JS_TIMEOUT', 30));
-        $this->authMode     = strtolower((string) ($cfg['auth_mode'] ?? env('WA_AUTH_MODE', 'bearer'))); // bearer|header|none
-        $this->debugHeaders = (bool) env('WA_DEBUG_HEADERS', false);
-
-        $this->log('error', 'WA init', [
-            'base_url'    => $this->base,
-            'has_secret'  => $this->secret !== '',
-            'algo'        => $this->algo,
-            'timeout'     => $this->timeout,
-            'auth_mode'   => $this->authMode,
-            'app_url'     => (string) config('app.url'),
-        ]);
     }
 
+    $baseUrl = $base ?? $dbBase ?? ($cfg['base_url'] ?? (env('WHATS_BASE_URL') ?: env('WA_JS_START_URL') ?: ''));
+    $baseUrl = rtrim((string) $baseUrl, '/');
+    if ($baseUrl !== '' && !preg_match('#^https?://#i', $baseUrl)) {
+        $baseUrl = 'http://' . $baseUrl;
+    }
+    $this->base = $baseUrl;
+
+    // Secret / Auth
+    $this->secret = trim((string) (
+        $secret
+        ?? ($cfg['jwt_secret'] ?? (env('WA_JS_SHARED_SECRET') ?: env('WHATS_JWT_SECRET') ?: env('JWT_SECRET') ?: ''))
+    ));
+
+    $this->algo         = (string) ($cfg['jwt_algo'] ?? env('JWT_ALGO', 'HS256'));
+    $this->timeout      = $timeout ?: (int) ($cfg['timeout'] ?? env('WA_JS_TIMEOUT', 30));
+    $this->authMode     = strtolower((string) ($cfg['auth_mode'] ?? env('WA_AUTH_MODE', 'bearer')));
+    $this->debugHeaders = (bool) env('WA_DEBUG_HEADERS', false);
+
+    // أخفّ في اللوج:
+    $this->log('info', 'WA init', [
+        'base_url'    => $this->base,
+        'has_secret'  => $this->secret !== '',
+        'algo'        => $this->algo,
+        'timeout'     => $this->timeout,
+        'auth_mode'   => $this->authMode,
+        'app_url'     => (string) config('app.url'),
+    ]);
+}
+
+
     // ===== (جديد) قراءة الدومين الفعّال من جدول providers =====
+      // ===== قراءة الدومين الفعّال من providers حسب الكيان الحالي =====
     private function activeBaseFromDb(): ?string
     {
         try {
-            $domain = Provider::where('is_active', true)->orderByDesc('id')->value('domain');
-            if (!$domain) return null;
-            $domain = rtrim((string) $domain, '/');
-            if ($domain === '') return null;
-            if (!preg_match('#^https?://#i', $domain)) $domain = 'http://' . $domain;
+            // 1) حاول الحصول على الكيان الحالي من الـ tenant (لو داخل لوحة Filament)
+            $tenant = Filament::getTenant();
+            if ($tenant instanceof Entity) {
+                $entity = $tenant;
+            } else {
+                // 2) أو من المستخدم الحالي: current_team_id هو رقم الكيان
+                $user = Filament::auth()->user();
+                $entityId = (int) ($user?->current_team_id ?? 0);
+                $entity   = $entityId > 0 ? Entity::find($entityId) : null;
+            }
+
+            if (!$entity) {
+                $this->log('warning', 'WA provider: no entity for tenant/user');
+                return null;
+            }
+
+            if (empty($entity->provider_id)) {
+                $this->log('warning', 'WA provider: entity has no provider_id', [
+                    'entity_id' => $entity->id,
+                ]);
+                return null;
+            }
+
+            // 3) ابحث عن المزوّد المرتبط بهذا الكيان ويكون مفعل
+            $provider = Provider::where('id', $entity->provider_id)
+                ->where('is_active', true)
+                ->first();
+
+            if (!$provider) {
+                $this->log('warning', 'WA provider: provider not active or missing', [
+                    'entity_id'   => $entity->id,
+                    'provider_id' => $entity->provider_id,
+                ]);
+                return null;
+            }
+
+            // 4) تحضير الدومين
+            $domain = trim((string) $provider->domain);
+            if ($domain === '') {
+                $this->log('warning', 'WA provider: provider domain empty', [
+                    'provider_id' => $provider->id,
+                ]);
+                return null;
+            }
+
+            $domain = rtrim($domain, '/');
+            if (!preg_match('#^https?://#i', $domain)) {
+                $domain = 'http://' . $domain;
+            }
+
             return $domain;
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            $this->log('error', 'WA provider: activeBaseFromDb failed', [
+                'error' => $e->getMessage(),
+            ]);
             return null;
         }
     }

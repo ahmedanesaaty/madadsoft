@@ -4,7 +4,10 @@ namespace App\Models\Whatsapp;
 
 use App\Models\BaseEntityModel;
 use App\Models\EntityEmployee;
+use App\Models\SmsMessage;
+use App\Models\TblAccount; // ✅ مهم: استيراد جدول الحسابات
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class WhatsTransfer extends BaseEntityModel
 {
@@ -26,6 +29,7 @@ class WhatsTransfer extends BaseEntityModel
     protected $fillable = [
         'entity_id',
         'from_contact',
+        'from_account_id',      // ✅ ربط الحساب (FK → tbl_accounts.id)
         'whats_account',
         'amount',
         'rec_name',
@@ -53,25 +57,26 @@ class WhatsTransfer extends BaseEntityModel
     ];
 
     protected $casts = [
-        'amount'             => 'decimal:3',
-        'status'             => 'integer',
-        'transfer_type'      => 'integer',
-        'message_type'       => 'integer',
-        'employee_id'        => 'integer',
-        'commission_deducted'=> 'boolean',
-        'commission_amount'  => 'decimal:3',
-        'chat_id'            => 'string',
-        'quoted_id'          => 'string',
-        'reply_enabled'      => 'boolean', // 👈 جديد
-        'created_at'         => 'datetime',
-        'updated_at'         => 'datetime',
+        'amount'              => 'decimal:3',
+        'status'              => 'integer',
+        'transfer_type'       => 'integer',
+        'message_type'        => 'integer',
+        'employee_id'         => 'integer',
+        'from_account_id'     => 'integer',   // ✅ مهم
+        'commission_deducted' => 'boolean',
+        'commission_amount'   => 'decimal:3',
+        'chat_id'             => 'string',
+        'quoted_id'           => 'string',
+        'reply_enabled'       => 'boolean',
+        'created_at'          => 'datetime',
+        'updated_at'          => 'datetime',
     ];
 
     // قيم افتراضية آمنة
     protected $attributes = [
         'commission_deducted' => 0,
         'commission_amount'   => 0,
-        'reply_enabled'       => 0, // 👈 جديد
+        'reply_enabled'       => 0,
     ];
 
     protected $appends = [
@@ -79,6 +84,50 @@ class WhatsTransfer extends BaseEntityModel
         'message_type_name',
         'status_name',
     ];
+
+    // ========================= الأحداث (ربط مع sms_messages) =========================
+
+    protected static function booted()
+    {
+        static::saved(function (WhatsTransfer $transfer) {
+            // 1) لازم يكون عندنا رقم حساب
+            if (empty($transfer->whats_account)) {
+                return;
+            }
+
+            // 2) مفتاح الربط في sms_messages
+            $key = [
+                'entity_id'     => $transfer->entity_id,
+                'sender_number' => $transfer->whats_account,
+            ];
+
+            // 3) الشروط المنطقية
+            $replyEnabled = (bool) $transfer->reply_enabled;
+
+            $statusOk = in_array(
+                (int) $transfer->status,
+                [self::STATUS_REVIEWED, self::STATUS_REJECTED],
+                true
+            );
+
+            $message = trim((string) ($transfer->robot_result_message ?? ''));
+            $hasMessage = $message !== '';
+
+            if ($replyEnabled && $statusOk && $hasMessage) {
+                // ✅ أنشئ أو حدّث سجل sms_messages
+                SmsMessage::updateOrCreate(
+                    $key,
+                    [
+                        'original_message' => $message,
+                        'active'           => true,
+                    ]
+                );
+            } else {
+                // ❌ عطّل أي قاعدة مرتبطة بهذا الحساب إن وجدت
+                SmsMessage::where($key)->update(['active' => false]);
+            }
+        });
+    }
 
     // ========================= العلاقات =========================
 
@@ -91,6 +140,24 @@ class WhatsTransfer extends BaseEntityModel
     public function employee(): BelongsTo
     {
         return $this->belongsTo(EntityEmployee::class, 'employee_id', 'id');
+    }
+
+    /**
+     * ✅ ربط الحوالة بحساب من جدول tbl_accounts
+     * from_account_id → tbl_accounts.id
+     */
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(TblAccount::class, 'from_account_id');
+    }
+
+    /**
+     * قاعدة SMS المرتبطة بهذا الحساب (whats_account)
+     */
+    public function smsRule(): HasOne
+    {
+        return $this->hasOne(SmsMessage::class, 'sender_number', 'whats_account')
+            ->where('entity_id', $this->entity_id);
     }
 
     // ========================= Accessors =========================

@@ -36,6 +36,9 @@ use IFRS\Interfaces\Recyclable;
 use IFRS\Traits\Recycling;
 use IFRS\Traits\ModelTablePrefix;
 
+
+use App\Models\DeviceLicense;
+
 use Filament\Models\Contracts\HasAvatar;
 use Laravel\Jetstream\Events\TeamCreated;
 use Laravel\Jetstream\Events\TeamDeleted;
@@ -72,7 +75,7 @@ use App\Traits\Whatsapp\TenantRelationTrait as WhatsTenantRelation;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Models\TblTargat;
 use App\Models\CurrencyRate;
-
+use App\Models\Provider;
 use App\Traits\AssignCompanyReportingCurrencyTrait;
 
 /**
@@ -109,21 +112,39 @@ class Entity  extends JetstreamTeam implements HasAvatar, HasMedia,  Recyclable
      *
      * @var array
      */
-    protected $fillable = [
-        'name',
-        'currency_id',
-        'parent_id',
-        'year_start',
-        'multi_currency',
-        'locale',
-    ];
+protected $fillable = [
+    'name',
+    'currency_id',
+    'parent_id',
+    'year_start',
+    'multi_currency',
+    'locale',
+    'provider_id', // ✅ الكيان الآن يقبل تعيين المزود
+        'logo',
 
+];
+
+
+public function provider(): BelongsTo
+{
+    return $this->belongsTo(Provider::class, 'provider_id');
+}
+
+public function tblAccounts()
+{
+    return $this->hasMany(\App\Models\TblAccount::class, 'entity_id');
+}
 
 
     public function smsMessages()
 {
     return $this->hasMany(SmsMessage::class, 'entity_id', 'id');
 }
+
+    public function deviceLicenses()
+    {
+        return $this->hasMany(DeviceLicense::class, 'entity_id');
+    }
 
 public function tblCurrencySms(): HasMany
 {

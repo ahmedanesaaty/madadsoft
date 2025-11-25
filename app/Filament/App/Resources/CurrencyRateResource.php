@@ -21,15 +21,13 @@ class CurrencyRateResource extends Resource
 {
     protected static ?string $model = CurrencyRate::class;
 
-    protected static ?string $navigationGroup = '💬 تهيئة رسائل واتس اب';
+   protected static ?string $navigationGroup = '💬 تهيئة رسائل العامة';
     protected static ?string $navigationIcon  = 'heroicon-o-banknotes';
     protected static ?string $navigationLabel = 'مصارفة أسعار العملات';
     protected static ?string $pluralLabel     = 'مصارفة أسعار العملات';
     protected static ?string $modelLabel      = 'سعر صرف عملة';
 
-    // نُبقي فقط ملكية التينانت (الفيلمنت سيتولّى سكوب القراءة)
     protected static ?string $tenantOwnershipRelationshipName = 'entity';
-    // ⚠️ لا نُعرّف tenantRelationshipName لتجنّب إلزام علاقة على Entity
 
     public static function shouldRegisterNavigation(): bool
     {
@@ -53,7 +51,6 @@ class CurrencyRateResource extends Resource
         $tenantId = optional(Filament::getTenant())?->id;
 
         return $form->schema([
-            // نثبّت entity_id من التينانت فقط
             Forms\Components\Hidden::make('entity_id')
                 ->dehydrated(true)
                 ->afterStateHydrated(function ($component, $state) use ($tenantId) {
@@ -63,11 +60,10 @@ class CurrencyRateResource extends Resource
                 }),
 
             Forms\Components\Grid::make(12)->schema([
-                // ====== كمبو العملات — لهذا الكيان فقط ======
+
                 Forms\Components\Select::make('currency_id')
                     ->label('اسم العملة')
                     ->placeholder('— اختر العملة —')
-                    // لا نستخدم relationship هنا حتى نفرض الفلترة يدويًا 100%
                     ->options(function () use ($tenantId) {
                         if (!$tenantId) return [];
                         return Currency::query()
@@ -78,7 +74,6 @@ class CurrencyRateResource extends Resource
                     })
                     ->searchable()
                     ->required()
-                    // البحث كذلك مفلتر بالكيان
                     ->getSearchResultsUsing(function (string $search) use ($tenantId) {
                         if (!$tenantId) return [];
                         return Currency::query()
@@ -93,7 +88,6 @@ class CurrencyRateResource extends Resource
                         if (blank($value)) return null;
                         return Currency::whereKey($value)->value('currencie_name');
                     })
-                    // 👇 زر "إضافة عملة" داخل الكمبو — لنفس الكيان فقط
                     ->createOptionForm([
                         Forms\Components\TextInput::make('currencie_name')
                             ->label('اسم العملة (عربي)')
@@ -121,7 +115,6 @@ class CurrencyRateResource extends Resource
                         }
 
                         return DB::transaction(function () use ($tenantId, $name) {
-                            // لو موجودة بنفس الكيان نرجّع الـID الموجود
                             $id = Currency::where('entity_id', (int) $tenantId)
                                 ->where('currencie_name', $name)
                                 ->value('id');
@@ -138,7 +131,6 @@ class CurrencyRateResource extends Resource
                     })
                     ->columnSpan(8),
 
-                // ====== سعر الصرف ======
                 Forms\Components\TextInput::make('rate')
                     ->label('سعر صرف العملة')
                     ->numeric()
@@ -159,6 +151,7 @@ class CurrencyRateResource extends Resource
 
                 Tables\Columns\TextColumn::make('rate')
                     ->label('سعر الصرف')
+                    ->state(fn ($record) => static::formatAmount($record->rate))
                     ->sortable(),
             ])
             ->actions([
@@ -169,6 +162,22 @@ class CurrencyRateResource extends Resource
                 Tables\Actions\DeleteBulkAction::make()->label('حذف المحدد'),
             ])
             ->paginated([25, 50, 100]);
+    }
+
+    /**
+     * ⚡ إزالة الأصفار بعد الفاصلة عند العرض فقط
+     */
+    protected static function formatAmount($value): string
+    {
+        if ($value === null || $value === '') return '';
+
+        $str = (string)$value;
+
+        if (str_contains($str, '.')) {
+            $str = rtrim(rtrim($str, '0'), '.');
+        }
+
+        return $str;
     }
 
     public static function getPages(): array

@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
 class ExpressionAliasResource extends Resource
 {
     protected static ?string $model = ExpressionAlias::class;
-     protected static ?string $navigationGroup = '💬 تهيئة رسائل واتس اب';
+    protected static ?string $navigationGroup = '💬 تهيئة رسائل العامة';
     protected static ?string $navigationIcon  = 'heroicon-o-language';
     protected static ?int    $navigationSort  = 3;
 

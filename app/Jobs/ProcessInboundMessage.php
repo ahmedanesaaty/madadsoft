@@ -2,8 +2,12 @@
 
 namespace App\Jobs;
 
+use App\Models\Accounts\Entity;
 use App\Models\Provider;
 use App\Models\Whatsapp\WhatsTransfer;
+use App\Services\SharedMessageAnalysis\PillarsValidator;
+use App\Services\SharedMessageAnalysis\TransferParserHelpers;
+use App\Services\SharedMessageAnalysis\TransferParserStrict;
 use App\Services\Whatsapp\TemplateResponder;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -12,15 +16,13 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 use App\Services\WhatsProvider;
-use App\Services\Whatsapp\MessageAnalysis\PillarsValidator;
 use App\Services\Whatsapp\MessageAnalysis\FinalTransfer;
 use App\Services\Whatsapp\MessageAnalysis\BuildContext;
 use App\Services\Whatsapp\MessageAnalysis\Queries;
-use App\Services\Whatsapp\MessageAnalysis\TransferParserHelpers;
-use App\Services\Whatsapp\MessageAnalysis\TransferParserStrict;
 use App\Services\Whatsapp\MessageAnalysis\TransferResult;
 use App\Services\Whatsapp\ReplySender;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
+
 
 class ProcessInboundMessage implements ShouldQueue, ShouldBeUnique
 {
@@ -60,7 +62,7 @@ class ProcessInboundMessage implements ShouldQueue, ShouldBeUnique
         $isGroup =   $chatType == "group" ? true : false;  // مثال: 9677...@c.us
                 
                 
-        Log::channel('inbound')->info('inbound.processing', [
+        Log::channel('whatsapp-inbound')->info('whatsapp-inbound.processing', [
             'event_id'   => $payload['event_id'] ?? null,
             'message_id' => $msgId,
             'type'       => $msgType,
@@ -73,7 +75,7 @@ class ProcessInboundMessage implements ShouldQueue, ShouldBeUnique
 
         // 1) رفض غير النصّي
         if ($msgType !== 'text') {
-            Log::channel('inbound')->info('inbound.skipped_non_text', [
+            Log::channel('whatsapp-inbound')->info('whatsapp-inbound.skipped_non_text', [
                 'message_id' => $msgId,
                 'type'       => $msgType,
             ]);
@@ -83,7 +85,7 @@ class ProcessInboundMessage implements ShouldQueue, ShouldBeUnique
 
         // 2) تحقق الحقول الأساسية
         if (!$session || !$chatId || !$msgId) {
-            Log::channel('inbound')->error('inbound.reply_fail', [
+            Log::channel('whatsapp-inbound')->error('whatsapp-inbound.reply_fail', [
                 'reason'   => 'missing_fields',
                 'session'  => $session,
                 'chat_id'  => $chatId,
@@ -94,7 +96,7 @@ class ProcessInboundMessage implements ShouldQueue, ShouldBeUnique
 
         // 3) استخرج entityNum و waNum من session_name (نفس شاشة الربط)
         if (!preg_match('/^e_(\d+)__wa_(\d+)$/', (string) $session, $m)) {
-            Log::channel('inbound')->error('inbound.reply_fail', [
+            Log::channel('whatsapp-inbound')->error('whatsapp-inbound.reply_fail', [
                 'reason'  => 'bad_session_name_format',
                 'session' => $session,
             ]);
@@ -106,9 +108,10 @@ class ProcessInboundMessage implements ShouldQueue, ShouldBeUnique
 $result     = Queries::findMembershipAndEmployeeId($entityNum, $groupJid, $senderFromJid);
 $allowed    = $result['allowed'];          // يعتمد فقط على وجود السجل
 $employeeId = $result['employee_id'];      // قد تكون null وهذا طبيعي
+$accountId = $result['account_id'];      // قد تكون null وهذا طبيعي
 
 if (!$allowed) {
-    Log::channel('inbound')->info('inbound.skipped_not_allowed_member', [
+    Log::channel('whatsapp-inbound')->info('whatsapp-inbound.skipped_not_allowed_member', [
         'message_id' => $msgId,
         'chat'       => $groupJid,
         'member'     => $senderFromJid,
@@ -117,13 +120,40 @@ if (!$allowed) {
     return;
 }
 
-        $provider = new WhatsProvider(); 
+        $provider = new WhatsProvider();
 
-   
-        $base =  Provider::where('is_active', 1)->value('domain');
+/**
+ * نحاول أولاً استخدام الـ provider المحدد على الكيان (ifrs_entities.provider_id)
+ * باستخدام الـ entityNum المستخرج من اسم الـ session.
+ */
+$base = null;
+
+// نحضر صف الكيان
+$entityRow = Entity::find($entityNum);
+
+if ($entityRow && (int) ($entityRow->provider_id ?? 0) !== 0) {
+    // لو عنده provider_id != 0 نجيب الدومين لهذا الـ provider
+    $base = Provider::where('id', $entityRow->provider_id)->value('domain');
+
+    Log::channel('whatsapp-inbound')->info('whatsapp-inbound.provider_from_entity', [
+        'entity_id'    => $entityNum,
+        'provider_id'  => $entityRow->provider_id,
+        'provider_url' => $base,
+    ]);
+}
+
+// لو ما وجدنا base (null أو فارغ) أو كان provider_id = 0 → نرجع للمنطق القديم
+if (!$base) {
+    $base = Provider::where('is_active', 1)->value('domain');
+
+    Log::channel('whatsapp-inbound')->info('whatsapp-inbound.provider_fallback_active', [
+        'entity_id' => $entityNum,
+        'provider'  => $base,
+    ]);
+}
       
         if ($base === '') {
-            Log::channel('inbound')->error('inbound.reply_fail', [
+            Log::channel('whatsapp-inbound')->error('whatsapp-inbound.reply_fail', [
                 'reason' => 'missing_base_url',
                 'note'   => '',
             ]);
@@ -137,7 +167,7 @@ if (!$allowed) {
         try {
             $bearerToken = $provider->token($waNum, $entityNum, $session);
         } catch (\Throwable $e) {
-            Log::channel('inbound')->error('inbound.reply_fail', [
+            Log::channel('whatsapp-inbound')->error('whatsapp-inbound.reply_fail', [
                 'reason' => 'jwt_token_error',
                 'error'  => $e->getMessage(),
             ]);
@@ -145,7 +175,7 @@ if (!$allowed) {
         }
 
         // لوج تشخيصي آمن (بدون أسرار)
-        Log::channel('inbound')->info('inbound.reply_setup', [
+        Log::channel('whatsapp-inbound')->info('whatsapp-inbound.reply_setup', [
             'url'       => $url,
             'auth_mode' => $provider->authMode ?? 'bearer',
             'jwt_algo'  => $provider->algo    ?? 'HS256',
@@ -193,7 +223,7 @@ $send = function (string $text) use ($url, $session, $chatId, $msgId, $provider,
 
 
             
-
+            
             $parsed = TransferParserStrict::parseTransferMessageStrict($msgText, );
 
 
@@ -278,7 +308,6 @@ $send = function (string $text) use ($url, $session, $chatId, $msgId, $provider,
 
 
 /** @var array $n  // يحتوي مفاتيح: isGroup, from, author, senderName, chatName, text, chatId */
-/** @var \App\Services\Whatsapp\MessageAnalysis\ParserResponse $parsed */
 /** @var array $payload  // قد يحتوي rawMsgId | id لاستخدامه كـ quoted_id */
 /** @var int $entityId   // ✅ تمرير entity_id مباشرة بدلاً من meta.sessionName */
 
@@ -292,6 +321,7 @@ $ctx->chatName  = $chatId;
 $ctx->text      = $msgText;
 $ctx->chatId    = $chatId;
 $ctx->entity_id = $entityNum; // ✅ بديل meta.sessionName
+$ctx->account_id = $accountId; // ✅ بديل meta.sessionName
 
 // 2) بناء الحمولة
 $result  =  FinalTransfer::makeTransferPayload($parsed, $ctx);
@@ -306,7 +336,7 @@ if($finalPayload == null){
 }
 
 else{
-     Log::channel('inbound')->info('transfarrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.data', [
+     Log::channel('whatsapp-inbound')->info('transfarrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.data', [
         'from_contact'   => $finalPayload->from_contact,
         'whats_account'  => $finalPayload->whats_account,
         'amount'         => $finalPayload->amount,
@@ -331,6 +361,7 @@ else{
 
 try {
     $record = WhatsTransfer::create([
+        'account_id'   => $finalPayload->account_id,
         'from_contact'   => $finalPayload->from_contact,
         'whats_account'  => $finalPayload->whats_account,
         'amount'         => $finalPayload->amount,
@@ -349,7 +380,9 @@ try {
         'entity_id'      => $entityNum,
         'employee_id'    => $employeeId,
         'commission_deducted' => $finalPayload->commission_deducted,
-        'commission_amount' => $finalPayload->commission_amount
+        'commission_amount' => $finalPayload->commission_amount,
+        'chat_id'             => $chatId,
+        'quoted_id'           => $msgId,
 
     ]);
 
@@ -373,73 +406,5 @@ try {
 }
 
         
-
-// … تابع المعالجة هنا عندما يكون الركنان أو أكثر متوفرَين
-
-        
-        // $body = [
-        //     'session_name' => $session,
-        //     'chat_id'      => $chatId,
-        //     'quoted_id'    => $msgId,
-        //     'text'         => $replyText,
-        // ];
-
-        // // 7) منطق B: بناء Http client هنا بنفس أسلوب WhatsProvider::http() وإرسال JSON
-        // try {
-        //     $http = Http::withOptions(['timeout' => $provider->timeout ?: 20])->acceptJson();
-
-        //     if (($provider->authMode ?? 'bearer') === 'bearer') {
-        //         $http = $http->withToken($bearerToken, 'Bearer');
-        //     } elseif (($provider->authMode ?? '') === 'header' && ($provider->secret ?? '') !== '') {
-        //         $http = $http->withHeaders([
-        //             'X-Shared-Secret' => $provider->secret,
-        //             'x-shared-secret' => $provider->secret,
-        //         ]);
-        //     }
-
-        //     // إرسال JSON صريح
-        //     $resp = $http->asJson()->post($url, $body);
-
-        //     $ok  = $resp->json('ok');
-        //     $mid = $resp->json('message_id');
-
-        //     if ($resp->successful() && $ok === true) {
-        //         Log::channel('inbound')->info('inbound.reply_ok', [
-        //             'message_id' => $msgId,
-        //             'reply_mid'  => $mid,
-        //             'to'         => $chatId,
-        //             'session'    => $session,
-        //             'mode'       => $provider->authMode ?? 'bearer',
-        //         ]);
-        //         if (PHP_SAPI === 'cli') {
-        //             $out = new \Symfony\Component\Console\Output\ConsoleOutput();
-        //             $out->writeln("\x1b[32mReply sent OK\x1b[0m to {$chatId} (session={$session}), reply_mid={$mid}");
-        //         }
-        //     } else {
-        //         Log::channel('inbound')->error('inbound.reply_fail', [
-        //             'status'  => $resp->status(),
-        //             'body'    => $resp->body(),
-        //             'sent'    => $body,
-        //             'url'     => $url,
-        //             'mode'    => $provider->authMode ?? 'bearer',
-        //             "e"       => $entityNum,
-        //             "wa"      => $waNum
-        //         ]);
-        //         if (PHP_SAPI === 'cli') {
-        //             $out = new \Symfony\Component\Console\Output\ConsoleOutput();
-        //             $out->writeln("\x1b[31mReply failed\x1b[0m status={$resp->status()} body=" . $resp->body());
-        //         }
-        //     }
-        // } catch (\Throwable $e) {
-        //     Log::channel('inbound')->error('inbound.reply_error', [
-        //         'error' => $e->getMessage(),
-        //         'url'   => $url,
-        //         'sent'  => $body,
-        //     ]);
-        //     if (PHP_SAPI === 'cli') {
-        //         $out = new \Symfony\Component\Console\Output\ConsoleOutput();
-        //         $out->writeln("\x1b[31mReply exception:\x1b[0m " . $e->getMessage());
-        //     }
-        // }
     }
 }

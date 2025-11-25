@@ -13,9 +13,11 @@ class ManageWhatsTransfers extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
-            // مثل إدارة الجهات: لا نحدد حجم النافذة — فقط تسمية وزيادة سرعة الحفظ
             Actions\CreateAction::make()
                 ->label('إضافة حوالة')
+                ->modalHeading('إضافة حوالة')
+                ->modalSubmitActionLabel('حفظ')
+                ->modalCancelActionLabel('إغلاق')
                 ->mutateFormDataUsing(function (array $data): array {
                     if (empty($data['commission_deducted'])) {
                         $data['commission_amount'] = null;

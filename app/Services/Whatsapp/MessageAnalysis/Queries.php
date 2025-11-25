@@ -26,28 +26,35 @@ public static function findMembershipAndEmployeeId(
         ->where('gm.entity_id', $entityId)
         ->where('g.allow_in_group', 1)
         ->where('gm.active', 1)
-        // إن كان الحقل في gm فاستبدل g.employee_id بـ gm.employee_id
-        ->selectRaw('TRY_CONVERT(int, g.employee_id) AS employee_id')
-        // ->selectRaw("CASE WHEN g.employee_id REGEXP '^-?[0-9]+$'
-        //                  THEN CAST(g.employee_id AS SIGNED)
-        //                  ELSE NULL
-        //             END AS employee_id")
+        // 👈 نرجّع employee_id و account_id كما هما من الجدول
+        ->select([
+            'g.employee_id',
+            'g.account_id',
+        ])
         ->first();
 
     $allowed = ($row !== null);
 
-    // نحافظ على كون employee_id قد تكون null بشكل طبيعي
     $employeeId = null;
+    $accountId  = null;
+
     if ($row !== null) {
-        $eid = $row->employee_id; // قد يأتي كـ string من SQL Server
+        // employee_id
+        $eid = $row->employee_id;
         $employeeId = is_null($eid) ? null : (is_numeric($eid) ? (int) $eid : null);
+
+        // account_id
+        $acc = $row->account_id;
+        $accountId = is_null($acc) ? null : (is_numeric($acc) ? (int) $acc : null);
     }
 
     return [
         'allowed'     => $allowed,
         'employee_id' => $employeeId,
+        'account_id'  => $accountId,
     ];
 }
+
 
 
 
@@ -151,30 +158,6 @@ public static function findMembershipAndEmployeeId(
         }
     }
 
-    /** كان: resolveCurrencyAliasForGroup(sessionName, originalInput) */
-    public static function resolveCurrencyAliasForGroup(int $entityId, string $originalInput): ?string
-    {
-        $original = trim($originalInput);
-        if ($original === '') return null;
-
-        try {
-            $column = self::collate('ea.original'); // يضمن مقارنة عربية غير حساسة
-            $currencyName = DB::table('expression_aliases as ea')
-                ->leftJoin('currencies as c', 'c.id', '=', 'ea.currency_id')
-                ->where('ea.entity_id', $entityId)
-                ->whereRaw("UPPER(LTRIM(RTRIM($column))) = UPPER(LTRIM(RTRIM(?)))", [$original])
-                ->limit(1)
-                ->value('c.currencie_name');
-
-            $currencyName = is_string($currencyName) ? trim($currencyName) : null;
-            return $currencyName !== '' ? $currencyName : null;
-        } catch (\Throwable $e) {
-            Log::error('[db] resolveCurrencyAliasForGroup error: ' . $e->getMessage(), [
-                'entityId' => $entityId, 'original' => $original
-            ]);
-            return null;
-        }
-    }
 
     /**
      * كان: resolveTargetsForTransfer(sessionName, groupJid, currency, amount)
@@ -287,53 +270,8 @@ public static function findMembershipAndEmployeeId(
         }
     }
 
-    public static function matchCurrencyNameForEntity(int $entityId, string $currencyName): ?string
-    {
-        $name = trim($currencyName);
-        if ($name === '') return null;
+    
 
-        try {
-            $column = self::collate('c.currencie_name');
-            $result = DB::table('currencies as c')
-                ->where('c.entity_id', $entityId)
-                ->whereRaw("UPPER(LTRIM(RTRIM($column))) = UPPER(LTRIM(RTRIM(?)))", [$name])
-                ->limit(1)
-                ->value('c.currencie_name');
-
-            $result = is_string($result) ? trim($result) : null;
-            return $result !== '' ? $result : null;
-        } catch (\Throwable $e) {
-            Log::error('[db] matchCurrencyNameForEntity error: ' . $e->getMessage(), [
-                'entityId' => $entityId, 'name' => $name
-            ]);
-            return null;
-        }
-    }
-
-    public static function findCurrencyByPartialNameForEntity(int $entityId, string $rawInput): ?string
-    {
-        $term = trim($rawInput);
-        if ($term === '') return null;
-
-        try {
-            // ORDER BY يبدأ بالتطابق من البداية ثم الأقصر
-            $result = DB::table('currencies as c')
-                ->where('c.entity_id', $entityId)
-                ->where('c.currencie_name', 'like', '%' . $term . '%')
-                ->orderByRaw("CASE WHEN c.currencie_name LIKE ? THEN 0 ELSE 1 END", [trim($term) . '%'])
-                ->orderByRaw('LEN(c.currencie_name) ASC') // SQL Server; على MySQL تُترجم تلقائيًا
-                ->limit(1)
-                ->value('c.currencie_name');
-
-            $result = is_string($result) ? trim($result) : null;
-            return $result !== '' ? $result : null;
-        } catch (\Throwable $e) {
-            Log::error('[db] findCurrencyByPartialNameForEntity error: ' . $e->getMessage(), [
-                'entityId' => $entityId, 'term' => $term
-            ]);
-            return null;
-        }
-    }
 
 
     

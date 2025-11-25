@@ -1,7 +1,7 @@
 <?php
 
 
-use App\Http\Controllers\AuthController as SiteAuthController;         
+use App\Http\Controllers\AutthController as SiteAuthController;         
 use App\Http\Controllers\Whatsapp\WhatsCrudController;
 use App\Http\Controllers\Api\PasswordChangeController;
 
@@ -18,8 +18,6 @@ use App\Http\Controllers\TblTargatApiController;
 use App\Http\Controllers\Whatsapp\WhatsSessionApiController;
 
 use App\Http\Controllers\CurrencyApiController;
-use App\Http\Controllers\Inbound\VnomeIngestController;
-use App\Http\Controllers\Inbound\WPPConnectIngestController;
 use App\Http\Middleware\Inbound\MaxBodySize;
 use App\Http\Middleware\Inbound\RequireJsonContentType;
 use App\Http\Middleware\Inbound\ParseJsonBody;
@@ -27,7 +25,6 @@ use App\Http\Middleware\Inbound\CheckTimestampSkew;
 use App\Http\Middleware\Inbound\VerifySignature;
 use App\Http\Middleware\Inbound\ValidateSchema;
 use App\Http\Middleware\Inbound\IdempotencyGate;
-// --------Inbound
 use App\Http\Controllers\Whatsapp\WaRelayController;
 
 use App\Http\Controllers\Whatsapp\SmsMessageApiController;
@@ -41,6 +38,76 @@ use App\Http\Controllers\Licensing\ModuleRequestCrudController;
 
 
 use App\Http\Controllers\Api\SmsAccountApiController;
+use App\Http\Controllers\Inbound\SmsIngestController;
+
+
+use App\Http\Controllers\Api\TblTargatSmsController;
+
+use App\Http\Controllers\Api\TblCurrencySmsController;
+use App\Http\Controllers\Inbound\WhatsappIngestController;
+use App\Http\Controllers\TblAccountApiController;
+
+
+use App\Http\Controllers\Api\AdminAuthApiController;
+
+
+use App\Http\Controllers\Api\AccountAdminApiController;
+
+
+Route::middleware('auth:sanctum')->group(function () {
+
+    Route::get(   '/admin/accounts',              [AccountAdminApiController::class, 'index']);
+    Route::post(  '/admin/accounts',              [AccountAdminApiController::class, 'store']);
+    Route::get(   '/admin/accounts/{id}',         [AccountAdminApiController::class, 'show']);
+    Route::put(   '/admin/accounts/{id}',         [AccountAdminApiController::class, 'update']);
+    Route::delete('/admin/accounts/{id}',         [AccountAdminApiController::class, 'destroy']);
+
+   
+    Route::post('/admin/accounts/{id}/link-entity',      [AccountAdminApiController::class, 'linkEntity']);
+    Route::post('/admin/accounts/{id}/change-password',  [AccountAdminApiController::class, 'changePassword']);
+    Route::post('/admin/accounts/{id}/request-module',   [AccountAdminApiController::class, 'requestModule']);
+});
+
+
+Route::post('/admin/register', [AdminAuthApiController::class, 'register']); // 👈 جديد
+Route::post('/admin/login',    [AdminAuthApiController::class, 'login']);
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/admin/me',     [AdminAuthApiController::class, 'me']);
+    Route::post('/admin/logout',[AdminAuthApiController::class, 'logout']);
+});
+
+
+Route::middleware('auth:sanctum')
+    ->prefix('auth')
+    ->group(function () {
+        // الحسابات
+        Route::get('accounts',        [TblAccountApiController::class, 'index']);
+        Route::get('accounts/select', [TblAccountApiController::class, 'select']);
+        Route::get('accounts/{id}',   [TblAccountApiController::class, 'show']);
+        Route::post('accounts',       [TblAccountApiController::class, 'store']);
+        Route::put('accounts/{id}',   [TblAccountApiController::class, 'update']);
+        Route::delete('accounts/{id}',[TblAccountApiController::class, 'destroy']);
+    });
+
+
+Route::middleware('auth:sanctum')->prefix('phon')->group(function () {
+    Route::get   ('/sms-rules',          [TblCurrencySmsController::class, 'index']);
+    Route::post  ('/sms-rules',          [TblCurrencySmsController::class, 'store']);
+    Route::put   ('/sms-rules/{rule}',   [TblCurrencySmsController::class, 'update']);
+    Route::delete('/sms-rules/{rule}',   [TblCurrencySmsController::class, 'destroy']);
+});
+
+
+Route::middleware('auth:sanctum')->group(function () {
+    // ... باقي الروتات ...
+
+    Route::get   ('/phon/sms-targets',           [TblTargatSmsController::class, 'index']);
+    Route::post  ('/phon/sms-targets',           [TblTargatSmsController::class, 'store']);
+    Route::put   ('/phon/sms-targets/{rule}',    [TblTargatSmsController::class, 'update']);
+    Route::delete('/phon/sms-targets/{rule}',    [TblTargatSmsController::class, 'destroy']);
+});
+
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get   ('/sms-accounts',            [SmsAccountApiController::class, 'index']);
@@ -118,6 +185,7 @@ Route::get    ('sessions/{session}/qr',            [WaRelayController::class, 'q
 Route::get    ('sessions/{session}/groups',        [WaRelayController::class, 'groups']);
 Route::get    ('sessions/{session}/group-members', [WaRelayController::class, 'groupMembers']);
 Route::delete ('sessions/{session}',               [WaRelayController::class, 'destroy']);
+Route::post('reply-by-chat', [WaRelayController::class, 'replyByChat']);
 
 
 Route::middleware('auth:sanctum')->prefix('auth')->group(function () {
@@ -280,6 +348,14 @@ $ingestMiddlewares = [
 ];
 
 Route::middleware($ingestMiddlewares)->group(function () {
-    Route::post('/venom/ingest/messages', [VnomeIngestController::class, 'ingest']);
-    Route::post('/wpp-connect/ingest/messages', [WPPConnectIngestController::class, 'ingest']);
+    Route::post('/venom/ingest/messages', [WhatsappIngestController::class, 'ingest']);
+    Route::post('/wpp-connect/ingest/messages', [WhatsappIngestController::class, 'ingest']);
+    Route::post('/wa-automate/ingest/messages', [WhatsappIngestController::class, 'ingest']);
 });
+
+
+
+Route::middleware(['auth:sanctum', 'throttle:60,1'])
+    ->post('/sms/ingest/messages', [SmsIngestController::class, 'store']);
+
+    

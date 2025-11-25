@@ -6,6 +6,7 @@ use App\Enums\SystemModule;
 use App\Filament\App\Resources\SmsAccountResource\Pages;
 use App\Models\SmsAccount;
 use App\Models\Currency;
+use App\Models\TblAccount;
 use Filament\Facades\Filament;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -27,9 +28,9 @@ class SmsAccountResource extends Resource
 {
     protected static ?string $model = SmsAccount::class;
 
-    protected static ?string $navigationGroup = '💬 تهيئة رسائل نصية SMS ';
+    protected static ?string $navigationGroup = '💬 تهيئة رسائل العامة';
     protected static ?string $navigationIcon  = 'heroicon-o-chat-bubble-left-right';
-    protected static ?string $navigationLabel = 'ربط رسائل SMS';
+    protected static ?string $navigationLabel = 'ربط رسائل نصية SMS ';
     protected static ?string $pluralLabel     = 'ربط رسائل SMS';
     protected static ?string $modelLabel      = 'رقم SMS';
 
@@ -39,12 +40,14 @@ class SmsAccountResource extends Resource
     public static function shouldRegisterNavigation(): bool
     {
         $tenant = Filament::getTenant();
+
         return (bool) $tenant?->hasModuleAccess(SystemModule::WHATSAPP_TRANSFERS);
     }
 
     public static function canViewAny(): bool
     {
         $tenant = Filament::getTenant();
+
         return (bool) $tenant?->hasModuleAccess(SystemModule::WHATSAPP_TRANSFERS);
     }
 
@@ -62,17 +65,49 @@ class SmsAccountResource extends Resource
             Forms\Components\Hidden::make('entity_id')
                 ->dehydrated(true)
                 ->afterStateHydrated(function ($component, $state) use ($tenantId) {
-                    if (!$state && $tenantId) {
+                    if (! $state && $tenantId) {
                         $component->state((int) $tenantId);
                     }
                 }),
 
             Forms\Components\Section::make('إضافة/تعديل رقم SMS')
                 ->schema([
-                    Forms\Components\TextInput::make('account_name')
+                    // حقل مخفي لتخزين اسم الحساب (يتعبأ تلقائياً من الكمبو)
+                    Forms\Components\Hidden::make('account_name')
+                        ->dehydrated(true),
+
+                    // كمبو اسم الحساب مربوط بجدول tbl_accounts (حفظ account_id + account_name)
+                    Forms\Components\Select::make('account_id')
                         ->label('اسم الحساب')
                         ->required()
-                        ->maxLength(191)
+                        // 👇 منع تكرار نفس account_id في جدول sms_accounts (مع تجاهل السجل الحالي عند التعديل)
+                        ->unique(ignoreRecord: true)
+                        ->native(false)
+                        ->placeholder('— اختر الحساب —')
+                        ->options(function () use ($tenantId) {
+                            if (! $tenantId) {
+                                return [];
+                            }
+
+                            return TblAccount::query()
+                                ->where('entity_id', (int) $tenantId)
+                                ->where('active', true)
+                                ->orderBy('account_name')
+                                ->pluck('account_name', 'id')
+                                ->toArray();
+                        })
+                        ->searchable()
+                        ->preload()
+                        ->afterStateUpdated(function ($state, Set $set) {
+                            if (! $state) {
+                                $set('account_name', null);
+
+                                return;
+                            }
+
+                            $name = TblAccount::whereKey((int) $state)->value('account_name');
+                            $set('account_name', $name);
+                        })
                         ->columnSpan(1),
 
                     Forms\Components\TextInput::make('phone_number')
@@ -121,17 +156,26 @@ class SmsAccountResource extends Resource
                         ->placeholder('— اختر العملة —')
                         ->options(function () use ($tenantId) {
                             $base = [0 => '— كافة العملات —'];
-                            if (!$tenantId) return $base;
+
+                            if (! $tenantId) {
+                                return $base;
+                            }
+
                             $list = Currency::query()
                                 ->where('entity_id', (int) $tenantId)
                                 ->orderBy('currencie_name')
                                 ->pluck('currencie_name', 'id')
                                 ->toArray();
+
                             return $base + $list;
                         })
                         ->getSearchResultsUsing(function (string $search) use ($tenantId) {
                             $base = [0 => '— كافة العملات —'];
-                            if (!$tenantId) return $base;
+
+                            if (! $tenantId) {
+                                return $base;
+                            }
+
                             return $base + Currency::query()
                                 ->where('entity_id', (int) $tenantId)
                                 ->when($search, fn ($q) => $q->where('currencie_name', 'like', "%{$search}%"))
@@ -141,8 +185,14 @@ class SmsAccountResource extends Resource
                                 ->toArray();
                         })
                         ->getOptionLabelUsing(function ($value) {
-                            if ($value === null) return null;
-                            if ((int) $value === 0) return '— كافة العملات —';
+                            if ($value === null) {
+                                return null;
+                            }
+
+                            if ((int) $value === 0) {
+                                return '— كافة العملات —';
+                            }
+
                             return Currency::whereKey((int) $value)->value('currencie_name');
                         })
                         ->createOptionForm([
@@ -160,12 +210,14 @@ class SmsAccountResource extends Resource
                         })
                         ->createOptionUsing(function (array $data) use ($tenantId) {
                             $name = trim((string) ($data['currencie_name'] ?? ''));
+
                             if ($name === '') {
                                 throw ValidationException::withMessages([
                                     'currencie_name' => 'الاسم بالعربي مطلوب.',
                                 ]);
                             }
-                            if (!$tenantId) {
+
+                            if (! $tenantId) {
                                 throw ValidationException::withMessages([
                                     'currencie_name' => 'لا يوجد كيان نشط.',
                                 ]);
@@ -176,7 +228,9 @@ class SmsAccountResource extends Resource
                                     ->where('currencie_name', $name)
                                     ->value('id');
 
-                                if ($id) return (int) $id;
+                                if ($id) {
+                                    return (int) $id;
+                                }
 
                                 $currency = Currency::create([
                                     'entity_id'      => (int) $tenantId,
@@ -203,7 +257,8 @@ class SmsAccountResource extends Resource
                         ->rows(3)
                         ->maxLength(1000)
                         ->columnSpanFull(),
-                ])->columns(2),
+                ])
+                ->columns(2),
         ]);
     }
 
@@ -243,6 +298,7 @@ class SmsAccountResource extends Resource
                         if ((int) $record->currency_id === 0) {
                             return '— كافة العملات —';
                         }
+
                         return Currency::whereKey((int) $record->currency_id)->value('currencie_name') ?: '—';
                     })
                     ->sortable(),
@@ -278,6 +334,7 @@ class SmsAccountResource extends Resource
                         1 => 'قبض',
                         2 => 'توريد',
                     ]),
+
                 TernaryFilter::make('active')
                     ->label('مُفعّل'),
 
@@ -285,12 +342,17 @@ class SmsAccountResource extends Resource
                     ->label('العملة')
                     ->options(function () use ($tenantId) {
                         $base = [0 => '— كافة العملات —'];
-                        if (!$tenantId) return $base;
+
+                        if (! $tenantId) {
+                            return $base;
+                        }
+
                         $list = Currency::query()
                             ->where('entity_id', (int) $tenantId)
                             ->orderBy('currencie_name')
                             ->pluck('currencie_name', 'id')
                             ->toArray();
+
                         return $base + $list;
                     }),
             ])
@@ -300,7 +362,8 @@ class SmsAccountResource extends Resource
                     ->modalHeading('تعديل رقم SMS')
                     ->modalWidth('3xl'),
 
-                Tables\Actions\DeleteAction::make()->label('حذف'),
+                Tables\Actions\DeleteAction::make()
+                    ->label('حذف'),
             ])
             ->headerActions([
                 Tables\Actions\CreateAction::make()

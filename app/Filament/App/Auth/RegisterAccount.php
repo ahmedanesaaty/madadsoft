@@ -48,7 +48,7 @@ class RegisterAccount extends BaseRegister
 
                         // الجوال
                         TextInput::make('phone')
-                            ->label('Phone')
+                            ->label('رقم الهاتف')
                             ->required()
                             ->length(9)
                             ->tel()

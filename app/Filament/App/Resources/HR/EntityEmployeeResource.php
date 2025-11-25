@@ -152,7 +152,7 @@ class EntityEmployeeResource extends Resource
                     }),
             ])
             ->actions([
-                // تعديل بنافذة مبثّقة (مع إمكانية تعديل كلمة المرور إن وُضعت)
+                // تعديل بنافذة مبثّقة
                 Tables\Actions\EditAction::make()
                     ->label('تعديل')
                     ->modalHeading('تعديل موظف')
@@ -160,16 +160,15 @@ class EntityEmployeeResource extends Resource
                     ->modalCancelActionLabel('إلغاء')
                     ->modalWidth('md')
                     ->mutateFormDataUsing(function (array $data): array {
-                        // لو تم إدخال كلمة مرور جديدة، نعمل لها Hash
                         if (!empty($data['password'])) {
                             $data['password'] = Hash::make($data['password']);
                         } else {
-                            unset($data['password']); // لا تغيّر القديمة
+                            unset($data['password']);
                         }
                         return $data;
                     }),
 
-                // إجراء مستقل لتغيير كلمة المرور (Modal)
+                // تغيير كلمة المرور (مودال مستقل)
                 Action::make('changePassword')
                     ->label('تغيير كلمة المرور')
                     ->icon('heroicon-o-key')
@@ -256,9 +255,7 @@ class EntityEmployeeResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListEntityEmployees::route('/'),
-            'create' => Pages\CreateEntityEmployee::route('/create'),
-            'edit'   => Pages\EditEntityEmployee::route('/{record}/edit'),
+            'index' => Pages\ManageEntityEmployees::route('/'),
         ];
     }
 }

@@ -25,11 +25,11 @@ class AccountAdminResource extends Resource
     protected static ?string $model = Account::class;
 
     /* ===== تسميات الواجهة (تظهر "الشركات") ===== */
-    protected static ?string $navigationGroup  = 'الإدارة';
+   protected static ?string $navigationGroup = 'إدارة الطلبات الشركات';
     protected static ?string $navigationIcon   = 'heroicon-o-building-office-2';
-    protected static ?string $navigationLabel  = 'الشركات';
-    protected static ?string $modelLabel       = 'شركة';
-    protected static ?string $pluralModelLabel = 'الشركات';
+    protected static ?string $navigationLabel  = 'انشاء حساب لشركة معينة';
+    protected static ?string $modelLabel       = 'انشاء حساب لشركة معينة';
+    protected static ?string $pluralModelLabel = 'انشاء حساب لشركة معينة';
     protected static bool   $isScopedToTenant  = false;
 
     public static function getNavigationBadge(): ?string

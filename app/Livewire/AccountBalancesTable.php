@@ -37,9 +37,7 @@ class AccountBalancesTable extends Component implements HasForms, HasTable
 
     protected function getTableQuery(): Builder
     {
-        // Subquery to calculate total orders for each customer
-
-       // dd([$this->account,$this->currency,$this->from_date,$this->to_date]);
+       
         $DebitSubquery =  Ledger::query()->select('post_account' ,'currency_id' ,DB::raw('sum(amount/rate) as debit'))
                     ->groupBy('post_account' ,'currency_id')
                   
@@ -52,8 +50,7 @@ class AccountBalancesTable extends Component implements HasForms, HasTable
                     ->when( $this->to_date, fn($query, $term) => $query->where('created_at', '<=',  "{$term}"))
                   //  ->having('debit', '>=', 1)
                     ;
-                    //$this->tableQuery = InTransfer::query()->whereState('state',Approved::class)->when( $this->express, fn($query, $term) => $query->where('express', "{$term}"))
-// Subquery to calculate the average order value for each customer
+
         $CreditSubquery =  Ledger::query()->select('post_account' ,'currency_id' ,DB::raw('sum(amount/rate) as credit'))
                     ->groupBy('post_account' ,'currency_id')
 

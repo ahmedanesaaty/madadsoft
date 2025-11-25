@@ -16,13 +16,12 @@ class WhatsTransferErrorResource extends Resource
 {
     protected static ?string $model = WhatsTransferError::class;
 
-    protected static ?string $navigationGroup = '💬 تهيئة رسائل واتس اب';
+   protected static ?string $navigationGroup = '⚙️ تهيئة الحسابات';
     protected static ?string $navigationIcon  = 'heroicon-o-exclamation-triangle';
     protected static ?string $navigationLabel = 'إدارة أخطاء الحوّلات';
     protected static ?string $pluralLabel     = 'أخطاء الحوّلات';
     protected static ?string $modelLabel      = 'خطأ حوالة';
 
-    // ربط التينانت: فيلامنت يطبّق سكوب الكيان تلقائيًا
     protected static ?string $tenantOwnershipRelationshipName = 'entity';
 
     public static function shouldRegisterNavigation(): bool
@@ -37,22 +36,21 @@ class WhatsTransferErrorResource extends Resource
         return (bool) $tenant?->hasModuleAccess(SystemModule::WHATSAPP_TRANSFERS);
     }
 
-
-
     public static function form(Form $form): Form
     {
-        $tenantId = optional(Filament::getTenant())?->id;
+        $tenantId = optional(Filament::getTenant())->id;
 
         return $form->schema([
             Forms\Components\Hidden::make('entity_id')
                 ->dehydrated(true)
                 ->afterStateHydrated(function ($component, $state) use ($tenantId) {
                     if (!$state && $tenantId) {
-                        $component->state((int) $tenantId);
+                        $component->state((int)$tenantId);
                     }
                 }),
 
             Forms\Components\Grid::make(12)->schema([
+
                 Forms\Components\TextInput::make('transfer_id')
                     ->label('رقم العملية (اختياري)')
                     ->numeric()
@@ -60,12 +58,12 @@ class WhatsTransferErrorResource extends Resource
                     ->columnSpan(3),
 
                 Forms\Components\Select::make('message_source')
-                    ->label('المصدر')
+                    ->label('مصدر الرسالة')
                     ->options([
-                        1 => 'WhatsApp',
-                        2 => 'Android',
-                        3 => 'Windows',
+                        1 => 'واتساب',
+                        2 => 'رسالة نصية SMS',
                     ])
+                    ->required()
                     ->native(false)
                     ->columnSpan(3),
 
@@ -81,6 +79,7 @@ class WhatsTransferErrorResource extends Resource
                     ->autosize()
                     ->required()
                     ->columnSpan(12),
+
             ]),
         ])->columns(12);
     }
@@ -89,10 +88,29 @@ class WhatsTransferErrorResource extends Resource
     {
         return $table
             ->columns([
+
                 Tables\Columns\TextColumn::make('id')
                     ->label('#')
                     ->sortable()
                     ->toggleable(),
+
+                Tables\Columns\TextColumn::make('message_source')
+                    ->label('مصدر الرسالة')
+                    ->formatStateUsing(fn ($state) => match ((int)$state) {
+                        1 => 'واتساب',
+                        2 => 'رسالة نصية SMS',
+                        default => '-',
+                    })
+                    ->badge()
+                    ->colors([
+                        'success' => fn ($state) => (int)$state === 1,
+                        'warning' => fn ($state) => (int)$state === 2,
+                    ])
+                    ->icons([
+                        'heroicon-o-chat-bubble-left-right' => fn ($state) => (int)$state === 1,
+                        'heroicon-o-device-phone-mobile'    => fn ($state) => (int)$state === 2,
+                    ])
+                    ->sortable(),
 
                 Tables\Columns\TextColumn::make('reject_reason')
                     ->label('سبب الرفض')
@@ -104,7 +122,7 @@ class WhatsTransferErrorResource extends Resource
                     ->label('الرسالة الأصلية')
                     ->searchable()
                     ->wrap()
-                    ->limit(200) // عرض مقتطف — الكامل يظهر في العرض
+                    ->limit(200)
                     ->tooltip(fn ($record) => str($record->original_message)->limit(2000)),
 
                 Tables\Columns\TextColumn::make('transfer_id')
@@ -117,17 +135,30 @@ class WhatsTransferErrorResource extends Resource
                     ->dateTime('Y-m-d H:i')
                     ->sortable(),
             ])
+
+            /*---------------------------------------
+            | 🔥 الفلتر المطلوب (الكمبو فقط)
+            ----------------------------------------*/
             ->filters([
-                // ممكن تضيف فلتر بالتاريخ أو بالمصدر عند الحاجة
+                Tables\Filters\SelectFilter::make('message_source')
+                    ->label('مصدر الرسالة')
+                    ->options([
+                        1 => 'واتساب',
+                        2 => 'رسالة نصية SMS',
+                    ])
+                    ->placeholder('كل المصادر'),
             ])
+
             ->actions([
                 Tables\Actions\ViewAction::make()->label('عرض'),
                 Tables\Actions\EditAction::make()->label('تعديل'),
                 Tables\Actions\DeleteAction::make()->label('حذف'),
             ])
+
             ->bulkActions([
                 Tables\Actions\DeleteBulkAction::make()->label('حذف المحدد'),
             ])
+
             ->paginated([25, 50, 100]);
     }
 

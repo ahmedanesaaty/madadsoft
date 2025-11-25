@@ -48,7 +48,8 @@ class TblCurrencySms extends Model
 
     public function smsAccount(): BelongsTo
     {
-        return $this->belongsTo(\App\Models\SmsAccount::class, 'sms_account_id');
+        // ✅ الآن مربوط بجدول الحسابات tbl_accounts
+        return $this->belongsTo(\App\Models\TblAccount::class, 'sms_account_id');
     }
 
     protected static function booted(): void

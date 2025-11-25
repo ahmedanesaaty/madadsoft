@@ -2,9 +2,9 @@
 
 namespace Livewire\Mechanisms\HandleRequests;
 
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Livewire\Features\SupportScriptsAndAssets\SupportScriptsAndAssets;
-
 use Livewire\Mechanisms\Mechanism;
 
 use function Livewire\trigger;
@@ -15,7 +15,6 @@ class HandleRequests extends Mechanism
 
     function boot()
     {
-        // Only set it if another provider hasn't already set it....
         if (! $this->updateRoute) {
             app($this::class)->setUpdateRoute(function ($handle) {
                 return Route::post('/livewire/update', $handle)->middleware('web');
@@ -32,6 +31,7 @@ class HandleRequests extends Mechanism
         )->start('/');
     }
 
+
     function skipRequestPayloadTamperingMiddleware()
     {
         \Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull::skipWhen(function () {
@@ -47,7 +47,6 @@ class HandleRequests extends Mechanism
     {
         $route = $callback([self::class, 'handleUpdate']);
 
-        // Append `livewire.update` to the existing name, if any.
         if (! str($route->getName())->endsWith('livewire.update')) {
             $route->name('livewire.update');
         }
@@ -62,50 +61,67 @@ class HandleRequests extends Mechanism
 
     function isLivewireRoute()
     {
-        // @todo: Rename this back to `isLivewireRequest` once the need for it in tests has been fixed.
         $route = request()->route();
 
         if (! $route) return false;
 
-        /*
-         * Check to see if route name ends with `livewire.update`, as if
-         * a custom update route is used and they add a name, then when
-         * we call `->name('livewire.update')` on the route it will
-         * suffix the existing name with `livewire.update`.
-         */
         return $route->named('*livewire.update');
     }
 
     function handleUpdate()
     {
-        $requestPayload = request(key: 'components', default: []);
-        
-        $finish = trigger('request', $requestPayload);
+        $__start = microtime(true); 
+        $memBefore = memory_get_usage(true);
 
-        $requestPayload = $finish($requestPayload);
+        try {
+            $requestPayload = request(key: 'components', default: []);
 
-        $componentResponses = [];
+            $finish = trigger('request', $requestPayload);
+            $requestPayload = $finish($requestPayload);
 
-        foreach ($requestPayload as $componentPayload) {
-            $snapshot = json_decode($componentPayload['snapshot'], associative: true);
-            $updates = $componentPayload['updates'];
-            $calls = $componentPayload['calls'];
+            $componentResponses = [];
 
-            [ $snapshot, $effects ] = app('livewire')->update($snapshot, $updates, $calls);
+            foreach ($requestPayload as $componentPayload) {
+                $t1 = microtime(true);
+                $snapshot = json_decode($componentPayload['snapshot'], associative: true);
+                $updates = $componentPayload['updates'];
+                $calls = $componentPayload['calls'];
 
-            $componentResponses[] = [
-                'snapshot' => json_encode($snapshot),
-                'effects' => $effects,
+                [ $snapshot, $effects ] = app('livewire')->update($snapshot, $updates, $calls);
+
+                Log::debug('🧩 LIVEWIRE step:update', [
+                    'ms' => round((microtime(true) - $t1) * 1000, 1),
+                    'component' => $snapshot['memo']['name'] ?? 'unknown',
+                ]);
+
+                $componentResponses[] = [
+                    'snapshot' => json_encode($snapshot),
+                    'effects' => $effects,
+                ];
+            }
+
+            $t2 = microtime(true);
+            $responsePayload = [
+                'components' => $componentResponses,
+                'assets' => SupportScriptsAndAssets::getAssets(),
             ];
+            Log::debug('🧩 LIVEWIRE step:response', [
+                'ms' => round((microtime(true) - $t2) * 1000, 1),
+            ]);
+
+            $finish = trigger('response', $responsePayload);
+            $result = $finish($responsePayload);
+        } finally {
+            $elapsed = round((microtime(true) - $__start) * 1000, 1);
+            $memAfter = memory_get_peak_usage(true);
+            Log::warning('🔥 LIVEWIRE_UPDATE_TIME', [
+                'total_ms' => $elapsed,
+                'mem_mb' => round($memAfter / 1048576, 1),
+                'uri' => request()->path(),
+                'db_count' => count(\DB::getQueryLog() ?? []),
+            ]);
         }
 
-        $responsePayload = [
-            'components' => $componentResponses,
-            'assets' => SupportScriptsAndAssets::getAssets(),
-        ];
-
-        $finish = trigger('response', $responsePayload);
-
-        return $finish($responsePayload);
+        return $result;
     }
 }

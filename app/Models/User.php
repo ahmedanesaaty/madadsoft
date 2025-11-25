@@ -5,56 +5,80 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
-use Illuminate\Support\Facades\Auth;
 use App\Models\Accounts\Entity;
+use App\Models\Company;
 
 class User extends Authenticatable
 {
-    use Notifiable, HasRoles;
+    use HasApiTokens, HasFactory, Notifiable, HasRoles;
 
     protected $table = 'users';
-protected $fillable = [
-  'name','username','password','security_level','entity_id','user_type','is_active','last_login_at'
-];
 
+    // الحقول المسموح تعبئتها
+    protected $fillable = [
+        'name',
+        'email',
+        'username',
+        'password',
+        'security_level',
+        'entity_id',
+        'user_type',
+        'is_active',
+        'last_login_at',
+        'email_verified_at',
+    ];
+
+    // اسم الـ guard المستخدم مع Spatie
     protected $guard_name = 'web';
+
+    /* ---------------------- العلاقات ---------------------- */
 
     public function entity()
     {
-        // لو موديل Entity هو شركاتك وفروعك
+        // الكيان / الشركة المرتبط بالمستخدم
         return $this->belongsTo(Entity::class, 'entity_id');
     }
 
     public function company()
     {
-        // لو عندك موديل Company منفصل يرث من Entity
+        // لو عندك موديل Company منفصل يستخدم نفس entity_id
         return $this->belongsTo(Company::class, 'entity_id');
     }
+
+    /* ---------------------- إخفاء الحقول الحساسة ---------------------- */
 
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
+    /* ---------------------- التحويلات (Casts) ---------------------- */
+
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-            'last_login_at' => 'datetime',
-            'is_active' => 'boolean',
+            'last_login_at'     => 'datetime',
+            'is_active'         => 'boolean',
+            'password'          => 'hashed',
         ];
     }
 
+    /* ---------------------- إدارة الأدوار مع team / entity ---------------------- */
 
     public function userRoles(array $roles, ?int $teamId = null): void
     {
+        // حذف كل الأدوار الحالية
         $this->rmRoles();
 
-        $teamPivot = ['entity_id' => $teamId ?? $this->entity_id]; // ✅ لا تستخدم company_id أبداً هنا
+        // نخزّن entity_id في Pivot للأدوار
+        $teamPivot = ['entity_id' => $teamId ?? $this->entity_id];
+
         $this->roles()->attach($roles, $teamPivot);
 
+        // تنظيف الكاش العلاقي
         $this->unsetRelation('roles');
     }
 

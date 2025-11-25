@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Admin\Pages\AdminDashboard;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
@@ -22,44 +23,43 @@ class AdminPanelProvider extends PanelProvider
     public function panel(Panel $panel): Panel
     {
         return $panel
+            // ✅ هذا هو الـ Panel الافتراضي (الأدمن)
             ->default()
             ->id('admin')
             ->path('admin')
 
-            ->authGuard('web') // ✅ مهم: حارس الأدمن
+            // ✅ حارس الأدمن
+            ->authGuard('web')
             ->login()
 
-            ->homeUrl(fn () => \App\Filament\Resources\ModuleRequestAdminResource::getUrl())
+            // ✅ أول ما يسجل الأدمن الدخول يفتح صفحة الرئيسية الجديدة بالكروت
+            ->homeUrl(fn () => AdminDashboard::getUrl())
 
             ->brandName('انتشار سوفت | Intishar Soft')
             ->brandLogo(asset('images/intisharsoft-logo.svg'))
             ->brandLogoHeight('4rem')
             ->favicon(asset('images/intisharsoft-favicon.svg'))
 
-            // ✅ اكتشاف الموارد فقط
+            // ✅ اكتشاف كل الموارد من مجلد Resources
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
 
-            // ⛔️ لا تكتشف Clusters تلقائيًا
-            // ->discoverClusters(in:  app_path('Filament/Clusters'),  for: 'App\\Filament\\Clusters')
-
-            ->discoverPages(in:      app_path('Filament/Pages'),     for: 'App\\Filament\\Pages')
-
-            ->navigationGroups([
-                NavigationGroup::make()->label('إدارة الطلبات'),
-                NavigationGroup::make()->label('المخازن'),
-                NavigationGroup::make()->label('العيادات'),
-                NavigationGroup::make()->label('القاعات'),
-                NavigationGroup::make()->label('دكتوري'),
-                NavigationGroup::make()->label('السفـرات'),
-                NavigationGroup::make()->label('إعدادات'),
+            // ✅ نحدد صفحات الأدمن يدويًا (الرئيسية فقط الآن)
+            ->pages([
+                AdminDashboard::class,
             ])
 
-            // ✅ موارد محددة
+            // ✅ الجانب الأيسر (القائمة) مجموعة واحدة أنيقة حسب النص
+            ->navigationGroups([
+                NavigationGroup::make()->label('إدارة الطلبات الشركات'),
+            ])
+
+            // ✅ الموارد التي تظهر في القائمة تحت نفس المجموعة
             ->resources([
                 \App\Filament\Resources\ModuleRequestAdminResource::class,
+                \App\Filament\Resources\AccountAdminResource::class,
+                \App\Filament\Resources\EntityDeviceLicenseResource::class,
+                \App\Filament\Resources\ProviderResource::class,
             ])
-
-            ->pages([])
 
             ->widgets([
                 Widgets\AccountWidget::class,

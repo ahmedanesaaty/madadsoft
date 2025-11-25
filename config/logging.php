@@ -126,11 +126,17 @@ return [
         'emergency' => [
             'path' => storage_path('logs/laravel.log'),
         ],
-        'inbound' => [
-        'driver' => 'single',
-        'path'   => storage_path('logs/inbound.log'),
-        'level'  => 'info',
-    ],
+        'whatsapp-inbound' => [
+            'driver' => 'single',
+            'path'   => storage_path('logs/whatsapp-inbound.log'),
+            'level'  => 'info',
+         ],
+         'sms-inbound' => [
+            'driver' => 'daily',
+            'path'   => storage_path('logs/sms-inbound.log'),
+            'level'  => 'info',
+            'days'   => env('LOG_SMS_INBOUND_DAYS', 14),
+        ],
 
     ],
     

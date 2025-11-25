@@ -17,7 +17,7 @@ class SmsMessageResource extends Resource
 {
     protected static ?string $model = SmsMessage::class;
 
-    protected static ?string $navigationGroup = '🟢📲 حوالات العملاء واتس اب';
+   protected static ?string $navigationGroup = '⚙️ تهيئة الحسابات';
     protected static ?string $navigationIcon  = 'heroicon-o-chat-bubble-left-right';
     protected static ?int    $navigationSort  = 4;
 
@@ -25,7 +25,7 @@ class SmsMessageResource extends Resource
     protected static ?string $tenantOwnershipRelationshipName = 'entity';       // على موديل SmsMessage
     protected static ?string $tenantRelationshipName          = 'smsMessages';  // على موديل Entity
 
-    public static function getNavigationLabel(): string { return 'إدارة رسائل SMS'; }
+    public static function getNavigationLabel(): string { return 'إدارة ردود SMS'; }
     public static function getModelLabel(): string      { return 'رسالة SMS'; }
     public static function getPluralModelLabel(): string{ return 'رسائل SMS'; }
 
